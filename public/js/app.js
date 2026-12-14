@@ -710,7 +710,8 @@
     if (!editingSched) renderSchedule();
     if (!($("friendsCard").contains(document.activeElement) && document.activeElement.tagName === "INPUT")) renderFriends();
     $("ybCard").hidden = !state.graduated;
-    pushSync(); dormPush(); checkGifts();
+    pushSync(); dormPush(); checkGifts(); loadFriends();
+    checkAchievements(); renderTrophies();
     renderWeek();
     renderCloud();
     updateTimerUI();
@@ -1026,6 +1027,7 @@
     s.eventsClaimed = s.eventsClaimed || {};
     s.friends = s.friends || [];
     s.giftsSent = s.giftsSent || {};
+    s.achievements = s.achievements || {};
     if (s.group === undefined) s.group = null;
     if (s.tour == null && s.stats && s.stats.earned > 0) s.tour = true; // existing players skip the tour
     if (s.sound == null) s.sound = true;
@@ -1258,7 +1260,7 @@
   }
   function checkTimer() {
     if (!state || !state.timer || Date.now() < state.timer.endsAt) return;
-    const { cat } = state.timer, t = TIMERS[cat];
+    const { cat, coop } = state.timer, t = TIMERS[cat];
     state.timer = null;
     dayRec().timers++;
     if (state.tokens.length < 12) state.tokens.push({ cat, amt: TIMER_AMT, label: t.label + " ✓" });
@@ -1270,6 +1272,7 @@
     notify(`✅ ${t.label} complete!`, `${state.name} earned a +${TIMER_AMT} token. Come feed them!`);
     sfx("level"); burst(["✅", "⭐", "✨"]);
     save(); render();
+    if (coop) coopFinish(coop);
   }
   function updateTimerUI() {
     const pill = $("timerPill"), btn = $("timerBtn");
@@ -2187,16 +2190,28 @@
   }
 
   // ================= Campus events =================
+  // Checked in order: the first matching date range wins. [startMonth, startDay, endMonth, endDay]
   const EVENTS = [
     { id: "finals", name: "Finals Week", icon: "📚", color: "#7d6bd6", banner: "FINALS WEEK · YOU GOT THIS", ranges: [[12, 7, 12, 20], [5, 1, 5, 15]],
       text: "Big exams, big stress. Study in focused blocks and protect your breaks and sleep.", acts: ["break"], n: 4, quest: "Take 4 real breaks this week" },
+    { id: "winterbreak", name: "Winter Break", icon: "❄️", color: "#5aa9e6", banner: "WINTER BREAK · RECHARGE", ranges: [[12, 21, 12, 31], [1, 1, 1, 9]],
+      text: "No classes! Rest for real: family, hobbies and sleep.", acts: ["family", "hobby", "sleep"], n: 4, quest: "See family, do a hobby or sleep well 4 times" },
     { id: "welcome", name: "Welcome Week", icon: "🎉", color: "#f06aa0", banner: "WELCOME WEEK", ranges: [[8, 20, 9, 3], [1, 10, 1, 20]],
       text: "New term, new people. Try a club or campus event.", acts: ["club"], n: 1, quest: "Go to a club or campus event" },
+    { id: "summer", name: "Summer Mode", icon: "☀️", color: "#f3a43b", banner: "SUMMER · INTERNSHIP MODE", ranges: [[5, 16, 8, 19]],
+      text: "Internship or summer job season. Show up, plan your week, and still get outside.", acts: ["shift", "plan", "outside"], n: 5, quest: "Work, plan or get outside 5 times" },
+    { id: "midterms", name: "Midterms", icon: "📝", color: "#4f8ff7", banner: "MIDTERMS · STEADY WINS", ranges: [[10, 15, 10, 28], [2, 23, 3, 7]],
+      text: "Midterm season. Short focus blocks and office hours beat all-nighters.", acts: ["study30", "office"], n: 4, quest: "Do 4 focus blocks or office hours" },
+    { id: "springbreak", name: "Spring Break", icon: "🌴", color: "#2fbfa8", banner: "SPRING BREAK", ranges: [[3, 14, 3, 28]],
+      text: "Recharge before the final stretch: get outside, do a hobby, see people.", acts: ["outside", "hobby", "quality"], n: 4, quest: "Recharge 4 ways this week" },
     { id: "homecoming", name: "Homecoming", icon: "🏈", color: "#f3a43b", banner: "HOMECOMING WEEK", ranges: [[10, 1, 10, 14]],
       text: "Show some school spirit with friends.", acts: ["club", "meal", "quality"], n: 3, quest: "Do 3 things with people this week" },
-    { id: "wellness", name: "Wellness Week", icon: "🌿", color: "#3fb67a", banner: "WELLNESS WEEK", ranges: [[11, 1, 11, 7], [3, 1, 3, 7], [4, 1, 4, 7]],
+    { id: "thankful", name: "Thankful Week", icon: "🦃", color: "#d9822b", banner: "THANKFUL WEEK", ranges: [[11, 22, 11, 30]],
+      text: "Break time. Reach out to the people you're grateful for.", acts: ["family", "text", "help"], n: 3, quest: "Call family, text a friend or help someone 3 times" },
+    { id: "wellness", name: "Wellness Week", icon: "🌿", color: "#3fb67a", banner: "WELLNESS WEEK", ranges: [[11, 1, 11, 7], [4, 1, 4, 7]],
       text: "Small habits, big difference.", acts: ["mind", "exercise", "outside"], n: 4, quest: "Move, get outside or meditate 4 times" },
   ];
+
   const WEEKLY_THEMES = [
     { id: "sleep", name: "Sleep Week", icon: "😴", color: "#6c8cff", banner: "SLEEP WEEK", text: "Rested brains learn faster.", acts: ["sleep"], n: 4, quest: "Sleep 7–9 hours on 4 nights" },
     { id: "kind", name: "Kindness Week", icon: "💛", color: "#f3c24f", banner: "KINDNESS WEEK", text: "A little kindness goes a long way.", acts: ["help", "text"], n: 3, quest: "Help someone or check in on a friend 3 times" },
@@ -2398,6 +2413,7 @@
     return {
       name: state.name, major: state.major, look: state.look, level: levelInfo().lvl, streak: streakNow(), home: homeTier(), year: yearLabel(),
       items: [...document.querySelectorAll("#scene [data-item].on")].map((el) => el.dataset.item),
+      wk: weekStart(), bw: weekBalanced(), bd: balancedKeys(60),
     };
   }
   function yearLabel() { try { return yearFor(gameDays()).name; } catch { return ""; } }
@@ -2442,8 +2458,9 @@
     try {
       const res = await fetch(`${DORM_API}/${code}`, { cache: "no-store" });
       if (!res.ok) { toast(res.status === 404 ? "No dorm with that code yet." : "Couldn't reach that dorm."); return; }
-      const { snap } = await res.json();
-      friendView = { code, snap };
+      const { snap, study } = await res.json();
+      friendView = { code, snap, study };
+      friendSnaps[code] = { snap, study };
       state.friends = [{ code, name: snap.name }].concat((state.friends || []).filter((f) => f.code !== code)).slice(0, 12);
       save(); showVisit(); render();
     } catch { toast("Couldn't reach that dorm."); }
@@ -2458,9 +2475,11 @@
     room.setAttribute("data-home", snap.home);
     room.setAttribute("aria-label", `${snap.name}'s room`);
     const sent = (state.giftsSent || {})[code] === dateKey();
+    const st = friendView.study && friendView.study.endsAt > Date.now() ? friendView.study : null, buddy = buddyStreak(snap.bd);
     $("visitBody").innerHTML = `<div class="visit-room">${room.outerHTML}<div class="visit-pet">${petSVG(snap.look, 'data-mood="happy"')}</div></div>
       <h2>${esc(snap.name)}'s ${esc(HOME_NAMES[snap.home] || "room").toLowerCase()}</h2>
-      <p class="muted">${esc(snap.major)}${snap.year ? " · " + esc(snap.year) : ""} · Lv ${snap.level} · 🔥 ${snap.streak} day streak</p>
+      <p class="muted">${esc(snap.major)}${snap.year ? " · " + esc(snap.year) : ""} · Lv ${snap.level} · 🔥 ${snap.streak} day streak${buddy ? ` · 🤝 ${buddy}-day buddy streak` : ""}</p>
+      ${st ? `<div class="coop-on">📚 ${esc(snap.name)} is studying until ${new Date(st.endsAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}${st.members.length ? ` with ${esc(st.members.join(", "))}` : ""} <button class="claim" data-join="${code}">Join</button></div>` : ""}
       <div class="opts"><button class="claim" id="sendGift" ${sent ? "disabled" : ""}>${sent ? "💌 Gift sent today" : `💌 Send a gift (+${FRIEND_GIFT} ⭐ for them)`}</button><button class="chip" id="visitClose">Back home</button></div>`;
     $("visit").hidden = false;
   }
@@ -2474,6 +2493,7 @@
       const res = await fetch(`${DORM_API}/${code}/gift`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from: state.name, fromId: state.memberId }) });
       if (res.ok || res.status === 429) {
         state.giftsSent[code] = dateKey();
+        if (res.ok) state.stats.giftsSent = (state.stats.giftsSent || 0) + 1;
         // being kind counts as a small social win for you too
         addLog("💌", `Sent a gift to ${friendView.snap.name}`, "");
         toast(res.ok ? `💌 Gift sent to ${friendView.snap.name}!` : "You already sent them a gift today.");
@@ -2489,7 +2509,10 @@
           : `<small class="muted">Get a dorm code to let friends visit your room. They see your student, room and streak: never your moods or journal.</small>
              <div class="opts"><button class="chip" id="makeDorm">🏠 Get my dorm code</button></div>`}
       <div class="code-row"><input id="visitCode" placeholder="Friend's dorm code" maxlength="8" autocomplete="off" aria-label="Friend's dorm code"><button class="chip" id="visitBtn">Visit</button></div>
-      ${(state.friends || []).length ? `<div class="opts">${state.friends.map((f) => `<button class="chip" data-visit="${f.code}">🏠 ${esc(f.name)}</button>`).join("")}</div>` : ""}`;
+      ${(state.friends || []).length ? `<div class="opts">${state.friends.map((f) => `<button class="chip" data-visit="${f.code}">🏠 ${esc(f.name)}</button>`).join("")}</div>` : ""}
+      ${studyStatusHTML() ? `<div class="opts">${studyStatusHTML()}</div>` : ""}
+      ${leaderboardHTML()}
+      ${(state.friends || []).length ? `<div class="opts"><button class="link-btn" id="lbRefresh">🔄 Refresh friends</button></div>` : ""}`;
   }
   $("visit").addEventListener("click", (e) => {
     if (e.target.closest("#sendGift")) sendFriendGift();
@@ -2527,6 +2550,186 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     toast("⬇️ Class trends downloaded");
   }
+
+  // ================= Achievements & trophy shelf =================
+  const ACH_REWARD = 20;
+  const TIER_COLORS = { bronze: ["#e0a06a", "#a8652f"], silver: ["#e3e8ef", "#97a3b4"], gold: ["#ffd45e", "#c9982a"] };
+  const TIER_RANK = { gold: 3, silver: 2, bronze: 1 };
+  function achData() {
+    const days = Object.values(state.days);
+    let bestWeek = 0;
+    const weeks = {};
+    for (const [k, r] of Object.entries(state.days)) if (balanced(r)) { const w = weekStart(k); weeks[w] = (weeks[w] || 0) + 1; bestWeek = Math.max(bestWeek, weeks[w]); }
+    return {
+      balancedDays: days.filter(balanced).length, bestWeek,
+      quests: days.reduce((n, r) => n + (r.claimed || []).length, 0),
+      timers: days.reduce((n, r) => n + (r.timers || 0), 0),
+      moods: days.filter((r) => r.mood).length,
+      owned: SHOP.filter((x) => state.owned[x.id]).length,
+      pets: SHOP.filter((x) => x.cat === "pet" && state.owned[x.id]).length,
+      lessons: Object.values(state.lessons).filter((l) => l.passed).length,
+    };
+  }
+  const ACHIEVEMENTS = [
+    { id: "fed1", icon: "🍙", name: "First bite", desc: "Feed your student a token", tier: "bronze", goal: 1, cur: () => state.stats.fed },
+    { id: "streak7", icon: "🔥", name: "On a roll", desc: "Reach a 7-day streak", tier: "silver", goal: 7, cur: () => state.bestStreak },
+    { id: "streak30", icon: "🌋", name: "Unstoppable", desc: "Reach a 30-day streak", tier: "gold", goal: 30, cur: () => state.bestStreak },
+    { id: "bal10", icon: "⚖️", name: "Finding balance", desc: "Have 10 balanced days", tier: "bronze", goal: 10, cur: (d) => d.balancedDays },
+    { id: "balweek", icon: "🌈", name: "Balanced week", desc: "Balance all 7 days of one week", tier: "gold", goal: 7, cur: (d) => d.bestWeek },
+    { id: "quests25", icon: "📜", name: "Quest hero", desc: "Finish 25 daily quests", tier: "silver", goal: 25, cur: (d) => d.quests },
+    { id: "timers10", icon: "⏱️", name: "Deep focus", desc: "Finish 10 timers", tier: "silver", goal: 10, cur: (d) => d.timers },
+    { id: "moods30", icon: "🪞", name: "Self-aware", desc: "Check in your mood 30 times", tier: "silver", goal: 30, cur: (d) => d.moods },
+    { id: "lessons", icon: "🧠", name: "Scholar", desc: "Pass all 4 lessons", tier: "gold", goal: 4, cur: (d) => d.lessons },
+    { id: "events3", icon: "🎉", name: "Campus regular", desc: "Complete 3 campus event challenges", tier: "silver", goal: 3, cur: () => Object.keys(state.eventsClaimed).length },
+    { id: "kind10", icon: "💌", name: "Good friend", desc: "Send 10 gifts to friends", tier: "gold", goal: 10, cur: () => state.stats.giftsSent || 0 },
+    { id: "buddy", icon: "🤝", name: "Study buddy", desc: "Finish a study-together session", tier: "bronze", goal: 1, cur: () => state.stats.coop || 0 },
+    { id: "friends3", icon: "🏘️", name: "Neighbors", desc: "Visit 3 friends' dorms", tier: "bronze", goal: 3, cur: () => (state.friends || []).length },
+    { id: "pets3", icon: "🐾", name: "Pet parent", desc: "Adopt 3 pets", tier: "silver", goal: 3, cur: (d) => d.pets },
+    { id: "collector", icon: "🛍️", name: "Decorator", desc: "Own 15 shop items", tier: "silver", goal: 15, cur: (d) => d.owned },
+    { id: "lvl10", icon: "⭐", name: "Level 10", desc: "Reach level 10", tier: "silver", goal: 10, cur: () => levelInfo().lvl },
+    { id: "lvl20", icon: "🌟", name: "Level 20", desc: "Reach level 20", tier: "gold", goal: 20, cur: () => levelInfo().lvl },
+    { id: "grad", icon: "🎓", name: "Graduate", desc: "Graduate from college", tier: "gold", goal: 1, cur: () => (state.graduated ? 1 : 0) },
+  ];
+  function checkAchievements() {
+    if (!state || !state.alive) return;
+    const d = achData(), fresh = [];
+    for (const a of ACHIEVEMENTS) {
+      if (state.achievements[a.id] || a.cur(d) < a.goal) continue;
+      state.achievements[a.id] = dateKey();
+      state.points += ACH_REWARD;
+      addLog(a.icon, `Achievement: ${a.name}`, `+${ACH_REWARD} ⭐`);
+      fresh.push(a);
+    }
+    if (!fresh.length) return;
+    toast(fresh.length === 1 ? `🏆 Achievement unlocked: ${fresh[0].name}! +${ACH_REWARD} ⭐` : `🏆 ${fresh.length} achievements unlocked! +${fresh.length * ACH_REWARD} ⭐`);
+    sfx("level"); burst(["🏆", fresh[0].icon, "✨"]);
+    save();
+  }
+  function cupSVG(cx, tier) {
+    const [hi, lo] = TIER_COLORS[tier];
+    return `<g transform="translate(${cx} 104)"><rect x="-2.6" y="-1.8" width="5.2" height="1.8" rx=".5" fill="${lo}"/><rect x="-.6" y="-3.8" width="1.2" height="2.2" fill="${hi}"/>
+      <path d="M-3.4 -9.6 h6.8 v1.4 a3.4 3.4 0 0 1 -6.8 0z" fill="${hi}"/><path d="M-3.3 -9 q-2 0 -1.3 2 q.6 1 1.6 .7 M3.3 -9 q2 0 1.3 2 q-.6 1 -1.6 .7" stroke="${hi}" stroke-width=".8" fill="none"/>
+      <path d="M-1.8 -9 v2" stroke="#fff" stroke-width=".7" opacity=".7"/></g>`;
+  }
+  function renderTrophies() {
+    const got = ACHIEVEMENTS.filter((a) => state.achievements[a.id])
+      .sort((a, b) => TIER_RANK[b.tier] - TIER_RANK[a.tier] || state.achievements[b.id].localeCompare(state.achievements[a.id])).slice(0, 4);
+    const shelf = $("trophyShelf");
+    shelf.classList.toggle("on", got.length > 0);
+    $("trophyCups").innerHTML = got.map((a, i) => cupSVG(201 + i * 8.5, a.tier)).join("");
+    shelf.setAttribute("aria-label", `Trophy shelf: ${Object.keys(state.achievements).length} achievements. Open achievements`);
+    const n = Object.keys(state.achievements).length;
+    $("achCard").innerHTML = `<div class="card-title">🏆 Achievements <small>${n}/${ACHIEVEMENTS.length}</small></div>
+      <div class="ach-grid">${(() => { const d = achData(); return ACHIEVEMENTS.map((a) => {
+        const on = !!state.achievements[a.id], cur = Math.min(a.goal, a.cur(d));
+        return `<div class="ach ${on ? "on" : ""} t-${a.tier}" title="${esc(a.desc)}"><span class="ach-i">${on ? a.icon : "🔒"}</span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small>${on ? "" : `<i class="ach-bar"><i style="width:${Math.round((cur / a.goal) * 100)}%"></i></i><small class="ach-p">${cur}/${a.goal}</small>`}</div>`;
+      }).join(""); })()}</div>`;
+  }
+  function openAchievements() { showView("stats"); setTimeout(() => $("achCard").scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
+  $("trophyShelf").addEventListener("click", openAchievements);
+  $("trophyShelf").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openAchievements(); } });
+
+  // ================= Friends: weekly leaderboard, buddy streaks, study together =================
+  const COOP_BONUS = 8, FRIEND_REFRESH = 10 * MIN;
+  const friendSnaps = {};
+  let friendsLoadedAt = 0, ownStudy = null;
+  function balancedKeys(n = 60) { return Object.keys(state.days).filter((k) => balanced(state.days[k])).sort().slice(-n); }
+  function weekBalanced() { const ws = weekStart(); let n = 0; for (let i = 0; i < 7; i++) if (balanced(state.days[addDays(ws, i)])) n++; return n; }
+  function buddyStreak(bd) {
+    const theirs = new Set(bd || []), both = (k) => theirs.has(k) && balanced(state.days[k]);
+    let k = dateKey(), n = 0;
+    if (!both(k)) k = addDays(k, -1);
+    while (both(k) && n < 999) { n++; k = addDays(k, -1); }
+    return n;
+  }
+  async function loadFriends(force) {
+    if (!state || !cloudAvailable() || (!force && Date.now() - friendsLoadedAt < FRIEND_REFRESH)) return;
+    friendsLoadedAt = Date.now();
+    const list = (state.friends || []).slice(0, 12);
+    await Promise.all(list.map(async (f) => {
+      try { const r = await fetch(`${DORM_API}/${f.code}`, { cache: "no-store" }); if (r.ok) friendSnaps[f.code] = await r.json(); } catch {}
+    }));
+    if (state.dorm) { try { const r = await fetch(`${DORM_API}/${state.dorm.code}`, { cache: "no-store" }); if (r.ok) ownStudy = (await r.json()).study; } catch {} }
+    if (!($("friendsCard").contains(document.activeElement) && document.activeElement.tagName === "INPUT")) renderFriends();
+  }
+  function leaderboardHTML() {
+    const ws = weekStart();
+    const rows = [{ name: state.name, bw: weekBalanced(), me: true }];
+    for (const f of state.friends || []) {
+      const d = friendSnaps[f.code]; if (!d) continue;
+      rows.push({ code: f.code, name: d.snap.name, bw: d.snap.wk === ws ? d.snap.bw : 0, buddy: buddyStreak(d.snap.bd), study: d.study && d.study.endsAt > Date.now() ? d.study : null });
+    }
+    if (rows.length < 2) return "";
+    rows.sort((a, b) => b.bw - a.bw || (a.me ? -1 : 1));
+    const medal = ["🥇", "🥈", "🥉"];
+    return `<div class="card-title sub-title">🏁 This week: balanced days</div><div class="lb">${rows.map((r, i) => `
+      <div class="lb-row ${r.me ? "me" : ""}"><span class="lb-rank">${medal[i] || i + 1}</span><span class="lb-name">${esc(r.name)}${r.me ? " (you)" : ""}</span>
+        ${r.buddy ? `<span class="lb-buddy" title="Days in a row you were both balanced">🤝 ${r.buddy}</span>` : ""}
+        ${r.study ? `<button class="chip lb-join" data-join="${r.code}" title="Study together until ${new Date(r.study.endsAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}">📚 Join</button>` : ""}
+        <span class="lb-bar"><i style="width:${Math.round((r.bw / 7) * 100)}%"></i></span><b>${r.bw}/7</b></div>`).join("")}</div>
+      <small class="muted">🤝 = buddy streak: days in a row you were both balanced.</small>`;
+  }
+  function studyStatusHTML() {
+    const t = state.timer;
+    if (t && t.coop) {
+      const until = new Date(t.endsAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      if (t.coop.host) {
+        const who = ownStudy && ownStudy.members.length ? ownStudy.members.join(", ") : "";
+        return `<div class="coop-on">📚 Studying together until ${until}${who ? ` with <b>${esc(who)}</b>` : ". Share your code so friends can join"}</div>`;
+      }
+      return `<div class="coop-on">📚 Studying with <b>${esc(t.coop.with)}</b> until ${until}</div>`;
+    }
+    if (!state.dorm || t) return "";
+    return `<button class="chip" id="coopStart">📚 Study together (25 min)</button>`;
+  }
+  async function startCoopStudy() {
+    if (state.timer) { toast("Finish your current timer first."); return; }
+    if (!state.dorm || !cloudAvailable()) return;
+    const endsAt = Date.now() + (TIMERS.study.mins * MIN) / SPEED;
+    try {
+      const r = await fetch(`${DORM_API}/${state.dorm.code}/study`, { method: "POST", headers: { "content-type": "application/json", "x-dorm-key": state.dorm.key }, body: JSON.stringify({ endsAt }) });
+      if (!r.ok) throw 0;
+      ownStudy = (await r.json()).study;
+    } catch { toast("Couldn't reach the server. Try again later."); return; }
+    state.timer = { cat: "study", endsAt, mins: TIMERS.study.mins, coop: { code: state.dorm.code, host: true } };
+    addLog("📚", "Started a study-together session", `${TIMERS.study.mins} min`);
+    toast("📚 Study session started! Friends can join from your dorm.");
+    save(); render(); dormPush(true);
+  }
+  async function joinStudy(code) {
+    if (state.timer) { toast("Finish your current timer first."); return; }
+    if (!state.memberId) state.memberId = newMemberId();
+    try {
+      const r = await fetch(`${DORM_API}/${code}/join`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from: state.name, fromId: state.memberId }) });
+      if (!r.ok) { toast(r.status === 404 ? "That study session already ended." : "Couldn't join."); return; }
+      const { study } = await r.json();
+      const snap = (friendSnaps[code] && friendSnaps[code].snap) || (friendView && friendView.snap) || { name: "a friend" };
+      state.timer = { cat: "study", endsAt: study.endsAt, mins: Math.max(1, Math.round(((study.endsAt - Date.now()) * SPEED) / MIN)), coop: { code, host: false, with: snap.name } };
+      addLog("📚", `Joined ${snap.name}'s study session`, "");
+      toast(`📚 Studying with ${snap.name}! Phones down, focus up.`);
+      $("visit").hidden = true; friendView = null;
+      save(); showView("home"); render();
+    } catch { toast("Couldn't join."); }
+  }
+  async function coopFinish(coop) {
+    let names = coop.host ? [] : [coop.with];
+    if (coop.host && cloudAvailable()) {
+      try { const r = await fetch(`${DORM_API}/${coop.code}`, { cache: "no-store" }); if (r.ok) { const s = (await r.json()).study; names = s ? s.members : []; } } catch {}
+    }
+    if (!names.length) return;
+    state.points += COOP_BONUS;
+    state.stats.coop = (state.stats.coop || 0) + 1;
+    addLog("🤝", `Studied together with ${names.slice(0, 3).join(", ")}`, `+${COOP_BONUS} ⭐`);
+    toast(`🤝 Studied together! +${COOP_BONUS} ⭐ bonus`);
+    save(); render();
+  }
+  $("view-today").addEventListener("click", (e) => {
+    if (!state) return;
+    if (e.target.closest("#coopStart")) startCoopStudy();
+    const j = e.target.closest("[data-join]"); if (j) joinStudy(j.dataset.join);
+    if (e.target.closest("#lbRefresh")) loadFriends(true);
+  });
+  $("visit").addEventListener("click", (e) => { const j = e.target.closest("[data-join]"); if (j) joinStudy(j.dataset.join); });
 
   // ---------- First-run tour ----------
   const TOUR = [

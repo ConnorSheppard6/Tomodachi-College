@@ -38,8 +38,12 @@ Typing in something else gives +8, up to 3 times per category a day. Your studen
 - **Mood check-in**, three rotating **daily quests**, and a weekly quest.
 - **Quick log** for your most-used actions.
 - **🗓️ My week**: add your classes, work shifts and bedtime (offered right after the tour). Your student reminds you before class, asks if you went, adds a "go to your classes" quest and nudges you to wind down before bed.
-- **🎉 Campus events**: a weekly challenge (+50 ⭐) with a banner in the room. Finals Week (Dec 7–20, May 1–15), Welcome Week, Homecoming and Wellness Week on their dates; otherwise Sleep, Kindness, Move and Focus weeks rotate.
-- **👋 Friends**: get a 6-letter dorm code to share. Friends can visit your room (they see your student, room, level and streak; never moods or journal) and send one gift a day (+5 ⭐). Links like `/?dorm=CODE` open the visit directly.
+- **🎉 Campus events that follow the school year**: a weekly challenge (+50 ⭐) with a banner in the room. Welcome Week (Aug 20–Sep 3, Jan 10–20), Homecoming (Oct 1–14), Midterms (Oct 15–28, Feb 23–Mar 7), Wellness Week (Nov 1–7, Apr 1–7), Thankful Week (Nov 22–30), Finals (Dec 7–20, May 1–15), Winter Break (Dec 21–Jan 9), Spring Break (Mar 14–28) and Summer internship mode (May 16–Aug 19). Other weeks rotate Sleep, Kindness, Move and Focus weeks.
+- **🏆 Achievements**: 18 long-term goals in bronze, silver and gold (30-day streak, a fully balanced week, 10 gifts to friends, all lessons, graduating…), +20 ⭐ each. Your best four sit as trophies on a ledge in your room; tap it to see them all with progress bars.
+- **👋 Friends**: get a 6-letter dorm code to share. Friends can visit your room and send one gift a day (+5 ⭐). Links like `/?dorm=CODE` open the visit directly. Friends see your student, room, level, streak and which days were balanced; never moods or journal.
+  - **🏁 Weekly leaderboard** of balanced days (not points, so grinding doesn't win).
+  - **🤝 Buddy streaks**: days in a row that you and a friend were both balanced.
+  - **📚 Study together**: start a 25-minute focus session that friends can join from your dorm; everyone who finishes gets +8 ⭐.
 - **Install** as an app and turn on **reminders**: real push notifications that arrive even when the app is closed (needs getting low, timer done, 15 minutes before class, 30 minutes before bedtime). On iPhone, install the app first.
 - Surprise gifts can drop after feeding, including a rare 😇 Halo. Seasonal items appear in their month (🎅 Santa Hat and snow in December).
 

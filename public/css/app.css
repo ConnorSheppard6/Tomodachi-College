@@ -1059,3 +1059,40 @@
   body.theme-dark .yb-grid div { background: #2a2433; }
   body.theme-dark .yb-card { background: linear-gradient(135deg, #3a3222, #3a2433); }
   body.retro .yb-ribbon, body.retro .yb-photo, body.retro .yb-grid div, body.retro .sch-days .day { border-radius: 0; }
+
+/* ---------- Achievements, trophy ledge, friend leaderboard, study together ---------- */
+.trophy-shelf { display: none; cursor: pointer; }
+.scene .trophy-shelf, .scene .trophy-shelf * { pointer-events: bounding-box; }
+.trophy-shelf.on { display: inline; }
+.trophy-shelf:hover #trophyCups, .trophy-shelf:focus-visible #trophyCups { filter: brightness(1.15) drop-shadow(0 0 1.5px #fff6c2); }
+.trophy-shelf:focus-visible { outline: none; }
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.ach { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; padding: 7px 4px 6px; min-width: 0; border-radius: 14px; background: #f6f1f4; border: 2px solid #ece3e8; opacity: .72; }
+.ach.on { opacity: 1; background: #fffaf0; }
+.ach.on.t-gold { border-color: #f3c24f; box-shadow: 0 0 0 2px rgba(243, 194, 79, .18) inset; }
+.ach.on.t-silver { border-color: #c4ccd8; }
+.ach.on.t-bronze { border-color: #e0a06a; }
+.ach-i { font-size: 1.35rem; line-height: 1.2; filter: grayscale(1); }
+.ach.on .ach-i { filter: none; }
+.ach b { font-size: .72rem; line-height: 1.15; }
+.ach small { font-size: .6rem; color: #8a7383; line-height: 1.2; }
+.ach-bar { display: block; width: 85%; height: 5px; margin-top: 4px; border-radius: 4px; background: #e6dbe1; overflow: hidden; }
+.ach-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #f6a2c4, #f06aa0); border-radius: 4px; }
+.ach-p { font-weight: 800; }
+.lb { display: flex; flex-direction: column; gap: 4px; margin: 4px 0; }
+.lb-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto 34px; grid-template-areas: "rank name buddy join score" "rank bar bar bar bar"; align-items: center; gap: 3px 6px; padding: 6px 8px; border-radius: 11px; background: #f8f2f5; font-size: .84rem; }
+.lb-row.me { background: #fde9f1; font-weight: 800; }
+.lb-rank { grid-area: rank; text-align: center; font-size: 1rem; }
+.lb-name { grid-area: name; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-buddy { grid-area: buddy; font-size: .72rem; font-weight: 800; color: #b5651d; background: #fff1de; border-radius: 8px; padding: 1px 6px; }
+.lb-join { grid-area: join; padding: 2px 8px; font-size: .72rem; }
+.lb-bar { grid-area: bar; height: 6px; border-radius: 5px; background: #ebdfe5; overflow: hidden; }
+.lb-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #7ad19b, #3fb67a); }
+.lb-row b { grid-area: score; text-align: right; font-size: .8rem; }
+.coop-on { margin: 6px 0; padding: 7px 10px; border-radius: 12px; background: #eaf2ff; color: #2b4f8f; font-size: .82rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+body.theme-dark .ach { background: #2a2433; border-color: #3a3145; }
+body.theme-dark .ach.on { background: #332a22; }
+body.theme-dark .lb-row { background: #2a2433; }
+body.theme-dark .lb-row.me { background: #3d2433; }
+body.theme-dark .coop-on { background: #1f2c44; color: #c8dbff; }
+body.retro .ach, body.retro .lb-row, body.retro .coop-on, body.retro .ach-bar, body.retro .lb-bar { border-radius: 0; }
