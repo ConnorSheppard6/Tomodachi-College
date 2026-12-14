@@ -1,0 +1,137 @@
+// End-to-end tests of the main game loops. Run: npx playwright test
+import { test, expect } from "@playwright/test";
+
+const SAVE = "tomodachi-college-v1";
+const getState = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), SAVE);
+const setState = (page, fn) => page.evaluate(([k, src]) => {
+  const s = JSON.parse(localStorage.getItem(k)); new Function("s", src)(s); localStorage.setItem(k, JSON.stringify(s));
+}, [SAVE, fn]);
+
+async function newStudent(page, name = "Connor") {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await page.fill("#nameInput", name);
+  await page.click("#startBtn");
+  await setState(page, "s.tour = true");
+  await page.reload();
+  return errors;
+}
+
+test("earn a token, feed it and see the meter rise", async ({ page }) => {
+  const errors = await newStudent(page);
+  await setState(page, "s.meters.health = 40");
+  await page.reload();
+  await page.click('.btn-round[data-cat="health"]');
+  await page.click('.act[data-id="water"]');
+  await expect(page.locator('.btn-round[data-cat="health"] .count')).toHaveText("1");
+  await page.click("#feedBtn");
+  await expect.poll(async () => (await getState(page)).meters.health).toBeGreaterThan(40);
+  expect((await getState(page)).points).toBeGreaterThan(50);
+  expect(errors).toEqual([]);
+});
+
+test("daily limits stop repeats of the same action", async ({ page }) => {
+  await newStudent(page);
+  await page.click('.btn-round[data-cat="study"]');
+  await page.click('.act[data-id="plan"]');
+  await expect(page.locator('.act[data-id="plan"]')).toBeDisabled();
+});
+
+test("schedule adds a class quest and a class nudge", async ({ page }) => {
+  await newStudent(page);
+  await page.click('.tab[data-view="today"]');
+  await page.click("#schedEdit");
+  await page.fill("#schBed", "23:30");
+  await page.click("#addClass");
+  await page.fill(".sch-row .sch-name", "Calc II");
+  await page.fill(".sch-row .sch-time", "23:59");
+  await page.evaluate(() => document.querySelectorAll(".sch-row .day").forEach((b) => b.click()));
+  await page.click("#schedDone");
+  await expect(page.locator("#schedCard")).toContainText("Calc II");
+  await expect(page.locator("#questList")).toContainText("Go to your 1 class today");
+  const s = await getState(page);
+  expect(s.schedule.classes[0].d).toHaveLength(7);
+});
+
+test("campus event challenge can be claimed once", async ({ page }) => {
+  await newStudent(page);
+  // satisfy whichever event is running this week
+  await page.click('.tab[data-view="today"]');
+  const acts = await page.evaluate(() => [...document.querySelectorAll("#eventCard")].length);
+  expect(acts).toBe(1);
+  await setState(page, `const d = new Date(), p = (n) => String(n).padStart(2, "0"), k = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    const r = s.days[k] = s.days[k] || { study: 0, social: 0, health: 0, acts: {}, fed: 0, timers: 0, mood: null, claimed: [] }; for (const a of ["break","club","meal","quality","mind","exercise","outside","sleep","help","text","study30"]) r.acts[a] = 9;`);
+  await page.reload();
+  await page.click('.tab[data-view="today"]');
+  const before = (await getState(page)).points;
+  await page.click('#eventCard [data-claim="event"]');
+  expect((await getState(page)).points).toBe(before + 50);
+  await expect(page.locator('#eventCard [data-claim="event"]')).toHaveCount(0);
+});
+
+test("friends can visit a dorm and send one gift a day", async ({ page, browser }) => {
+  await newStudent(page, "Connor");
+  await page.click('.tab[data-view="today"]');
+  await page.click("#makeDorm");
+  await expect(page.locator("#friendsCard b.code")).toHaveText(/^[A-Z2-9]{6}$/);
+  const code = (await getState(page)).dorm.code;
+
+  const friend = await (await browser.newContext()).newPage();
+  await newStudent(friend, "Maya");
+  await friend.goto("/?dorm=" + code);
+  await expect(friend.locator("#visit")).toBeVisible();
+  await expect(friend.locator("#visitBody h2")).toContainText("Connor");
+  await friend.click("#sendGift");
+  await expect(friend.locator("#sendGift")).toBeDisabled();
+
+  const before = (await getState(page)).points;
+  await page.reload();
+  await expect.poll(async () => (await getState(page)).points).toBe(before + 5);
+});
+
+test("graduation shows the yearbook and saves an image", async ({ page }) => {
+  await newStudent(page);
+  await setState(page, "s.createdAt = Date.now() - 29 * 86400000; s.lastTick = Date.now(); s.graduated = false");
+  await page.reload();
+  await expect(page.locator("#yearbook")).toBeVisible();
+  await expect(page.locator("#ybBody")).toContainText("days of college");
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#ybSave")]);
+  expect(dl.suggestedFilename()).toBe("Connor-yearbook.png");
+  await page.click("#ybClose");
+  await page.click('.tab[data-view="stats"]');
+  await expect(page.locator("#ybOpen")).toBeVisible();
+});
+
+test("class challenge shows trends and exports CSV", async ({ page }) => {
+  await newStudent(page);
+  await page.click('.tab[data-view="help"]');
+  await page.click(".g-create summary");
+  await page.fill("#gName", "PSYC 101");
+  await page.click("#gCreate");
+  await expect(page.locator(".gh-col")).toHaveCount(6);
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#gCsv")]);
+  expect(dl.suggestedFilename()).toMatch(/^class-[A-Z2-9]{6}-.*\.csv$/);
+});
+
+test("8-bit and lite modes switch on and persist", async ({ page }) => {
+  await newStudent(page);
+  await page.click("#retroBtn");
+  await expect(page.locator("body")).toHaveClass(/retro/);
+  await page.click('.tab[data-view="stats"]');
+  // lite mode may already be on by itself on a slow machine, so check that the switch flips it
+  const wasLite = await page.evaluate(() => document.body.classList.contains("lite"));
+  await page.click('[data-set="lite"]');
+  await page.reload();
+  await expect(page.locator("body")).toHaveClass(/retro/);
+  expect(await page.evaluate(() => document.body.classList.contains("lite"))).toBe(!wasLite);
+});
+
+test("support lines follow the chosen country", async ({ page }) => {
+  await newStudent(page);
+  await page.click('.tab[data-view="help"]');
+  await page.selectOption("#supCountry", "GB");
+  await expect(page.locator("#supList")).toContainText("116 123");
+  await page.selectOption("#supCountry", "AU");
+  await expect(page.locator("#supList")).toContainText("13 11 14");
+});

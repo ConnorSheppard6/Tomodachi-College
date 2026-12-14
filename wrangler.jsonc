@@ -10,7 +10,12 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
+  // Sends push reminders that are due (see sendDueReminders in src/worker.js).
+  "triggers": { "crons": ["*/15 * * * *"] },
+  // No id on purpose: Wrangler creates (or reuses) the namespace in whichever
+  // Cloudflare account the build deploys to. A hard-coded id from another
+  // account made Workers Builds fail with "KV namespace not found [10041]".
   "kv_namespaces": [
-    { "binding": "SAVES", "id": "8f3bd72268e74f08b6380c6c9f2d5b51" }
+    { "binding": "SAVES" }
   ]
 }
