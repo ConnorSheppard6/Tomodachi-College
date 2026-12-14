@@ -472,37 +472,48 @@
     render();
   }
 
-  function feed(i) {
-    if (!state.alive) return;
-    const t = state.tokens[i];
-    if (!t) return;
+  // ---------- Log several actions and feed them in one go ----------
+  const sheetSel = new Set(); // actions picked in the open sheet
+  function canEarn(a) {
+    return state.alive && (dayRec().acts[a.id] || 0) < a.max && !((state.cooldowns[a.id] || 0) > Date.now());
+  }
+  function earnQuiet(a) { // like earn(), but no toast or redraw; the token is fed right away, so no 12-token cap
+    state.cooldowns[a.id] = Date.now() + (a.cd * MIN) / SPEED;
+    state.tokens.push({ cat: a.cat, amt: a.amt, label: a.label });
+    state.stats.earned++;
+    addLog(CATS[a.cat].icon, a.label, `+${a.amt} token`);
+    registerAction(a.cat, a.id);
+  }
+  function feedAll(cat) {
+    if (!state.alive) return null;
+    const toks = state.tokens.filter((t) => t.cat === cat);
+    if (!toks.length) return null;
     tick();
-    state.tokens.splice(i, 1);
-    const before = state.meters[t.cat];
-    state.meters[t.cat] = Math.min(100, before + t.amt);
-    const gained = Math.round(state.meters[t.cat] - before);
-    state.stats.fed++;
-    state.stats.byCat[t.cat]++;
-    const earnedPts = Math.max(1, Math.round(t.amt * POINTS_PER_TOKEN));
-    state.points = (state.points || 0) + earnedPts;
-    dayRec().fed++;
+    state.tokens = state.tokens.filter((t) => t.cat !== cat);
+    const total = toks.reduce((n, t) => n + t.amt, 0);
+    const before = state.meters[cat];
+    state.meters[cat] = Math.min(100, before + total);
+    const gained = Math.round(state.meters[cat] - before);
+    const pts = toks.reduce((n, t) => n + Math.max(1, Math.round(t.amt * POINTS_PER_TOKEN)), 0);
+    state.stats.fed += toks.length;
+    state.stats.byCat[cat] += toks.length;
+    state.points = (state.points || 0) + pts;
+    dayRec().fed += toks.length;
     sfx("feed");
-    setTimeout(() => toast(`⭐ +${earnedPts} point${earnedPts === 1 ? "" : "s"} · +${t.amt} XP`), 400);
-    addXP(t.amt);
-    if (Math.random() < GIFT_DROP) setTimeout(() => { if (state && state.alive) { openBox("Surprise gift", true); save(); render(); } }, 4200);
-    addLog("🍽️", `Fed ${CATS[t.cat].label} token`, gained < t.amt ? `+${gained} (full!)` : `+${gained}`);
+    addXP(total);
+    if (Math.random() < 1 - Math.pow(1 - GIFT_DROP, toks.length)) setTimeout(() => { if (state && state.alive) { openBox("Surprise gift", true); save(); render(); } }, 4200);
+    addLog("🍽️", toks.length > 1 ? `Fed ${toks.length} ${CATS[cat].label} tokens` : `Fed ${CATS[cat].label} token`, gained < total ? `+${gained} (full!)` : `+${gained}`);
     save();
-
-    const pet = document.getElementById("pet");
-    playAction(t.cat);
+    playAction(cat);
     const pop = document.createElement("div");
     pop.className = "popup";
-    pop.style.color = CATS[t.cat].color;
-    pop.textContent = gained > 0 ? `+${gained} ${CATS[t.cat].icon}` : "Full! 😮‍💨";
+    pop.style.color = CATS[cat].color;
+    pop.textContent = gained > 0 ? `+${gained} ${CATS[cat].icon}` : "Full! 😮‍💨";
     document.querySelector(".stage").appendChild(pop);
     setTimeout(() => pop.remove(), 1300);
-    burst({ study: ["✨", "⭐", "📖"], social: ["💕", "💖", "✨"], health: ["🌿", "💚", "✨"] }[t.cat]);
+    burst({ study: ["✨", "⭐", "📖"], social: ["💕", "💖", "✨"], health: ["🌿", "💚", "✨"] }[cat]);
     render();
+    return { n: toks.length, pts, xp: total };
   }
 
   function burst(sparks) {
@@ -741,10 +752,14 @@
     renderEdu();
     {
       const sc = $("sheet").dataset.cat;
-      const n = state.tokens.filter((t) => t.cat === sc).length;
-      $("feedCount").textContent = n;
-      $("feedBtn").disabled = n === 0 || !state.alive;
-      $("feedBtn").firstChild.textContent = n ? `Feed a ${CATS[sc].label} token ` : "No tokens yet, earn one below ";
+      const held = state.tokens.filter((t) => t.cat === sc), picked = [...sheetSel].map((id) => ACTION_BY_ID[id]);
+      const total = held.reduce((n, t) => n + t.amt, 0) + picked.reduce((n, a) => n + a.amt, 0);
+      const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+      $("feedCount").textContent = total ? `+${total}` : "0";
+      $("feedBtn").disabled = !total || !state.alive;
+      $("feedBtn").firstChild.textContent = picked.length
+        ? `✅ Log & feed ${pl(picked.length, "action")}${held.length ? ` + ${pl(held.length, "token")}` : ""} `
+        : held.length ? `Feed ${held.length > 1 ? `all ${held.length}` : "your"} ${CATS[sc].label} token${held.length > 1 ? "s" : ""} ` : "Tap everything you did below ";
     }
     document.querySelectorAll(".btn-round[data-cat]").forEach((b) => {
       const n = state.tokens.filter((t) => t.cat === b.dataset.cat).length;
@@ -764,7 +779,10 @@
       const until = state.cooldowns[b.dataset.id] || 0;
       const cooling = until > now, done = todayActs[a.id] || 0, full = done >= a.max;
       b.disabled = cooling || full || !state.alive;
-      b.querySelector(".plus").textContent = full ? "✓ today" : cooling ? `⏳ ${fmtWait(until - now)}` : `+${a.amt}`;
+      if (b.disabled) sheetSel.delete(a.id);
+      b.classList.toggle("sel", sheetSel.has(a.id));
+      b.setAttribute("aria-pressed", sheetSel.has(a.id));
+      b.querySelector(".plus").textContent = full ? "✓ today" : cooling ? `⏳ ${fmtWait(until - now)}` : sheetSel.has(a.id) ? `✓ +${a.amt}` : `+${a.amt}`;
       b.querySelector(".count-today").textContent = a.max > 1 && done && !full ? `${done}/${a.max}` : "";
     });
 
@@ -884,7 +902,10 @@
     const b = e.target.closest(".act");
     if (!b) return;
     const a = ACTIONS.find((x) => x.id === b.dataset.id);
-    earn(a.cat, a.label, a.amt, a.id, a.cd);
+    if (!state || !canEarn(a)) return;
+    if (sheetSel.has(a.id)) { sheetSel.delete(a.id); $("sheetTip").hidden = true; }
+    else { sheetSel.add(a.id); showSheetTip(a.id); sfx("earn"); }
+    render();
   });
 
   document.querySelectorAll(".btn-round[data-cat]").forEach((btn) => {
@@ -904,6 +925,7 @@
     $("sheetHint").textContent = info.hint;
     document.querySelectorAll("#cats .cat").forEach((c) => c.classList.toggle("on", c.classList.contains(cat)));
     $("customText").value = "";
+    sheetSel.clear();
     lastFocus = document.activeElement;
     sh.hidden = false;
     render();
@@ -919,13 +941,22 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 
   $("feedBtn").addEventListener("click", () => {
+    if (!state || !state.alive) return;
     const cat = $("sheet").dataset.cat;
-    const i = state.tokens.findIndex((t) => t.cat === cat);
-    if (i < 0) return;
+    const acts = [...sheetSel].map((id) => ACTION_BY_ID[id]).filter((a) => a && a.cat === cat && canEarn(a));
+    sheetSel.clear();
+    acts.forEach(earnQuiet);
+    if (acts.length) { groupPush(false); save(); }
+    if (!state.tokens.some((t) => t.cat === cat)) { render(); return; }
     closeSheet();
     showView("home");
     const btn = document.querySelector(`.btn-round[data-cat="${cat}"]`);
-    flyToken(btn, CATS[cat].icon, () => feed(i));
+    flyToken(btn, CATS[cat].icon, () => {
+      const r = feedAll(cat);
+      if (!r) return;
+      const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+      setTimeout(() => toast(`${CATS[cat].icon} ${acts.length ? `Logged ${pl(acts.length, "action")} · ` : `Fed ${pl(r.n, "token")} · `}⭐ +${pl(r.pts, "point")} · +${r.xp} XP`), 400);
+    });
   });
 
   $("customBtn").addEventListener("click", () => {

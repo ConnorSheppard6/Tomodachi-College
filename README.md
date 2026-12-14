@@ -8,8 +8,8 @@ Digital College student you care for through real world actions.
   - 💬 **Social**: friends, family, community
   - 🍎 **Health**: physical and mental
 - Press the 📚 Study, 💬 Social or 🍎 Health button on the bottom of the device to open that category.
-  - Log something you really did to earn a token of that kind, or start a ⏱️ timer (25-min focus, 15-min workout, 30-min phone-free hangout) that awards a +18 token when it finishes.
-  - Press **Feed** to give a token to your student. The badge on each button shows how many you have.
+  - Tap **everything you really did** (each tap selects or unselects an action), then press **Log & feed** once: all of them are logged and fed to your student together, with any tokens you were already holding.
+  - Or start a ⏱️ timer (25-min focus, 15-min workout, 30-min phone-free hangout) that awards a +18 token when it finishes. The badge on each button shows how many tokens you're holding; **Feed all** feeds them in one go.
   - After eating, your student acts it out: 📚 reads a book and gets an idea, 💬 waves hello, 🍎 does jumping jacks.
 - Feeding earns XP equal to the token and ⭐ points worth 20% of it (+5 → 1, +10 → 2, +15 → 3; new students start with 50). Level up for bonus points.
 - If any need hits zero, ❤️ Vitality starts dropping. At zero your student burns out and can recover at the health center: you keep your room, pets and style, but lose your streak and some points.
@@ -48,7 +48,7 @@ Typing in something else gives +8, up to 3 times per category a day. Your studen
 - Surprise gifts can drop after feeding, including a rare 😇 Halo. Seasonal items appear in their month (🎅 Santa Hat and snow in December).
 
 ## Learning & wellbeing
-- **💡 Why it matters**: every action shows a one-line, sourced tip after you log it (all of them are in Learn → Habit library).
+- **💡 Why it matters**: every action shows a one-line, sourced tip when you select it (all of them are in Learn → Habit library).
 - **🎓 Learn tab**: one lesson unlocks each year (time management, stress & burnout, healthy relationships, balancing work & life), each with a 3-question check (+40 ⭐ for passing).
 - **🎯 Weekly focus** (Today): pick one habit to work on this week (+60 ⭐ when done).
 - **📝 Weekly reflection** (Today, Friday–Sunday): three short prompts, saved to your Journal (+25 ⭐).

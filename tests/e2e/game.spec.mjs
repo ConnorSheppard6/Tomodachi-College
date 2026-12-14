@@ -18,13 +18,13 @@ async function newStudent(page, name = "Connor") {
   return errors;
 }
 
-test("earn a token, feed it and see the meter rise", async ({ page }) => {
+test("log an action and see the meter rise", async ({ page }) => {
   const errors = await newStudent(page);
   await setState(page, "s.meters.health = 40");
   await page.reload();
   await page.click('.btn-round[data-cat="health"]');
   await page.click('.act[data-id="water"]');
-  await expect(page.locator('.btn-round[data-cat="health"] .count')).toHaveText("1");
+  await expect(page.locator("#feedBtn")).toContainText("Log & feed 1 action");
   await page.click("#feedBtn");
   await expect.poll(async () => (await getState(page)).meters.health).toBeGreaterThan(40);
   expect((await getState(page)).points).toBeGreaterThan(50);
@@ -35,7 +35,30 @@ test("daily limits stop repeats of the same action", async ({ page }) => {
   await newStudent(page);
   await page.click('.btn-round[data-cat="study"]');
   await page.click('.act[data-id="plan"]');
+  await page.click("#feedBtn");
+  await page.click('.btn-round[data-cat="study"]');
   await expect(page.locator('.act[data-id="plan"]')).toBeDisabled();
+});
+
+test("several actions are logged and fed with one tap", async ({ page }) => {
+  await newStudent(page);
+  await setState(page, "s.meters.health = 20; s.tokens = [{ cat: 'health', amt: 18, label: 'Workout ✓' }]");
+  await page.reload();
+  await page.click('.btn-round[data-cat="health"]');
+  for (const id of ["water", "outside", "break"]) await page.click(`.act[data-id="${id}"]`);
+  await page.click('.act[data-id="break"]'); // tap again to unselect
+  await expect(page.locator(".act.sel")).toHaveCount(2);
+  await expect(page.locator("#feedBtn")).toContainText("Log & feed 2 actions + 1 token");
+  const amts = await page.evaluate(() => ["water", "outside"].map((id) => Number(document.querySelector(`.act[data-id="${id}"]`).dataset.amt)));
+  await page.click("#feedBtn");
+  await expect.poll(async () => (await getState(page)).tokens.length).toBe(0);
+  const s = await getState(page);
+  expect(Math.round(s.meters.health)).toBe(20 + 18 + amts[0] + amts[1]);
+  const day = Object.values(s.days).pop();
+  expect(day.acts.water).toBe(1);
+  expect(day.acts.outside).toBe(1);
+  expect(day.acts.break || 0).toBe(0);
+  expect(s.stats.fed).toBe(3);
 });
 
 test("schedule adds a class quest and a class nudge", async ({ page }) => {

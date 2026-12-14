@@ -1096,3 +1096,16 @@ body.theme-dark .lb-row { background: #2a2433; }
 body.theme-dark .lb-row.me { background: #3d2433; }
 body.theme-dark .coop-on { background: #1f2c44; color: #c8dbff; }
 body.retro .ach, body.retro .lb-row, body.retro .coop-on, body.retro .ach-bar, body.retro .lb-bar { border-radius: 0; }
+
+/* ---------- Pick several actions, then log & feed them at once ---------- */
+.act.sel { color: #fff; transform: translateY(-1px); }
+.study .act.sel  { background: var(--study);  border-color: var(--study); }
+.social .act.sel { background: var(--social); border-color: var(--social); }
+.health .act.sel { background: var(--health); border-color: var(--health); }
+.act.sel .plus { background: rgba(255, 255, 255, .28) !important; }
+.act.sel .count-today { color: #fff; }
+.sheet .feed-btn { position: sticky; top: 0; z-index: 3; }
+/* a strip of panel color above the pinned button, so the list doesn't show through while scrolling */
+.sheet .feed-btn::before { content: ""; position: absolute; left: -24px; right: -24px; top: -24px; height: 24px; background: var(--panel-bg, #fff); pointer-events: none; }
+body.theme-dark .sheet .feed-btn::before { background: #2b2530; }
+body.theme-dark .act.sel { color: #fff; }
