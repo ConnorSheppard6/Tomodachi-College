@@ -118,7 +118,6 @@
     font: inherit; font-size: .7rem; font-weight: 800; border: none; border-radius: 999px; padding: 4px 9px; cursor: pointer;
     background: rgba(255,255,255,.55); color: var(--screen-ink);
   }
-  @media (max-width: 420px) { .tab .tl { display: none; } .tab { font-size: .95rem; padding: 3px 14px; } }
   .tab.on { background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.12); }
   .feed-hint { font-size: .72rem; font-weight: 800; margin-top: 9px; display: flex; justify-content: space-between; color: #4e5b48; }
   .btn-label { display: block; text-align: center; font-size: .66rem; font-weight: 800; color: #fff; margin-top: 8px; letter-spacing: 1px; }
@@ -308,9 +307,23 @@
   .layout { grid-template-columns: minmax(300px, 400px) minmax(300px, 440px); }
   @media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); } }
   .device { padding-left: 22px; padding-right: 22px; }
-  .tab { padding: 4px 8px; font-size: .7rem; }
-  .tabs { background: rgba(255,255,255,.45); border-radius: 999px; padding: 3px; width: fit-content; margin: 0 auto 8px; }
-  .tab { background: transparent; transition: background .15s; }
+  /* side nav: tabs in a column on the right of the screen */
+  .screen { display: grid; grid-template-columns: minmax(0, 1fr) 50px; column-gap: 8px; align-items: start; }
+  .screen > .view { grid-column: 1; grid-row: 1; }
+  .tabs {
+    grid-column: 2; grid-row: 1; flex-direction: column; flex-wrap: nowrap; gap: 4px; margin: 0;
+    background: rgba(255,255,255,.45); border-radius: 16px; padding: 4px;
+  }
+  .tab {
+    display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%;
+    padding: 7px 0 5px; border-radius: 12px; font-size: 1.05rem; line-height: 1;
+    background: transparent; transition: background .15s;
+  }
+  .tab .tl { font-size: .56rem; font-weight: 900; letter-spacing: .2px; }
+  .topbar { gap: 4px; }
+  .topbar .badge { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  #nameBadge { flex: 0 1 auto; } #yearBadge { flex: 0 0 auto; }
+  @media (max-width: 420px) { .opt-row { grid-template-columns: 46px 1fr; } .topbar { font-size: .7rem; } }
   .tab:hover { background: rgba(255,255,255,.6); }
   .tab.on { background: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.08); }
 
@@ -377,10 +390,10 @@
         <div class="brand"><span class="led" id="led"></span>TOMODACHI · COLLEGE</div>
         <div class="screen" id="screen">
           <nav class="tabs">
-            <button class="tab on" data-view="home" aria-label="Home">🏠<span class="tl"> Home</span></button>
-            <button class="tab" data-view="stats" aria-label="Stats">📊<span class="tl"> Stats</span></button>
-            <button class="tab" data-view="journal" aria-label="Journal">📓<span class="tl"> Journal</span></button>
-            <button class="tab" data-view="style" aria-label="Style">👕<span class="tl"> Style</span></button>
+            <button class="tab on" data-view="home" aria-label="Home">🏠<span class="tl">Home</span></button>
+            <button class="tab" data-view="stats" aria-label="Stats">📊<span class="tl">Stats</span></button>
+            <button class="tab" data-view="journal" aria-label="Journal">📓<span class="tl">Journal</span></button>
+            <button class="tab" data-view="style" aria-label="Style">👕<span class="tl">Style</span></button>
           </nav>
 
           <!-- Home view -->
