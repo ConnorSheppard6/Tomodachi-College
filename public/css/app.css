@@ -1109,3 +1109,15 @@ body.retro .ach, body.retro .lb-row, body.retro .coop-on, body.retro .ach-bar, b
 .sheet .feed-btn::before { content: ""; position: absolute; left: -24px; right: -24px; top: -24px; height: 24px; background: var(--panel-bg, #fff); pointer-events: none; }
 body.theme-dark .sheet .feed-btn::before { background: #2b2530; }
 body.theme-dark .act.sel { color: #fff; }
+
+/* ---------- Trash piles ---------- */
+.scene .trash, .scene .trash * { pointer-events: bounding-box; cursor: pointer; }
+.scene .trash .trash-in { transform-box: fill-box; transform-origin: 50% 100%; animation: trashIdle 3.2s ease-in-out infinite; }
+.scene .trash.new .trash-in { animation: trashIn .5s cubic-bezier(.2, 1.6, .4, 1), trashIdle 3.2s ease-in-out .5s infinite; }
+.scene .trash:hover .trash-in, .scene .trash:focus-visible .trash-in { filter: drop-shadow(0 0 1.5px #fff) brightness(1.06); }
+.scene .trash:focus-visible { outline: none; }
+.scene .trash.poof .trash-in { animation: trashPoof .45s ease-in forwards; }
+@keyframes trashIn { from { transform: scale(0) translateY(-6px); } to { transform: scale(1); } }
+@keyframes trashIdle { 0%, 88%, 100% { transform: rotate(0); } 92% { transform: rotate(-4deg); } 96% { transform: rotate(4deg); } }
+@keyframes trashPoof { to { transform: scale(1.4) translateY(-4px); opacity: 0; } }
+body.reduce-motion .scene .trash .trash-in { animation: none; }

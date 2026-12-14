@@ -601,7 +601,7 @@
       const id = el.dataset.item;
       el.classList.toggle("on", !!(state && state.owned[id] && !state.hidden[id]));
     });
-    if (state) { paintWall($("scene"), state.wallpaper); renderPetSpot(); }
+    if (state) { paintWall($("scene"), state.wallpaper); renderPetSpot(); renderTrash(false); placeTrash(); }
   }
   function renderShop() {
     $("shopPoints").textContent = state.points;
@@ -1018,7 +1018,7 @@
   function showView(name) {
     document.querySelectorAll(".tab").forEach((b) => { b.classList.toggle("on", b.dataset.view === name); if (b.dataset.view === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
-    if (name === "home") requestAnimationFrame(() => renderPetSpot());
+    if (name === "home") requestAnimationFrame(() => { renderPetSpot(); placeTrash(); });
     if (name === "home" && state && !state.tour && tourStep < 0) setTimeout(() => { if (state && !state.tour && tourStep < 0) startTour(); }, 500);
   }
 
@@ -1066,6 +1066,7 @@
     s.owned.wpclassic = true;
     s.owned.cat = true;
     s.activePet = s.activePet || "cat";
+    s.trash = Array.isArray(s.trash) ? s.trash.slice(0, 3) : [];
     s.wallpaper = s.wallpaper || null;
     s.days = s.days || {};
     s.streak = s.streak || 0;
@@ -2530,6 +2531,7 @@
     room.removeAttribute("id");
     room.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
     room.querySelectorAll("[data-item]").forEach((el) => el.classList.toggle("on", snap.items.includes(el.dataset.item)));
+    room.querySelectorAll(".trash").forEach((el) => el.remove());
     room.querySelectorAll("[tabindex]").forEach((el) => { el.removeAttribute("tabindex"); el.removeAttribute("role"); });
     room.setAttribute("data-home", snap.home);
     paintWall(room, snap.wp);
@@ -2650,6 +2652,7 @@
     { id: "friends3", icon: "🏘️", name: "Neighbors", desc: "Visit 3 friends' dorms", tier: "bronze", goal: 3, cur: () => (state.friends || []).length },
     { id: "pets3", icon: "🐾", name: "Pet parent", desc: "Adopt 3 pets", tier: "silver", goal: 3, cur: (d) => d.pets },
     { id: "collector", icon: "🛍️", name: "Decorator", desc: "Own 15 shop items", tier: "silver", goal: 15, cur: (d) => d.owned },
+    { id: "tidy25", icon: "🧹", name: "Neat freak", desc: "Clean up 25 piles of trash", tier: "silver", goal: 25, cur: () => state.stats.cleaned || 0 },
     { id: "walls3", icon: "🖼️", name: "Interior designer", desc: "Buy 3 wallpapers", tier: "bronze", goal: 3, cur: () => SHOP.filter((x) => x.cat === "wallpaper" && x.price > 0 && state.owned[x.id]).length },
     { id: "lvl10", icon: "⭐", name: "Level 10", desc: "Reach level 10", tier: "silver", goal: 10, cur: () => levelInfo().lvl },
     { id: "lvl20", icon: "🌟", name: "Level 20", desc: "Reach level 20", tier: "gold", goal: 20, cur: () => levelInfo().lvl },
@@ -2935,7 +2938,7 @@
     showOnlyPet($("scene"), id, (sid) => !!state.owned[sid]);
     if (id !== "none") placePet($("scene"), id, $("pet"));
   }
-  addEventListener("resize", () => renderPetSpot());
+  addEventListener("resize", () => { renderPetSpot(); placeTrash(); });
   $("shopGrid").addEventListener("click", (e) => {
     const b = e.target.closest("[data-showpet]");
     if (!b || !state) return;
@@ -2944,6 +2947,119 @@
     sfx("claim"); save(); render();
     if (state.activePet !== "none") { const R = PET_REACT[id]; toast(`${R.icon} The ${R.name.toLowerCase()} is hanging out with ${state.name}!`); }
   });
+
+  // ================= Trash piles: tidy up for a star =================
+  // Every 5 minutes there's a 15% chance a little pile of trash shows up on the floor (at most 3 at a time).
+  // Time away from the app counts too. Tap a pile to clean it: +1 ⭐.
+  const TRASH_EVERY = 5 * MIN, TRASH_CHANCE = 0.15, TRASH_MAX = 3, TRASH_REWARD = 1;
+  const TRASH_SLOTS = 6; // each pile gets a slot; slots are spread over the open floor when drawn
+  const TRASH_ART = [
+    // crumpled paper and a soda can
+    `<ellipse cx="0" cy="0" rx="10" ry="1.8" fill="url(#shadowG)"/>
+     <g transform="rotate(-14 4 -2)"><rect x="0" y="-4.4" width="8" height="4.2" rx="1.2" fill="#e85d5d"/><rect x="0.8" y="-4.4" width="1.6" height="4.2" fill="#fff" opacity=".35"/><rect x="7.2" y="-4.2" width="1.2" height="3.8" rx=".4" fill="#c9ced8"/></g>
+     <circle cx="-4" cy="-3.2" r="3.4" fill="#f4f1ea" stroke="#cfc6b4" stroke-width=".6"/><path d="M-6 -4 l2 1 1.5 -2 M-5.5 -1.6 l2.4 -.6" stroke="#cfc6b4" stroke-width=".5" fill="none"/>
+     <circle cx="-8.5" cy="-1.8" r="2" fill="#fbf8f1" stroke="#cfc6b4" stroke-width=".5"/>`,
+    // banana peel and a paper ball
+    `<ellipse cx="0" cy="0" rx="10" ry="1.8" fill="url(#shadowG)"/>
+     <path d="M-1 -1.2 q-3 -1 -7 1 q3 -3.4 6.4 -2.6z" fill="#f7d54a"/><path d="M1 -1.4 q3 -1.5 6.5 .6 q-2.6 -3.6 -6.2 -2.6z" fill="#f3c33a"/><path d="M-1.2 -1.6 q.4 -3.6 1.6 -4.6 q1 1.6 .6 4.4z" fill="#f7d54a"/>
+     <circle cx="0.4" cy="-6" r=".7" fill="#7a5a2a"/><path d="M-6.8 -.4 q1 -.2 1.6 -1" stroke="#a98a2c" stroke-width=".4" fill="none"/>
+     <circle cx="6.5" cy="-2.6" r="2.6" fill="#f4f1ea" stroke="#cfc6b4" stroke-width=".5"/><path d="M5.2 -3.2 l1.6 .8 1 -1.4" stroke="#cfc6b4" stroke-width=".45" fill="none"/>`,
+    // pizza box and a straw cup
+    `<ellipse cx="0" cy="0" rx="11" ry="1.9" fill="url(#shadowG)"/>
+     <path d="M-10 -1 l8 -1.6 l8 1.4 l-8 1.6z" fill="#d9a066"/><path d="M-10 -1 v-1.6 l8 -1.6 v1.6z" fill="#c48a52"/><path d="M-2 -2.6 v-1.6 l8 1.4 v1.6z" fill="#e7b57d"/>
+     <circle cx="-3" cy="-1.4" r=".7" fill="#e05a3a" opacity=".8"/>
+     <g transform="rotate(10 7 -3)"><path d="M5 -7.4 h4.4 l-.7 7 h-3z" fill="#fff" stroke="#d8d2e2" stroke-width=".5"/><rect x="4.7" y="-8.2" width="5" height="1.2" rx=".5" fill="#4f8ff7"/><path d="M8 -8.2 l1.4 -3" stroke="#f06aa0" stroke-width=".7"/></g>`,
+  ];
+  function trashRoll() {
+    if (!state || !state.alive) return;
+    const now = Date.now(), step = TRASH_EVERY / SPEED;
+    if (!state.trashRollAt) { state.trashRollAt = now; return; }
+    let rolls = 0, added = false;
+    while (now - state.trashRollAt >= step && rolls < 12) {
+      state.trashRollAt += step; rolls++;
+      if (state.trash.length >= TRASH_MAX || Math.random() >= TRASH_CHANCE) continue;
+      const free = [...Array(TRASH_SLOTS).keys()].filter((i) => !state.trash.some((t) => t.spot === i));
+      if (!free.length) continue;
+      state.trash.push({ id: `${now.toString(36)}${rolls}`, spot: free[Math.floor(Math.random() * free.length)], art: Math.floor(Math.random() * TRASH_ART.length), at: now });
+      added = true;
+    }
+    if (rolls >= 12) state.trashRollAt = now;
+    if (rolls) { localSave(); if (added) { renderTrash(true); placeTrash(); } }
+  }
+  function renderTrash(fresh) {
+    const layer = $("trashLayer");
+    if (!state) { layer.innerHTML = ""; return; }
+    const have = new Set([...layer.children].map((g) => g.dataset.trash));
+    const want = new Set(state.trash.map((t) => t.id));
+    [...layer.children].forEach((g) => { if (!want.has(g.dataset.trash)) g.remove(); });
+    for (const t of state.trash) {
+      if (have.has(t.id)) continue;
+      // (placed by placeTrash below)
+      layer.insertAdjacentHTML("beforeend", `<g class="trash${fresh ? " new" : ""}" data-trash="${t.id}" data-slot="${t.spot}" tabindex="0" role="button" aria-label="Clean up the trash (+${TRASH_REWARD} star)"><g class="trash-in">${TRASH_ART[t.art] || TRASH_ART[0]}</g></g>`);
+    }
+  }
+  // spread the piles over the visible floor, around the student and the pet
+  function placeTrash() {
+    const svg = $("scene"), piles = [...$("trashLayer").children].filter((g) => g.dataset.trash);
+    if (!piles.length) return;
+    const ctm = svg.getScreenCTM(), cr = $("pet").getBoundingClientRect(), sr = svg.getBoundingClientRect();
+    if (!ctm || !cr.width || !sr.width) return;
+    const inv = ctm.inverse(), P = (x, y) => new DOMPoint(x, y).matrixTransform(inv);
+    let busyL = P(cr.left + cr.width * 0.14, 0).x, busyR = P(cr.right - cr.width * 0.14, 0).x;
+    const feet = P(0, cr.bottom - cr.height * 0.03).y, charH = feet - P(0, cr.top).y;
+    const spot = svg.querySelector(".pet-layer .pet-spot:not([style*='none'])");
+    if (spot) { const pr = spot.getBoundingClientRect(); if (pr.width) { busyL = Math.min(busyL, P(pr.left, 0).x); busyR = Math.max(busyR, P(pr.right, 0).x); } }
+    const visL = P(sr.left, 0).x, visR = P(sr.right, 0).x, visB = P(0, sr.bottom).y;
+    const s = Math.max(0.8, Math.min(2.2, charH / 110)), half = 11 * s, pad = 3;
+    const floor = Math.min(visB - 2 * s - 1, feet + 2);
+    // free floor on each side, as [from, to] ranges for the middle of a pile
+    const zones = [[visL + pad + half, busyL - half], [busyR + half, visR - pad - half]].filter(([a, b]) => b >= a);
+    // two rows (front and back) in each free zone; pile slots take spots front row first, alternating zones
+    const rows = [floor, Math.max(168, floor - 0.2 * charH)], byZone = [];
+    for (const [a, b] of zones) {
+      const n = Math.max(1, Math.min(3, Math.floor((b - a) / (2.2 * half)) + 1)), list = [];
+      rows.forEach((y, r) => { for (let k = 0; k < n; k++) list.push([Math.min(b, (n === 1 ? (a + b) / 2 : a + ((b - a) * k) / (n - 1)) + r * half * 0.8), y]); });
+      byZone.push(list);
+    }
+    const spots = [];
+    for (let i = 0; byZone.some((l) => i < l.length); i++) byZone.forEach((l) => { if (i < l.length) spots.push(l[i]); });
+    if (!spots.length) spots.push([visL + pad + half, floor]);
+    piles.forEach((g) => {
+      const slot = Number(g.dataset.slot) || 0, [x, y] = spots[slot % spots.length], extra = Math.floor(slot / spots.length);
+      g.setAttribute("transform", `translate(${(x + extra * 6 * s).toFixed(1)} ${(y - extra * 3 * s).toFixed(1)}) scale(${s.toFixed(2)})`);
+    });
+  }
+  function cleanTrash(el, evt) {
+    if (!state || !state.alive) return;
+    const id = el.dataset.trash, i = state.trash.findIndex((t) => t.id === id);
+    if (i < 0) return;
+    state.trash.splice(i, 1);
+    state.points += TRASH_REWARD;
+    state.stats.cleaned = (state.stats.cleaned || 0) + 1;
+    addLog("🧹", "Cleaned up some trash", `+${TRASH_REWARD} ⭐`);
+    el.classList.add("poof");
+    el.removeAttribute("data-trash");
+    setTimeout(() => el.remove(), 450);
+    popAt(evt, "✨", "fx");
+    sfx("claim");
+    toast(`🧹 All clean! +${TRASH_REWARD} ⭐`);
+    save(); render();
+  }
+  (() => {
+    const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    layer.id = "trashLayer";
+    const pets = $("scene").querySelector(".pet-layer");
+    pets.parentNode.insertBefore(layer, pets);
+    layer.addEventListener("click", (e) => { const t = e.target.closest("[data-trash]"); if (t) { e.stopPropagation(); cleanTrash(t, e); } });
+    layer.addEventListener("keydown", (e) => {
+      const t = e.target.closest("[data-trash]");
+      if (!t || (e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      const b = t.getBoundingClientRect();
+      cleanTrash(t, { clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 });
+    });
+  })();
+  setInterval(trashRoll, 20000);
 
   // ---------- First-run tour ----------
   const TOUR = [
@@ -3121,6 +3237,7 @@
   pullOnOpen();
   groupPush(true); groupFetch(true);
   checkGifts(true);
+  trashRoll();
   { const dc = new URLSearchParams(location.search).get("dorm"); if (dc && state) { history.replaceState(null, "", location.pathname); visitDorm(dc); } }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { groupPush(false); groupFetch(false); } });
 })();

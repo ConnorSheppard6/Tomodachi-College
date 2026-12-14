@@ -273,3 +273,32 @@ test("only one pet shows, right next to the student, and friends see the same pe
   await expect(friend.locator("#visit")).toBeVisible();
   expect(await friend.evaluate(() => [...document.querySelectorAll("#visitBody .pet-spot")].filter((e) => e.style.display !== "none").map((e) => e.dataset.spot))).toEqual(["puppy"]);
 });
+
+test("trash piles show up over time and cleaning one gives a star", async ({ page }) => {
+  await newStudent(page);
+  // make every 15% roll succeed, then pretend 16 minutes passed (3 rolls)
+  await page.addInitScript(() => { Math.random = () => 0.05; });
+  await setState(page, "s.trashRollAt = Date.now() - 16 * 60000; s.trash = []");
+  await page.reload();
+  await expect(page.locator("#scene .trash")).toHaveCount(3);
+  const before = (await getState(page)).points;
+  await page.locator("#scene .trash").first().click();
+  await expect(page.locator("#scene .trash")).toHaveCount(2);
+  const s = await getState(page);
+  expect(s.points).toBe(before + 1);
+  expect(s.trash).toHaveLength(2);
+  expect(s.stats.cleaned).toBe(1);
+  // never more than 3 at once
+  await setState(page, "s.trashRollAt = Date.now() - 60 * 60000");
+  await page.reload();
+  await expect(page.locator("#scene .trash")).toHaveCount(3);
+});
+
+test("no trash appears when the rolls miss", async ({ page }) => {
+  await newStudent(page);
+  await page.addInitScript(() => { Math.random = () => 0.5; });
+  await setState(page, "s.trashRollAt = Date.now() - 30 * 60000; s.trash = []");
+  await page.reload();
+  await page.waitForTimeout(300);
+  await expect(page.locator("#scene .trash")).toHaveCount(0);
+});
