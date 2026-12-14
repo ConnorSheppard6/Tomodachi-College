@@ -1571,7 +1571,7 @@
     state.points = (state.points || 0) + earnedPts;
     dayRec().fed++;
     sfx("feed");
-    setTimeout(() => toast(`⭐ +${earnedPts} points · +${t.amt} XP`), 400);
+    setTimeout(() => toast(`⭐ +${earnedPts} point${earnedPts === 1 ? "" : "s"} · +${t.amt} XP`), 400);
     addXP(t.amt);
     if (Math.random() < GIFT_DROP) setTimeout(() => { if (state && state.alive) { openBox("Surprise gift", true); save(); render(); } }, 4200);
     addLog("🍽️", `Fed ${CATS[t.cat].label} token`, gained < t.amt ? `+${gained} (full!)` : `+${gained}`);
