@@ -51,6 +51,7 @@ Typing in something else gives +8, up to 3 times per category a day. Your studen
 - **🔒 Your data** (Help): plain-language privacy note, export your data as a file, or delete everything (including your cloud save and class entry).
 - **⚙️ Settings** (Stats): dark mode, larger text, color-blind-safe colors, reduce motion, sound, replay the tour.
 - **🕹️ 8-BIT switch** (bottom of the device, or Stats → Settings): turns the whole app retro: pixel font, pixelated room and student, square pixel borders, segmented meters, scanlines, choppy frame-by-frame animation and chiptune sounds. Remembered on this device.
+- An illustrated campus skyline behind the device that follows the time of day (day, sunset, night with lit windows and stars).
 - A short first-run tour, custom icons, idle animations (looking around, yawning when tired) and home upgrades as you level up: dorm room → apartment (level 5) → your own place (level 10).
 
 ## Shop
