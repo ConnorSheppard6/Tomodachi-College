@@ -35,7 +35,7 @@ Spend ⭐ on:
 
 Owned furniture and pets can be shown or hidden; styles and shells can be worn from the Shop or the Style screen.
 
-Tap any pet (including the cat on the bed) to play with it: each one has its own reaction and sound, and gives +1 ⭐ the first time you play with it each day. Tap your student for a giggle.
+Tap any pet (including the cat on the bed) to play with it: each one has its own reaction, sound and a little floating icon, and gives +1 ⭐ the first time you play with it each day. Tap your student for a giggle.
 
 ## Stats
 Report card, weekly balance GPA and mood strip, sound on/off, and ☁️ **cloud save**: turn it on to get a 12-character code, then enter that code on another device (or on the welcome screen) to load the same student. Without cloud save, progress lives in one browser.

@@ -2678,8 +2678,7 @@
     const R = PET_REACT[id];
     if (!R) return;
     pokeClass(el, "poked", 1300);
-    popAt(e, pick(R.say));
-    setTimeout(() => popAt({ clientX: e.clientX + 14, clientY: e.clientY - 6 }, pick(R.fx), "fx"), 150);
+    popAt(e, pick(R.fx), "fx");
     sfx(R.sound);
     const r = dayRec();
     r.pets = r.pets || {};
@@ -2688,7 +2687,6 @@
       state.points += PET_BONUS;
       addLog(R.icon, `Played with the ${R.name.toLowerCase()}`, `+${PET_BONUS} ⭐`);
       toast(`${R.icon} The ${R.name.toLowerCase()} loved that! +${PET_BONUS} ⭐ (once a day per pet)`);
-      if (Math.random() < 0.5) say(`I love our ${R.name.toLowerCase()}! ${R.icon}`, 3000);
       save(); render();
     }
   });
