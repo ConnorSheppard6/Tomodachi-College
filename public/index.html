@@ -91,7 +91,30 @@
     box-shadow: 0 5px 0 #c9952a, 0 8px 12px rgba(0,0,0,.15);
     font-size: 1.25rem; transition: transform .08s, box-shadow .08s;
   }
-  .btn-round:active, .btn-round.on { transform: translateY(4px); box-shadow: 0 1px 0 #c9952a, 0 3px 6px rgba(0,0,0,.15); }
+  .btn-round:active { transform: translateY(4px); box-shadow: 0 1px 0 #c9952a, 0 3px 6px rgba(0,0,0,.15); }
+  .btn-round { position: relative; width: 60px; height: 60px; font-size: 1.5rem; }
+  .btn-round.study  { background: radial-gradient(circle at 35% 30%, #fff, #a9c8ff 40%, var(--study));  box-shadow: 0 5px 0 #2f63bf, 0 8px 12px rgba(0,0,0,.15); }
+  .btn-round.social { background: radial-gradient(circle at 35% 30%, #fff, #ffb3d1 40%, var(--social)); box-shadow: 0 5px 0 #c2427a, 0 8px 12px rgba(0,0,0,.15); }
+  .btn-round.health { background: radial-gradient(circle at 35% 30%, #fff, #a6e8c5 40%, var(--health)); box-shadow: 0 5px 0 #23864f, 0 8px 12px rgba(0,0,0,.15); }
+  .btn-round:active { box-shadow: 0 1px 0 rgba(0,0,0,.25), 0 3px 6px rgba(0,0,0,.15); }
+  .btn-round.empty { filter: grayscale(.85) opacity(.7); }
+  .btn-round .count {
+    position: absolute; top: -6px; right: -6px; min-width: 24px; height: 24px; border-radius: 999px; padding: 0 6px;
+    background: #fff; color: var(--ink); font-size: .78rem; font-weight: 900; display: grid; place-items: center;
+    box-shadow: 0 2px 0 rgba(0,0,0,.15);
+  }
+  .btn-round.bump .count { animation: bump .4s; }
+  @keyframes bump { 50% { transform: scale(1.4); } }
+  .btn-round.shake { animation: shake .35s; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-bottom: 6px; }
+  .tab {
+    font: inherit; font-size: .7rem; font-weight: 800; border: none; border-radius: 999px; padding: 4px 9px; cursor: pointer;
+    background: rgba(255,255,255,.55); color: var(--screen-ink);
+  }
+  @media (max-width: 420px) { .tab .tl { display: none; } .tab { font-size: .95rem; padding: 3px 14px; } }
+  .tab.on { background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.12); }
+  .feed-hint { font-size: .72rem; font-weight: 800; margin-top: 9px; display: flex; justify-content: space-between; color: #4e5b48; }
   .btn-label { display: block; text-align: center; font-size: .66rem; font-weight: 800; color: #fff; margin-top: 8px; letter-spacing: 1px; }
 
   /* ---------- Screen views ---------- */
@@ -245,6 +268,12 @@
       <div class="device">
         <div class="brand">TOMODACHI · COLLEGE</div>
         <div class="screen" id="screen">
+          <nav class="tabs">
+            <button class="tab on" data-view="home" aria-label="Home">🏠<span class="tl"> Home</span></button>
+            <button class="tab" data-view="stats" aria-label="Stats">📊<span class="tl"> Stats</span></button>
+            <button class="tab" data-view="journal" aria-label="Journal">📓<span class="tl"> Journal</span></button>
+            <button class="tab" data-view="style" aria-label="Style">👕<span class="tl"> Style</span></button>
+          </nav>
 
           <!-- Home view -->
           <section class="view active" id="view-home">
@@ -259,8 +288,7 @@
 
             <div class="meters" id="meters"></div>
 
-            <div class="tray-label"><span>FEED TOKENS — tap one to feed</span><span id="trayCount">0</span></div>
-            <div class="tray" id="tray"></div>
+            <div class="feed-hint"><span id="feedHint">Press a token button below to feed ↓</span><span id="trayCount">0/12</span></div>
           </section>
 
           <!-- Stats view -->
@@ -308,10 +336,9 @@
         </div>
 
         <div class="buttons">
-          <div><button class="btn-round on" data-view="home" aria-label="Home">🏠</button><span class="btn-label">HOME</span></div>
-          <div><button class="btn-round" data-view="stats" aria-label="Stats">📊</button><span class="btn-label">STATS</span></div>
-          <div><button class="btn-round" data-view="journal" aria-label="Journal">📓</button><span class="btn-label">JOURNAL</span></div>
-          <div><button class="btn-round" data-view="style" aria-label="Style">👕</button><span class="btn-label">STYLE</span></div>
+          <div><button class="btn-round study empty" data-cat="study" aria-label="Feed a Study/Work token">📚<span class="count">0</span></button><span class="btn-label">STUDY</span></div>
+          <div><button class="btn-round social empty" data-cat="social" aria-label="Feed a Social token">💬<span class="count">0</span></button><span class="btn-label">SOCIAL</span></div>
+          <div><button class="btn-round health empty" data-cat="health" aria-label="Feed a Health token">🍎<span class="count">0</span></button><span class="btn-label">HEALTH</span></div>
         </div>
       </div>
     </div>
@@ -608,7 +635,7 @@
       if (until > now) { toast(`Cooldown: try again in ${fmtWait(until - now)}`); return; }
       state.cooldowns[cdKey] = now + (cdMin * MIN) / SPEED;
     }
-    if (state.tokens.length >= 12) { toast("Token tray is full! Feed your student first."); return; }
+    if (state.tokens.length >= 12) { toast("You're holding 12 tokens! Feed your student first."); return; }
     state.tokens.push({ cat, amt, label });
     state.stats.earned++;
     addLog(CATS[cat].icon, label, `+${amt} token`);
@@ -685,9 +712,16 @@
 
     // tray
     $("trayCount").textContent = `${state.tokens.length}/12`;
-    $("tray").innerHTML = state.tokens.length
-      ? state.tokens.map((t, i) => `<button class="token ${t.cat}" data-i="${i}" title="${esc(t.label)} (+${t.amt})">${CATS[t.cat].icon}<span class="amt">+${t.amt}</span></button>`).join("")
-      : `<div class="empty-tray">No tokens yet. Log a real-life action →</div>`;
+    $("feedHint").textContent = state.tokens.length ? "Press a token button below to feed ↓" : "No tokens yet. Log a real-life action!";
+    document.querySelectorAll(".btn-round[data-cat]").forEach((b) => {
+      const n = state.tokens.filter((t) => t.cat === b.dataset.cat).length;
+      const c = b.querySelector(".count");
+      if (c.textContent !== String(n)) {
+        c.textContent = n;
+        b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+      }
+      b.classList.toggle("empty", n === 0);
+    });
 
     // action buttons + cooldowns
     const now = Date.now();
@@ -793,9 +827,19 @@
     earn(a.cat, a.label, a.amt, a.id, a.cd);
   });
 
-  $("tray").addEventListener("click", (e) => {
-    const t = e.target.closest(".token");
-    if (t) feed(Number(t.dataset.i));
+  document.querySelectorAll(".btn-round[data-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!state || !state.alive) return;
+      const cat = btn.dataset.cat;
+      const i = state.tokens.findIndex((t) => t.cat === cat);
+      if (i < 0) {
+        btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
+        toast(`No ${CATS[cat].label} tokens. Log a real-life ${CATS[cat].label.toLowerCase()} action to earn one!`);
+        return;
+      }
+      showView("home");
+      feed(i);
+    });
   });
 
   $("customBtn").addEventListener("click", () => {
@@ -806,7 +850,7 @@
   });
   $("customText").addEventListener("keydown", (e) => { if (e.key === "Enter") $("customBtn").click(); });
 
-  document.querySelectorAll(".btn-round").forEach((btn) => {
+  document.querySelectorAll(".tab").forEach((btn) => {
     btn.addEventListener("click", () => showView(btn.dataset.view));
   });
 
@@ -818,7 +862,7 @@
   $("randomLook").addEventListener("click", () => { if (state) setLook(randomLook()); });
 
   function showView(name) {
-    document.querySelectorAll(".btn-round").forEach((b) => b.classList.toggle("on", b.dataset.view === name));
+    document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.view === name));
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
   }
 
@@ -830,7 +874,7 @@
     say(`Hi, I'm ${name}! Help me survive college?`, 5000);
     render();
     showView("style");
-    toast("👕 Make them yours! Pick a look, then hit HOME.");
+    toast("👕 Make them yours! Pick a look, then tap Home.");
   });
   $("nameInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("startBtn").click(); });
 
