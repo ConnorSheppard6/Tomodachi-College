@@ -11,7 +11,7 @@ Digital College student you care for through real world actions.
   - Log something you really did to earn a token of that kind, or start a ⏱️ timer (25-min focus, 15-min workout, 30-min phone-free hangout) that awards a +18 token when it finishes.
   - Press **Feed** to give a token to your student. The badge on each button shows how many you have.
   - After eating, your student acts it out: 📚 reads a book and gets an idea, 💬 waves hello, 🍎 does jumping jacks.
-- Feeding earns XP and ⭐ points worth 10% of the token (a +12 token gives 1 ⭐; new students start with 50). Level up for bonus points.
+- Feeding earns XP equal to the token and ⭐ points worth 20% of it (+5 → 1, +10 → 2, +15 → 3; new students start with 50). Level up for bonus points.
 - If any need hits zero, ❤️ Vitality starts dropping. At zero your student burns out and can recover at the health center: you keep your room, pets and style, but lose your streak and some points.
 - Needs drain at a quarter speed from 11pm to 7am (sleep mode).
 - Survive a week per year: Freshman → Sophomore → Junior → Senior → Graduate (day 28).
@@ -39,6 +39,24 @@ Owned furniture and pets can be shown or hidden; styles and shells can be worn f
 Report card, weekly balance GPA and mood strip, sound on/off, and ☁️ **cloud save**: turn it on to get a 12-character code, then enter that code on another device (or on the welcome screen) to load the same student. Without cloud save, progress lives in one browser.
 
 Add `?debug` to the URL to run time 120x faster for testing.
+
+## Balance
+Tokens are small (+5 to +15) and needs drain about 45–60 a day, so a healthy student takes roughly 4–6 real actions per category per day.
+
+| Source | ⭐ Points | XP |
+|---|---|---|
+| Feeding a token | 20% of the token (1–4) | equal to the token |
+| Daily quest | +15 each (3 a day) | +20 |
+| Weekly quest (4 balanced days) | +80 | +60 |
+| Balanced day (all 3 categories) | +10 | +20 |
+| Daily gift chain (days 1–7) | 5, 8, 10, 12, 15, 20, mystery box | |
+| Mystery box | 30–60, a streak freeze, or the rare Halo | |
+| Surprise gift after feeding (12%) | 5–20 | |
+| Level up | 10 + 5 × new level | |
+
+Levels need 80 XP for level 2, then 40 more XP for each level after that.
+Estimates: an engaged player (~15 actions/day, all quests) earns ~130 ⭐ a day, reaches level ~8 in a week and could buy the whole Shop in about 3 weeks. A casual player (~8 actions/day) earns ~65 ⭐ a day and takes about 6 weeks.
+All values are constants near the top of the game script (`POINTS_PER_TOKEN`, `QUEST_REWARD`, `WEEK_REWARD`, `BALANCED_POINTS`, `GIFT_REWARDS`, `levelInfo`).
 
 ## Project layout
 - `public/index.html`: the whole game (HTML, CSS and JavaScript in one file)

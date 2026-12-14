@@ -1197,11 +1197,12 @@
     { id: "owl",        cat: "pet", name: "Owl",         icon: "🦉", price: 180 },
     { id: "dragon",     cat: "pet", name: "Baby Dragon", icon: "🐉", price: 400, tag: "🌟 Legendary" },
     // ----- more boosts -----
-    { id: "mystery",    cat: "boost", name: "Mystery Box", icon: "🎁", price: 120, instant: true, note: "Points, a streak freeze, or the rare Halo" },
+    { id: "mystery",    cat: "boost", name: "Mystery Box", icon: "🎁", price: 80, instant: true, note: "Points, a streak freeze, or the rare Halo" },
   ];
   const SHOP_EXTRA = Object.fromEntries(SHOP.filter((x) => x.extra).map((x) => [x.extra, x.id]));
   const START_POINTS = 50;
-  const POINTS_PER_TOKEN = 0.1; // a fed token pays 10% of its value in ⭐ (keeps the Shop a real goal)
+  // ---------- Economy (balanced for +5..+15 tokens; see README "Balance") ----------
+  const POINTS_PER_TOKEN = 0.2; // a fed token pays 20% of its value in ⭐ (+5 -> 1, +10 -> 2, +15 -> 3)
 
   const CATS = {
     study:  { label: "Study/Work", icon: "📚", color: "var(--study)",  decay: 2.5, hint: "classes, homework, your job" },
@@ -2098,20 +2099,20 @@
     state.lastCat[cat] = Date.now();
     if (balanced(r) && !r.bal) {
       r.bal = true;
-      state.points += 20;
+      state.points += BALANCED_POINTS;
       addXP(20);
       const st = streakNow();
       state.bestStreak = Math.max(state.bestStreak, st);
-      addLog("🔥", "Balanced day!", `${st}-day streak · +20 ⭐`);
-      setTimeout(() => { toast(`🔥 Balanced day! ${st}-day streak · +20 ⭐`); sfx("streak"); burst(["🔥", "⭐", "✨"]); say(`${st}-day streak! We're on fire! 🔥`, 4000); }, 1200);
+      addLog("🔥", "Balanced day!", `${st}-day streak · +${BALANCED_POINTS} ⭐`);
+      setTimeout(() => { toast(`🔥 Balanced day! ${st}-day streak · +${BALANCED_POINTS} ⭐`); sfx("streak"); burst(["🔥", "⭐", "✨"]); say(`${st}-day streak! We're on fire! 🔥`, 4000); }, 1200);
     }
     pruneDays();
   }
 
   // ---------- XP & levels ----------
   function levelInfo(xp = state.xp) {
-    let lvl = 1, need = 60, rest = xp;
-    while (rest >= need) { rest -= need; lvl++; need = 60 + (lvl - 1) * 20; }
+    let lvl = 1, need = 80, rest = xp;
+    while (rest >= need) { rest -= need; lvl++; need = 80 + (lvl - 1) * 40; } // each level needs 40 XP more than the last
     return { lvl, rest, need };
   }
   function addXP(n) {
@@ -2119,7 +2120,7 @@
     state.xp += n;
     const after = levelInfo().lvl;
     if (after > before) {
-      const bonus = 25 * after;
+      const bonus = 10 + 5 * after; // level 2: 20 ⭐, level 10: 60 ⭐
       state.points += bonus;
       addLog("⬆️", `Reached level ${after}`, `+${bonus} ⭐`);
       setTimeout(() => { toast(`⬆️ Level ${after}! +${bonus} ⭐ bonus`); sfx("level"); burst(["⭐", "🎉", "✨"]); say(`Level ${after}! I'm growing up! 🎉`, 4000); }, 900);
@@ -2142,7 +2143,7 @@
     { id: "q-timer",   k: "timer", n: 1, text: "Finish a focus, workout or hangout timer ⏱️" },
     { id: "q-mood",    k: "mood", n: 1, text: "Do today's mood check-in" },
   ];
-  const QUEST_REWARD = 25, WEEK_TARGET = 4, WEEK_REWARD = 150;
+  const QUEST_REWARD = 15, QUEST_XP = 20, WEEK_TARGET = 4, WEEK_REWARD = 80, BALANCED_POINTS = 10;
   function seeded(str) {
     let h = 2166136261;
     for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -2181,7 +2182,7 @@
       const q = questsFor().find((x) => x.id === id);
       if (!q || questProgress(q, r) < q.n || r.claimed.includes(id)) return;
       r.claimed.push(id);
-      state.points += QUEST_REWARD; addXP(QUEST_REWARD);
+      state.points += QUEST_REWARD; addXP(QUEST_XP);
       addLog("🎯", `Quest: ${q.text}`, `+${QUEST_REWARD} ⭐`);
       toast(`🎯 Quest complete! +${QUEST_REWARD} ⭐`);
     }
@@ -2190,7 +2191,7 @@
   }
 
   // ---------- Daily gift & mystery boxes ----------
-  const GIFT_REWARDS = [10, 15, 20, 25, 30, 40, "box"];
+  const GIFT_REWARDS = [5, 8, 10, 12, 15, 20, "box"];
   const GIFT_DROP = 0.12; // chance of a surprise gift after feeding
   function giftReady() { return state.gift.last !== dateKey(); }
   function giftNextDay() { return state.gift.last === addDays(dateKey(), -1) ? (state.gift.day % 7) + 1 : 1; }
@@ -2213,7 +2214,7 @@
       state.freezes++;
       msg = "a Streak Freeze 🧊";
     } else {
-      const p = small ? 10 + Math.floor(Math.random() * 31) : 50 + Math.floor(Math.random() * 61);
+      const p = small ? 5 + Math.floor(Math.random() * 16) : 30 + Math.floor(Math.random() * 31); // surprise 5-20, box 30-60
       state.points += p;
       msg = `${p} ⭐`;
     }
