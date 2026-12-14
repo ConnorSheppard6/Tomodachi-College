@@ -1211,24 +1211,24 @@
 
   // cooldown in minutes
   const ACTIONS = [
-    { id: "class",     cat: "study",  label: "Went to class",          amt: 25, cd: 60 },
-    { id: "study30",   cat: "study",  label: "Studied 30 min",         amt: 20, cd: 30 },
-    { id: "assign",    cat: "study",  label: "Finished an assignment", amt: 30, cd: 60 },
-    { id: "office",    cat: "study",  label: "Office hours / tutoring", amt: 20, cd: 120 },
-    { id: "shift",     cat: "study",  label: "Worked a shift",         amt: 25, cd: 240 },
-    { id: "meal",      cat: "social", label: "Ate with friends",       amt: 25, cd: 120 },
-    { id: "family",    cat: "social", label: "Called family",          amt: 20, cd: 240 },
-    { id: "club",      cat: "social", label: "Club or campus event",   amt: 30, cd: 180 },
-    { id: "text",      cat: "social", label: "Checked in on a friend", amt: 10, cd: 30 },
-    { id: "help",      cat: "social", label: "Helped someone out",     amt: 20, cd: 60 },
-    { id: "exercise",  cat: "health", label: "Exercised",              amt: 25, cd: 180 },
-    { id: "sleep",     cat: "health", label: "Slept 7+ hours",         amt: 30, cd: 720 },
-    { id: "food",      cat: "health", label: "Ate a real meal",        amt: 15, cd: 120 },
-    { id: "water",     cat: "health", label: "Drank water",            amt: 10, cd: 45 },
-    { id: "mind",      cat: "health", label: "Meditated / journaled",  amt: 20, cd: 120 },
-    { id: "outside",   cat: "health", label: "Walk outside",           amt: 15, cd: 60 },
+    { id: "class",     cat: "study",  label: "Went to class",          amt: 12, cd: 60 },
+    { id: "study30",   cat: "study",  label: "Studied 30 min",         amt: 10, cd: 30 },
+    { id: "assign",    cat: "study",  label: "Finished an assignment", amt: 15, cd: 60 },
+    { id: "office",    cat: "study",  label: "Office hours / tutoring", amt: 10, cd: 120 },
+    { id: "shift",     cat: "study",  label: "Worked a shift",         amt: 12, cd: 240 },
+    { id: "meal",      cat: "social", label: "Ate with friends",       amt: 12, cd: 120 },
+    { id: "family",    cat: "social", label: "Called family",          amt: 10, cd: 240 },
+    { id: "club",      cat: "social", label: "Club or campus event",   amt: 15, cd: 180 },
+    { id: "text",      cat: "social", label: "Checked in on a friend", amt: 5, cd: 30 },
+    { id: "help",      cat: "social", label: "Helped someone out",     amt: 10, cd: 60 },
+    { id: "exercise",  cat: "health", label: "Exercised",              amt: 12, cd: 180 },
+    { id: "sleep",     cat: "health", label: "Slept 7+ hours",         amt: 15, cd: 720 },
+    { id: "food",      cat: "health", label: "Ate a real meal",        amt: 8, cd: 120 },
+    { id: "water",     cat: "health", label: "Drank water",            amt: 5, cd: 45 },
+    { id: "mind",      cat: "health", label: "Meditated / journaled",  amt: 10, cd: 120 },
+    { id: "outside",   cat: "health", label: "Walk outside",           amt: 8, cd: 60 },
   ];
-  const CUSTOM_AMT = 15, CUSTOM_CD = 30;
+  const CUSTOM_AMT = 8, CUSTOM_CD = 30; // token sizes are small on purpose: it takes many real actions a day
 
   const YEARS = [
     { day: 0,  name: "Freshman" },
@@ -2242,7 +2242,7 @@
     health: { mins: 15, label: "Workout",            start: "⏱️ 15-min workout timer",      line: "Let's get moving! 💪" },
     social: { mins: 30, label: "Phone-free hangout", start: "⏱️ 30-min phone-free hangout", line: "Go enjoy your people! 💕" },
   };
-  const TIMER_AMT = 35;
+  const TIMER_AMT = 18;
   function startTimer(cat) {
     if (state.timer) return;
     const t = TIMERS[cat];

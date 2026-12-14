@@ -8,15 +8,15 @@ Digital College student you care for through real world actions.
   - 💬 **Social**: friends, family, community
   - 🍎 **Health**: physical and mental
 - Press the 📚 Study, 💬 Social or 🍎 Health button on the bottom of the device to open that category.
-  - Log something you really did to earn a token of that kind, or start a ⏱️ timer (25-min focus, 15-min workout, 30-min phone-free hangout) that awards a +35 token when it finishes.
+  - Log something you really did to earn a token of that kind, or start a ⏱️ timer (25-min focus, 15-min workout, 30-min phone-free hangout) that awards a +18 token when it finishes.
   - Press **Feed** to give a token to your student. The badge on each button shows how many you have.
   - After eating, your student acts it out: 📚 reads a book and gets an idea, 💬 waves hello, 🍎 does jumping jacks.
-- Feeding earns XP and ⭐ points worth 10% of the token (a +25 token gives 3 ⭐; new students start with 50). Level up for bonus points.
+- Feeding earns XP and ⭐ points worth 10% of the token (a +12 token gives 1 ⭐; new students start with 50). Level up for bonus points.
 - If any need hits zero, ❤️ Vitality starts dropping. At zero your student burns out and can recover at the health center: you keep your room, pets and style, but lose your streak and some points.
 - Needs drain at a quarter speed from 11pm to 7am (sleep mode).
 - Survive a week per year: Freshman → Sophomore → Junior → Senior → Graduate (day 28).
 
-Each action has a cooldown so tokens stay tied to real effort.
+Tokens are small (+5 to +15), so keeping your student healthy takes several real actions in every category each day. Each action has a cooldown so tokens stay tied to real effort.
 
 ## Daily features (📅 Today tab)
 - **Streak** 🔥: a day counts when you log at least one action in every category. Streak Freezes 🧊 (Shop → Boosts, or mystery gifts) save it if you miss a day.
