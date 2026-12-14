@@ -10,6 +10,7 @@ Digital College student you care for through real world actions.
 - Press the 📚 Study, 💬 Social or 🍎 Health button on the bottom of the device to open that category.
   - Log something you really did to earn a token of that kind.
   - Press **Feed** to give a token to your student. The badge on each button shows how many you have.
+  - After eating, your student acts it out: 📚 reads a book and gets an idea, 💬 waves hello, 🍎 does jumping jacks.
 - If any need hits zero, ❤️ Vitality starts dropping. At zero Vitality your student burns out.
 - Survive a week per year: Freshman → Sophomore → Junior → Senior → Graduate (day 28).
 

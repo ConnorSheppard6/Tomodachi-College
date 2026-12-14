@@ -499,6 +499,71 @@
   @media (max-width: 760px) { .device { padding: 80px 56px 34px; } }
   .screen { height: 448px; grid-template-rows: minmax(0, 1fr); }
   .screen > .view.active { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 2px; }
+
+  /* ================= Room life ================= */
+  .scene .clouds { animation: drift 26s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translateX(16px); } }
+  .scene .star, .scene .bulb { animation: twinkle 2.2s ease-in-out infinite; }
+  @keyframes twinkle { 50% { opacity: .3; } }
+  .scene .bulb-glow, .scene .laptop-glow { opacity: 0; transition: opacity 1s; }
+  .scene[data-time="night"] .bulb-glow, .scene[data-time="sunset"] .bulb-glow { opacity: 1; animation: twinkle 3s ease-in-out infinite; }
+  .scene[data-time="night"] .laptop-glow { opacity: 1; }
+  .scene .tail { transform-box: fill-box; transform-origin: 0% 100%; animation: tail 2.8s ease-in-out infinite; }
+  @keyframes tail { 50% { transform: rotate(-22deg); } }
+  .scene .cat-z text { animation: float 3s ease-in-out infinite; }
+  .scene .steam { animation: steam 2.6s ease-in-out infinite; }
+  @keyframes steam { 0% { opacity: 0; transform: translateY(2px); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(-7px); } }
+  .scene .laptop-screen { animation: screen 5s ease-in-out infinite; }
+  @keyframes screen { 50% { opacity: .8; } }
+
+  /* ================= Backdrop ================= */
+  .backdrop { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .backdrop span { position: absolute; font-size: 2rem; opacity: .16; animation: drift-bg 14s ease-in-out infinite alternate; filter: saturate(.8); }
+  @keyframes drift-bg { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-26px) rotate(8deg); } }
+  .backdrop .blob { position: absolute; border-radius: 50%; filter: blur(40px); opacity: .55; font-size: 0; animation: none; }
+  .layout { z-index: 1; }
+
+  /* ================= Token actions ================= */
+  #pet .arm { transform-box: view-box; transition: transform .3s ease; }
+  #pet .arm-l { transform-origin: 36px 100px; }
+  #pet .arm-r { transform-origin: 84px 100px; }
+  .prop { opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .eating .bob { animation: chomp .25s ease-in-out 3; }
+
+  /* study: read a book, then get an idea */
+  .act-study .book { opacity: 1; }
+  .act-study .arm-l { transform: rotate(-40deg); }
+  .act-study .arm-r { transform: rotate(40deg); }
+  .act-study .bob { animation: nod .7s ease-in-out infinite; }
+  @keyframes nod { 50% { transform: translateY(2px) rotate(-2deg); } }
+  .act-study .page { transform-box: view-box; transform-origin: 60px 114px; animation: flip .9s ease-in-out infinite; }
+  @keyframes flip { 0%, 15% { transform: scaleX(1); } 60%, 100% { transform: scaleX(-1); } }
+  .act-study .bulb { transform-box: fill-box; transform-origin: center; animation: idea 2.8s ease-out forwards; }
+  @keyframes idea { 0%, 45% { opacity: 0; transform: scale(.2); } 58% { opacity: 1; transform: scale(1.25); } 68%, 100% { opacity: 1; transform: scale(1); } }
+
+  /* social: wave hello with hearts */
+  .act-social .arm-r { animation: wave .45s ease-in-out infinite alternate; }
+  @keyframes wave { from { transform: rotate(-125deg); } to { transform: rotate(-165deg); } }
+  .act-social .arm-l { transform: rotate(12deg); }
+  .act-social .bob { animation: sway 1.1s ease-in-out infinite; }
+  @keyframes sway { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+  .act-social .hearts { opacity: 1; }
+  .act-social .hearts text { animation: float 1.4s ease-in-out infinite; }
+  .act-social .hearts text:nth-child(2) { animation-delay: -.5s; }
+  .act-social .hearts text:nth-child(3) { animation-delay: -1s; }
+
+  /* health: jumping jacks with a sweatband */
+  .act-health .headband { opacity: 1; }
+  .act-health .bob { animation: jump .5s ease-in-out infinite; }
+  @keyframes jump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  .act-health .arm-l { animation: jjl .5s ease-in-out infinite; }
+  .act-health .arm-r { animation: jjr .5s ease-in-out infinite; }
+  @keyframes jjl { 0%, 100% { transform: rotate(12deg); } 50% { transform: rotate(160deg); } }
+  @keyframes jjr { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(-160deg); } }
+  .act-health .sweat { display: inline !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .act-study .bob, .act-social .bob, .act-health .bob, .act-social .arm-r, .act-health .arm-l, .act-health .arm-r, .act-study .page { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -509,6 +574,17 @@
       <p class="tag">Keep your student alive by doing real things in real life.</p>
     </div>
   </header>
+
+  <div class="backdrop" aria-hidden="true">
+    <div class="blob" style="left:-8%;top:-10%;width:42vw;height:42vw;background:#ffe2a8"></div>
+    <div class="blob" style="right:-10%;top:10%;width:38vw;height:38vw;background:#cfe4ff"></div>
+    <div class="blob" style="left:20%;bottom:-18%;width:46vw;height:40vw;background:#e7d8ff"></div>
+    <span style="left:6%;top:12%">📚</span><span style="left:14%;top:62%;animation-delay:-3s">💬</span>
+    <span style="left:24%;top:34%;animation-delay:-6s">🍎</span><span style="left:8%;top:86%;animation-delay:-9s">⭐</span>
+    <span style="right:7%;top:16%;animation-delay:-2s">🎓</span><span style="right:16%;top:48%;animation-delay:-5s">💪</span>
+    <span style="right:6%;top:78%;animation-delay:-8s">☕</span><span style="right:24%;top:88%;animation-delay:-11s">💕</span>
+    <span style="left:30%;top:8%;animation-delay:-4s">✏️</span><span style="right:28%;top:6%;animation-delay:-7s">🎧</span>
+  </div>
 
   <div class="layout">
     <!-- ================= DEVICE ================= -->
@@ -533,73 +609,126 @@
               <span class="badge" id="yearBadge">Freshman · Day 1</span>
             </div>
             <div class="stage">
-              <svg class="scene" id="scene" data-time="day" viewBox="0 0 320 215" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+              <svg class="scene" id="scene" data-time="day" viewBox="0 0 260 215" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
                 <defs>
                   <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6e8"/><stop offset="1" stop-color="#fde4cb"/></linearGradient>
-                  <pattern id="wallDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.4" fill="#f5d6b4"/></pattern>
+                  <pattern id="wallDots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1.2" fill="#f5d6b4"/></pattern>
                   <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#d6f0ff"/></linearGradient>
                   <linearGradient id="skySunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7bd6"/><stop offset=".55" stop-color="#ff9a8a"/><stop offset="1" stop-color="#ffd59e"/></linearGradient>
                   <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151a45"/><stop offset="1" stop-color="#363c85"/></linearGradient>
-                  <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3bf95"/><stop offset="1" stop-color="#d1a679"/></linearGradient>
+                  <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3bf95"/><stop offset="1" stop-color="#cfa479"/></linearGradient>
+                  <linearGradient id="screenG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9ecff"/><stop offset="1" stop-color="#86bff3"/></linearGradient>
                   <radialGradient id="glowG"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
-                  <clipPath id="winClip"><rect x="24" y="30" width="70" height="60" rx="6"/></clipPath>
+                  <radialGradient id="screenGlow"><stop offset="0" stop-color="#9fd8ff" stop-opacity=".7"/><stop offset="1" stop-color="#9fd8ff" stop-opacity="0"/></radialGradient>
+                  <clipPath id="winClip"><rect x="12" y="28" width="62" height="56" rx="5"/></clipPath>
                 </defs>
-                <rect width="320" height="215" fill="url(#wallG)"/>
-                <rect width="320" height="160" fill="url(#wallDots)"/>
+                <!-- wall -->
+                <rect width="260" height="215" fill="url(#wallG)"/>
+                <rect width="260" height="152" fill="url(#wallDots)"/>
+                <rect y="118" width="260" height="36" fill="#f7d3b2" opacity=".55"/>
+                <rect y="116" width="260" height="3" fill="#fff" opacity=".9"/>
                 <!-- window -->
                 <g clip-path="url(#winClip)">
                   <g class="sky sky-day">
-                    <rect x="24" y="30" width="70" height="60" fill="url(#skyDay)"/>
-                    <circle cx="76" cy="46" r="9" fill="#ffe066"/>
-                    <g fill="#fff"><ellipse cx="44" cy="62" rx="12" ry="5"/><ellipse cx="52" cy="58" rx="8" ry="6"/></g>
-                    <path d="M24 90 Q44 74 62 84 T94 80 V90 Z" fill="#9fd88a"/>
+                    <rect x="12" y="28" width="62" height="56" fill="url(#skyDay)"/>
+                    <circle cx="60" cy="41" r="7" fill="#ffe066"/>
+                    <g class="clouds" fill="#fff"><ellipse cx="24" cy="52" rx="10" ry="4"/><ellipse cx="31" cy="49" rx="7" ry="5"/><ellipse cx="52" cy="64" rx="8" ry="3.5"/><ellipse cx="57" cy="61.5" rx="5" ry="4"/></g>
+                    <path d="M12 84 Q30 70 46 78 T74 74 V84 Z" fill="#9fd88a"/>
+                    <path d="M12 84 Q22 78 34 82 T60 80 T74 82 V84 Z" fill="#7cc46b"/>
                   </g>
                   <g class="sky sky-sunset">
-                    <rect x="24" y="30" width="70" height="60" fill="url(#skySunset)"/>
-                    <circle cx="58" cy="82" r="12" fill="#ffcf6b"/>
-                    <path d="M24 90 Q44 76 62 84 T94 80 V90 Z" fill="#a06a7e"/>
+                    <rect x="12" y="28" width="62" height="56" fill="url(#skySunset)"/>
+                    <circle cx="44" cy="78" r="10" fill="#ffcf6b"/>
+                    <g class="clouds" fill="#ffd1c4" opacity=".8"><ellipse cx="26" cy="46" rx="9" ry="3"/><ellipse cx="58" cy="56" rx="7" ry="2.5"/></g>
+                    <path d="M12 84 Q30 72 46 78 T74 74 V84 Z" fill="#a06a7e"/>
                   </g>
                   <g class="sky sky-night">
-                    <rect x="24" y="30" width="70" height="60" fill="url(#skyNight)"/>
-                    <circle cx="74" cy="46" r="8" fill="#fff6cf"/><circle cx="78" cy="43" r="7" fill="#262c6a"/>
-                    <g fill="#fff"><circle cx="36" cy="40" r="1"/><circle cx="50" cy="52" r="1.2"/><circle cx="42" cy="66" r=".9"/><circle cx="60" cy="38" r=".8"/><circle cx="86" cy="64" r="1"/></g>
-                    <path d="M24 90 Q44 76 62 84 T94 80 V90 Z" fill="#2a2f63"/>
+                    <rect x="12" y="28" width="62" height="56" fill="url(#skyNight)"/>
+                    <path d="M60 34 a8 8 0 1 0 7 12 a6.5 6.5 0 1 1 -7 -12z" fill="#fff6cf"/>
+                    <g fill="#fff"><circle class="star" style="animation-delay:-0.0s" cx="20" cy="36" r="1"/><circle class="star" style="animation-delay:-0.4s" cx="32" cy="48" r="1.2"/><circle class="star" style="animation-delay:-0.8s" cx="26" cy="62" r="0.9"/><circle class="star" style="animation-delay:-1.2s" cx="46" cy="34" r="0.8"/><circle class="star" style="animation-delay:-1.6s" cx="68" cy="58" r="1"/><circle class="star" style="animation-delay:-2.0s" cx="40" cy="70" r="0.8"/></g>
+                    <path d="M12 84 Q30 72 46 78 T74 74 V84 Z" fill="#2a2f63"/>
+                    <g fill="#ffe9a8"><rect x="22" y="76" width="2" height="2"/><rect x="52" y="73" width="2" height="2"/><rect x="64" y="76" width="2" height="2"/></g>
                   </g>
                 </g>
-                <rect x="24" y="30" width="70" height="60" rx="6" fill="none" stroke="#fff" stroke-width="5"/>
-                <line x1="59" y1="30" x2="59" y2="90" stroke="#fff" stroke-width="3"/>
-                <line x1="24" y1="60" x2="94" y2="60" stroke="#fff" stroke-width="3"/>
-                <rect x="18" y="90" width="82" height="6" rx="3" fill="#fff"/>
-                <path d="M16 24 Q30 60 20 96 L12 96 L12 24 Z" fill="#f6a6c4"/>
-                <path d="M102 24 Q88 60 98 96 L106 96 L106 24 Z" fill="#f6a6c4"/>
-                <rect x="10" y="20" width="100" height="5" rx="2.5" fill="#b7708e"/>
-                <!-- pennant + photos -->
-                <g transform="rotate(-6 262 44)">
-                  <polygon points="232,32 296,46 232,60" fill="#7d6bd6"/>
-                  <rect x="228" y="30" width="6" height="32" rx="2" fill="#e8c26a"/>
-                  <text x="246" y="50" font-size="11" font-weight="900" fill="#fff" font-family="Baloo 2, sans-serif">GO!</text>
+                <rect x="12" y="28" width="62" height="56" rx="5" fill="none" stroke="#fff" stroke-width="4"/>
+                <line x1="43" y1="28" x2="43" y2="84" stroke="#fff" stroke-width="2.5"/>
+                <line x1="12" y1="56" x2="74" y2="56" stroke="#fff" stroke-width="2.5"/>
+                <rect x="8" y="84" width="70" height="5" rx="2.5" fill="#fff"/>
+                <path d="M5 24 Q16 56 9 90 L2 90 L2 24 Z" fill="#f6a6c4"/>
+                <path d="M81 24 Q70 56 77 90 L84 90 L84 24 Z" fill="#f6a6c4"/>
+                <rect x="0" y="21" width="86" height="4" rx="2" fill="#b7708e"/>
+                <!-- pennant above bed -->
+                <g transform="rotate(-4 34 102)">
+                  <polygon points="16,94 58,102 16,110" fill="#7d6bd6"/>
+                  <rect x="13" y="92" width="4" height="20" rx="1.5" fill="#e8c26a"/>
+                  <text x="22" y="105" font-size="8" font-weight="900" fill="#fff" font-family="Baloo 2, sans-serif">GO!</text>
                 </g>
-                <g transform="rotate(5 268 86)"><rect x="252" y="70" width="30" height="34" rx="2" fill="#fff"/><rect x="255" y="73" width="24" height="22" fill="#9fd8ff"/><circle cx="267" cy="86" r="5" fill="#f28b66"/></g>
+                <!-- clock -->
+                <g>
+                  <circle cx="222" cy="38" r="12.5" fill="#fff" stroke="#b7708e" stroke-width="2.5"/>
+                  <g stroke="#c9b5bf" stroke-width="1.5" stroke-linecap="round"><line x1="222" y1="28" x2="222" y2="30"/><line x1="222" y1="46" x2="222" y2="48"/><line x1="212" y1="38" x2="214" y2="38"/><line x1="230" y1="38" x2="232" y2="38"/></g>
+                  <line id="clockH" x1="222" y1="38" x2="222" y2="32" stroke="#4a2f42" stroke-width="2.2" stroke-linecap="round"/>
+                  <line id="clockM" x1="222" y1="38" x2="222" y2="29" stroke="#4a2f42" stroke-width="1.5" stroke-linecap="round"/>
+                  <circle cx="222" cy="38" r="1.6" fill="#f06aa0"/>
+                </g>
+                <!-- shelf -->
+                <rect x="186" y="76" width="72" height="4" rx="1" fill="#a7744f"/>
+                <path d="M192 80 l0 6 l6 -6z M250 80 l0 6 l-6 -6z" fill="#8c5f3f"/>
+                <g><rect x="190" y="58" width="6" height="18" rx="1" fill="#4f8ff7"/><rect x="197" y="61" width="5" height="15" rx="1" fill="#f06aa0"/><rect x="203" y="56" width="7" height="20" rx="1" fill="#3fb67a"/><rect x="211" y="60" width="5" height="16" rx="1" fill="#f3c24f"/>
+                  <rect x="217" y="60" width="5" height="16" rx="1" fill="#9b6cf0" transform="rotate(18 219 76)"/>
+                  <rect x="190" y="64" width="6" height="2" fill="#fff" opacity=".6"/><rect x="203" y="62" width="7" height="2" fill="#fff" opacity=".6"/></g>
+                <g><path d="M234 66 h14 l-2 10 h-10 z" fill="#e07a5f"/>
+                  <path d="M238 66 q-4 10 -2 22 M244 66 q5 8 3 18" stroke="#3fb67a" stroke-width="1.6" fill="none"/>
+                  <g fill="#5cbf7f"><ellipse cx="237" cy="78" rx="2.4" ry="1.4"/><ellipse cx="236" cy="85" rx="2.4" ry="1.4"/><ellipse cx="247" cy="76" rx="2.4" ry="1.4"/><ellipse cx="247" cy="82" rx="2.4" ry="1.4"/><ellipse cx="241" cy="62" rx="4" ry="2.5"/><ellipse cx="237" cy="63" rx="3" ry="2"/><ellipse cx="245" cy="63" rx="3" ry="2"/></g></g>
                 <!-- floor -->
-                <rect y="160" width="320" height="55" fill="url(#floorG)"/>
-                <g stroke="#c99a6c" stroke-width="1.2"><line x1="0" y1="176" x2="320" y2="176"/><line x1="0" y1="194" x2="320" y2="194"/><line x1="70" y1="160" x2="70" y2="176"/><line x1="190" y1="176" x2="190" y2="194"/><line x1="120" y1="194" x2="120" y2="215"/><line x1="260" y1="160" x2="260" y2="176"/></g>
-                <rect y="155" width="320" height="6" fill="#fff"/>
+                <rect y="156" width="260" height="59" fill="#ddb68c"/>
+                <g stroke="#c99a6c" stroke-width="1.1"><line x1="0" y1="172" x2="260" y2="172"/><line x1="0" y1="190" x2="260" y2="190"/><line x1="0" y1="207" x2="260" y2="207"/><line x1="60" y1="156" x2="60" y2="172"/><line x1="170" y1="172" x2="170" y2="190"/><line x1="100" y1="190" x2="100" y2="207"/><line x1="220" y1="156" x2="220" y2="172"/><line x1="30" y1="190" x2="30" y2="207"/><line x1="230" y1="207" x2="230" y2="215"/></g>
+                <rect y="152" width="260" height="5" fill="#fff"/>
+                <!-- bed -->
+                <rect x="-6" y="116" width="14" height="52" rx="3" fill="#a7744f"/>
+                <rect x="-6" y="157" width="88" height="10" rx="3" fill="#8c5f3f"/>
+                <rect x="-2" y="166" width="5" height="9" fill="#8c5f3f"/><rect x="72" y="166" width="5" height="9" fill="#8c5f3f"/>
+                <rect x="-6" y="142" width="86" height="17" rx="5" fill="#fff"/>
+                <rect x="10" y="139" width="70" height="21" rx="6" fill="#8fb8ff"/>
+                <g fill="#fff" opacity=".55"><rect x="10" y="145" width="70" height="2"/><rect x="10" y="151" width="70" height="2"/></g>
+                <path d="M10 139 h70 v6 h-70z" fill="#a9c8ff"/>
+                <rect x="-2" y="132" width="22" height="12" rx="5" fill="#fff" stroke="#efe3ea"/>
+                <!-- cat -->
+                <g class="cat">
+                  <path class="tail" d="M64 139 q9 -1 9 -10" stroke="#7d7f8c" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="55" cy="136" rx="11" ry="6" fill="#8e909c"/>
+                  <circle cx="46" cy="132" r="5.5" fill="#8e909c"/>
+                  <path d="M41.5 129 l1 -6 l3.5 4z M46.5 127 l3.5 -4 l1 6z" fill="#8e909c"/>
+                  <path d="M43 132 q1 1 2 0 M47 132 q1 1 2 0" stroke="#3a3a46" stroke-width=".8" fill="none"/>
+                  <g class="cat-z" fill="#7d7f8c" font-weight="900" font-family="sans-serif"><text x="50" y="122" font-size="6">z</text></g>
+                </g>
+                <!-- slippers -->
+                <g fill="#f6a6c4"><ellipse cx="74" cy="182" rx="5" ry="2.6"/><ellipse cx="84" cy="185" rx="5" ry="2.6"/></g>
                 <!-- rug -->
-                <ellipse cx="160" cy="196" rx="84" ry="14" fill="#f6b8cf"/>
-                <ellipse cx="160" cy="196" rx="70" ry="9" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".8"/>
+                <ellipse cx="130" cy="197" rx="74" ry="13" fill="#f6b8cf"/>
+                <ellipse cx="130" cy="197" rx="62" ry="8.5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".85"/>
                 <!-- desk -->
-                <rect x="238" y="122" width="90" height="8" rx="2" fill="#a7744f"/>
-                <rect x="246" y="130" width="7" height="34" fill="#8c5f3f"/>
-                <rect x="290" y="130" width="30" height="22" rx="2" fill="#94654a"/><rect x="301" y="139" width="8" height="3" rx="1.5" fill="#e8c26a"/>
-                <g><rect x="292" y="104" width="22" height="6" rx="1" fill="#4f8ff7"/><rect x="295" y="110" width="20" height="6" rx="1" fill="#3fb67a"/><rect x="290" y="116" width="24" height="6" rx="1" fill="#f06aa0"/></g>
-                <circle class="lamp-glow" cx="262" cy="104" r="34" fill="url(#glowG)"/>
-                <rect x="254" y="118" width="16" height="4" rx="2" fill="#555a66"/>
-                <line x1="262" y1="118" x2="256" y2="100" stroke="#555a66" stroke-width="3" stroke-linecap="round"/>
-                <path d="M248 102 L266 94 L270 104 Z" fill="#f3c24f"/>
-                <!-- plant -->
-                <g><ellipse cx="28" cy="136" rx="7" ry="14" fill="#5cbf7f" transform="rotate(-25 28 136)"/><ellipse cx="40" cy="132" rx="7" ry="16" fill="#3fb67a"/><ellipse cx="51" cy="138" rx="6" ry="13" fill="#5cbf7f" transform="rotate(25 51 138)"/>
-                <path d="M26 148 H54 L50 172 H30 Z" fill="#e07a5f"/><rect x="24" y="146" width="32" height="6" rx="2" fill="#c9644b"/></g>
-                <rect class="night-dim" width="320" height="215" fill="#121844"/>
+                <rect x="184" y="124" width="80" height="6" rx="2" fill="#a7744f"/>
+                <rect x="190" y="130" width="6" height="28" fill="#8c5f3f"/>
+                <rect x="232" y="130" width="30" height="20" rx="2" fill="#94654a"/><rect x="243" y="138" width="8" height="3" rx="1.5" fill="#e8c26a"/>
+                <g><rect x="198" y="104" width="28" height="19" rx="2" fill="#555a66"/>
+                  <rect class="laptop-screen" x="200" y="106" width="24" height="15" rx="1" fill="url(#screenG)"/>
+                  <g fill="#fff" opacity=".8"><rect x="202" y="109" width="10" height="1.6" rx=".8"/><rect x="202" y="112" width="15" height="1.6" rx=".8"/><rect x="204" y="115" width="8" height="1.6" rx=".8"/></g>
+                  <path d="M194 123 h36 l-3 3 h-30 z" fill="#8d92a0"/></g>
+                <g><rect x="234" y="115" width="8" height="9" rx="2" fill="#f06aa0"/><path d="M242 117 q4 2 0 5" stroke="#f06aa0" stroke-width="1.6" fill="none"/>
+                  <path class="steam" d="M236 112 q-2 -3 0 -6 M240 112 q2 -3 0 -6" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>
+                <rect x="244" y="121" width="13" height="3" rx="1.5" fill="#555a66"/>
+                <line x1="250" y1="121" x2="246" y2="104" stroke="#555a66" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M238 106 L252 98 L256 108 Z" fill="#f3c24f"/>
+                <!-- trash bin -->
+                <g><path d="M203 146 h14 l-2 12 h-10 z" fill="#9aa3b5"/><rect x="202" y="144" width="16" height="3" rx="1.5" fill="#7f889b"/><circle cx="208" cy="143" r="2.4" fill="#fff"/></g>
+                <!-- lighting -->
+                <rect class="night-dim" width="260" height="215" fill="#121844"/>
+                <circle class="lamp-glow" cx="248" cy="110" r="32" fill="url(#glowG)"/>
+                <circle class="laptop-glow" cx="212" cy="113" r="22" fill="url(#screenGlow)"/>
+                <g class="bulb-glow"><circle cx="8" cy="13.5" r="7" fill="#ff8fab" opacity=".45"/><circle cx="26" cy="18.0" r="7" fill="#ffd166" opacity=".45"/><circle cx="44" cy="20.7" r="7" fill="#7bdff2" opacity=".45"/><circle cx="62" cy="17.1" r="7" fill="#b8f2a0" opacity=".45"/><circle cx="80" cy="13.5" r="7" fill="#c3a6ff" opacity=".45"/><circle cx="98" cy="15.1" r="7" fill="#ff8fab" opacity=".45"/><circle cx="116" cy="18.7" r="7" fill="#ffd166" opacity=".45"/><circle cx="134" cy="20.7" r="7" fill="#7bdff2" opacity=".45"/><circle cx="152" cy="17.1" r="7" fill="#b8f2a0" opacity=".45"/><circle cx="170" cy="13.5" r="7" fill="#c3a6ff" opacity=".45"/><circle cx="188" cy="15.1" r="7" fill="#ff8fab" opacity=".45"/><circle cx="206" cy="18.7" r="7" fill="#ffd166" opacity=".45"/><circle cx="224" cy="20.5" r="7" fill="#7bdff2" opacity=".45"/><circle cx="242" cy="16.0" r="7" fill="#b8f2a0" opacity=".45"/></g>
+                <path d="M0 8 L40 18 L85 9 L130 18 L175 9 L220 18 L260 8" stroke="#6b5a50" stroke-width="1" fill="none"/>
+                <line x1="8" y1="10.0" x2="8" y2="12.0" stroke="#6b5a50" stroke-width="1"/><ellipse class="bulb" style="animation-delay:-0.00s" cx="8" cy="13.5" rx="2.4" ry="3" fill="#ff8fab"/><line x1="26" y1="14.5" x2="26" y2="16.5" stroke="#6b5a50" stroke-width="1"/><ellipse class="bulb" style="animation-delay:-0.37s" cx="26" cy="18.0" rx="2.4" ry="3" fill="#ffd166"/><line x1="44" y1="17.2" x2="44" y2="19.2" stroke="#6b5a50" stroke-width="1"/><ellipse class="bulb" style="animation-delay:-0.74s" cx="44" cy="20.7" rx="2.4" ry="3" fill="#7bdff2"/><line x1="62" y1="13.6" x2="62" y2="15.6" stroke="#6b5a50" stroke-width="1"/><ellipse class="bulb" style="animation-delay:-1.11s" cx="62" cy="17.1" rx="2.4" ry="3" fill="#b8f2a0"/><line x1="80" y1="10.0" x2="80" y2="12.0" stroke="#6b5a50" stroke-width="1"/><ellipse class="bulb" style="animation-delay:-1.48s" cx="80" cy="13.5" rx="2.4" ry="3" fill="#c3a6ff"/><line x1="98" y1="11.6" x2="98" y2="13.6" stroke="#6b5a50" stroke-width="1"/><ellipse class="bulb" style="animation-delay:-0.05s" cx="98" cy="15.1" rx="2.4" ry="3" fill="#ff8fab"/><line x1="116" y1="15.2" x2="116" y2="17.2" stroke="#6b5a50" stroke-width="1"/><ellipse class="bulb" style="animation-delay:-0.42s" cx="116" cy="18.7" rx="2.4" ry="3" fill="#ffd166"/><line x1="134" y1="17.2" x2="134" y2="19.2" stroke="#6b5a50" stroke-width="1"/><ellipse class="bulb" style="animation-delay:-0.79s" cx="134" cy="20.7" rx="2.4" ry="3" fill="#7bdff2"/><line x1="152" y1="13.6" x2="152" y2="15.6" stroke="#6b5a50" stroke-width="1"/><ellipse class="bulb" style="animation-delay:-1.16s" cx="152" cy="17.1" rx="2.4" ry="3" fill="#b8f2a0"/><line x1="170" y1="10.0" x2="170" y2="12.0" stroke="#6b5a50" stroke-width="1"/><ellipse class="bulb" style="animation-delay:-1.53s" cx="170" cy="13.5" rx="2.4" ry="3" fill="#c3a6ff"/><line x1="188" y1="11.6" x2="188" y2="13.6" stroke="#6b5a50" stroke-width="1"/><ellipse class="bulb" style="animation-delay:-0.10s" cx="188" cy="15.1" rx="2.4" ry="3" fill="#ff8fab"/><line x1="206" y1="15.2" x2="206" y2="17.2" stroke="#6b5a50" stroke-width="1"/><ellipse class="bulb" style="animation-delay:-0.47s" cx="206" cy="18.7" rx="2.4" ry="3" fill="#ffd166"/><line x1="224" y1="17.0" x2="224" y2="19.0" stroke="#6b5a50" stroke-width="1"/><ellipse class="bulb" style="animation-delay:-0.84s" cx="224" cy="20.5" rx="2.4" ry="3" fill="#7bdff2"/><line x1="242" y1="12.5" x2="242" y2="14.5" stroke="#6b5a50" stroke-width="1"/><ellipse class="bulb" style="animation-delay:-1.21s" cx="242" cy="16.0" rx="2.4" ry="3" fill="#b8f2a0"/>
               </svg>
               <div class="bubble" id="bubble">Hi!</div>
               <div id="petHolder"></div>
@@ -827,12 +956,18 @@
         <path d="M52 94 Q60 104 68 94" stroke="${dark}" stroke-width="3" fill="none"/>
         <line x1="56" y1="100" x2="55" y2="112" stroke="#fff" stroke-width="1.5"/>
         <line x1="64" y1="100" x2="65" y2="112" stroke="#fff" stroke-width="1.5"/>
-        <ellipse cx="33" cy="112" rx="7" ry="11" fill="${l.outfit}"/>
-        <ellipse cx="87" cy="112" rx="7" ry="11" fill="${l.outfit}"/>
-        <circle cx="33" cy="122" r="5" fill="${l.skin}"/>
-        <circle cx="87" cy="122" r="5" fill="${l.skin}"/>
+        <g class="arm arm-l"><ellipse cx="33" cy="112" rx="7" ry="11" fill="${l.outfit}"/><circle cx="33" cy="122" r="5" fill="${l.skin}"/></g>
+        <g class="arm arm-r"><ellipse cx="87" cy="112" rx="7" ry="11" fill="${l.outfit}"/><circle cx="87" cy="122" r="5" fill="${l.skin}"/></g>
+        <g class="prop book">
+          <path d="M42 103 L60 107 L78 103 L78 123 L60 127 L42 123 Z" fill="#2f63bf"/>
+          <path d="M44 104 L60 108 L60 124 L44 120 Z" fill="#fff"/>
+          <path d="M60 108 L76 104 L76 120 L60 124 Z" fill="#f4f1ea"/>
+          <path class="page" d="M60 108 L75 104.5 L75 120 L60 124 Z" fill="#fff" stroke="#e3ddd0" stroke-width=".6"/>
+          <g stroke="#c9c2b4" stroke-width=".8"><line x1="47" y1="109" x2="57" y2="111"/><line x1="47" y1="113" x2="57" y2="115"/><line x1="47" y1="117" x2="55" y2="118.5"/></g>
+        </g>
         <circle cx="60" cy="58" r="34" fill="${l.skin}"/>
         ${hideHairForBeanie ? "" : front}
+        <g class="prop headband"><rect x="27" y="38" width="66" height="8" rx="4" fill="#f06a6a"/><rect x="27" y="41" width="66" height="2" fill="#fff" opacity=".85"/></g>
         <g class="v gradcap">
           <polygon points="60,6 98,18 60,30 22,18" fill="#2b2b3a"/>
           <rect x="46" y="22" width="28" height="10" fill="#2b2b3a"/>
@@ -854,6 +989,9 @@
         <path class="v mouth-wavy" d="M50 78 q3 -4 6 0 t6 0 t6 0" stroke="#2f2a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
         <ellipse class="v mouth-open" cx="60" cy="77" rx="7" ry="6" fill="#7a2a2a"/>
         <g class="extra">${(EXTRAS[l.extra] || EXTRAS.none)(l)}</g>
+        <g class="prop bulb"><g stroke="#f3c24f" stroke-width="2" stroke-linecap="round"><line x1="104" y1="6" x2="104" y2="2"/><line x1="93" y1="10" x2="90" y2="7"/><line x1="115" y1="10" x2="118" y2="7"/></g>
+          <circle cx="104" cy="16" r="7" fill="#ffe066"/><rect x="100.5" y="22" width="7" height="5" rx="1.5" fill="#9aa3b5"/></g>
+        <g class="prop hearts" font-size="11"><text x="96" y="44">💕</text><text x="6" y="50">💖</text><text x="100" y="78">✨</text></g>
         <path class="v sweat" d="M92 44 q5 8 0 11 q-5 -3 0 -11z" fill="#7cc4ff"/>
         <path class="v tear" d="M44 67 q4 7 0 10 q-4 -3 0 -10z" fill="#7cc4ff"/>
         <g class="v zzz" fill="#2f3b2a" font-weight="900" font-family="sans-serif"><text x="90" y="34" font-size="12">z</text><text x="99" y="24" font-size="9">z</text></g>
@@ -957,8 +1095,10 @@
     return y;
   }
 
+  let actingUntil = 0, actTimers = [];
   function mood() {
     if (!state.alive) return "fainted";
+    if (Date.now() < actingUntil) return "happy";
     const m = state.meters;
     const min = Math.min(m.study, m.social, m.health);
     if (min >= 60) return "happy";
@@ -1001,8 +1141,7 @@
     save();
 
     const pet = document.getElementById("pet");
-    pet.classList.add("eating");
-    setTimeout(() => pet.classList.remove("eating"), 1500);
+    playAction(t.cat);
     const pop = document.createElement("div");
     pop.className = "popup";
     pop.style.color = CATS[t.cat].color;
@@ -1025,6 +1164,25 @@
     say(pick(LINES.fed[t.cat]), 3500);
     render();
   }
+
+  // eat the token, then act it out (read / wave / jumping jacks)
+  function playAction(cat) {
+    actTimers.forEach(clearTimeout);
+    const ACT_MS = 2800, EAT_MS = 750;
+    const clear = () => { const p = $("pet"); if (p) p.classList.remove("eating", "act-study", "act-social", "act-health"); };
+    clear();
+    $("pet").classList.add("eating");
+    actingUntil = Date.now() + EAT_MS + ACT_MS;
+    actTimers = [
+      setTimeout(() => { clear(); $("pet").classList.add("act-" + cat); say(pick(ACT_LINES[cat]), ACT_MS); render(); }, EAT_MS),
+      setTimeout(() => { clear(); actingUntil = 0; render(); }, EAT_MS + ACT_MS),
+    ];
+  }
+  const ACT_LINES = {
+    study:  ["Ooh, I get it now! 💡", "Reading up! 📖", "Big brain time! 🧠"],
+    social: ["Hiii friends! 👋", "Love my people! 💕", "Good vibes! ✨"],
+    health: ["Jumping jacks! 💪", "Feel the burn! 🔥", "Healthy body, happy mind! 🌿"],
+  };
 
   function addLog(icon, text, detail) {
     state.log.unshift({ t: Date.now(), icon, text, detail });
@@ -1059,6 +1217,9 @@
     $("led").dataset.mood = md;
     const hr = new Date().getHours();
     $("scene").dataset.time = hr >= 20 || hr < 6 ? "night" : (hr >= 17 || hr < 8) ? "sunset" : "day";
+    const nowD = new Date(), mins = nowD.getMinutes();
+    $("clockH").setAttribute("transform", `rotate(${(hr % 12) * 30 + mins * 0.5} 222 38)`);
+    $("clockM").setAttribute("transform", `rotate(${mins * 6} 222 38)`);
     pet.classList.toggle("grad", state.graduated);
 
     if (Date.now() > bubbleLock) $("bubble").textContent = currentLine(md);
