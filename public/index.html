@@ -487,6 +487,17 @@
   .speaker i { width: 6px; height: 6px; border-radius: 50%; background: rgba(0,0,0,.28); box-shadow: inset 0 1px 2px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.55); }
 
   .device.dark .brand, .device.dark .btn-label { color: #d9dcf5; text-shadow: 0 1px 0 rgba(0,0,0,.4); }
+
+  /* ================= Full-screen egg ================= */
+  html, body { height: 100%; }
+  body { padding: 0; overflow: hidden; display: block; min-height: 0; }
+  .hero { display: none; }
+  .layout { position: fixed; inset: 0; display: block; max-width: none; width: auto; }
+  #deviceWrap { position: absolute; left: 50%; top: 50%; width: 400px; padding: 62px 0 26px; transform: translate(-50%, -50%); transform-origin: center; }
+  .device, .device { width: 400px; margin-top: 0; }
+  @media (max-width: 760px) { .device { padding: 44px 26px 26px; } }
+  .screen { height: 448px; grid-template-rows: minmax(0, 1fr); }
+  .screen > .view.active { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 2px; }
 </style>
 </head>
 <body>
@@ -500,7 +511,7 @@
 
   <div class="layout">
     <!-- ================= DEVICE ================= -->
-    <div>
+    <div id="deviceWrap">
       <div class="device" id="device">
         <div class="keyring" aria-hidden="true"><span class="chain"></span><span class="ring"></span><span class="tab"></span></div>
         <div class="brand"><span class="led" id="led"></span>TOMODACHI · COLLEGE</div>
@@ -1291,6 +1302,19 @@
     try { localStorage.removeItem(STORAGE_KEY); } catch {}
     render();
   });
+
+  // ---------- Fit the egg to the window ----------
+  function fitDevice() {
+    const wrap = $("deviceWrap");
+    const vw = window.visualViewport ? visualViewport.width : innerWidth;
+    const vh = window.visualViewport ? visualViewport.height : innerHeight;
+    const k = Math.min((vw - 8) / wrap.offsetWidth, (vh - 8) / wrap.offsetHeight);
+    wrap.style.transform = `translate(-50%, -50%) scale(${k})`;
+  }
+  addEventListener("resize", fitDevice);
+  if (window.visualViewport) visualViewport.addEventListener("resize", fitDevice);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDevice);
+  fitDevice();
 
   // ---------- Loop ----------
   tick();
