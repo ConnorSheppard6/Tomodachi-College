@@ -8,6 +8,12 @@
 <meta name="theme-color" content="#f6d7e3">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
 <style>
+  @font-face { font-family: "Baloo 2"; font-weight: 700; font-display: swap; src: url(fonts/baloo-2-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Baloo 2"; font-weight: 800; font-display: swap; src: url(fonts/baloo-2-latin-800-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Nunito"; font-weight: 600; font-display: swap; src: url(fonts/nunito-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Nunito"; font-weight: 700; font-display: swap; src: url(fonts/nunito-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Nunito"; font-weight: 800; font-display: swap; src: url(fonts/nunito-latin-800-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Nunito"; font-weight: 900; font-display: swap; src: url(fonts/nunito-latin-900-normal.woff2) format("woff2"); }
   :root {
     --bg: #fbeff4;
     --shell: #f6b8cf;
@@ -256,17 +262,119 @@
   }
   .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
   .link-btn { background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: .74rem; padding: 0; }
+
+  /* ================= Visual polish ================= */
+  body {
+    font-family: "Nunito", var(--font);
+    background:
+      radial-gradient(circle at 1px 1px, rgba(183,112,142,.12) 1px, transparent 0) 0 0 / 22px 22px,
+      radial-gradient(1200px 600px at 10% -10%, #fff3d6 0%, transparent 60%),
+      radial-gradient(900px 600px at 110% 20%, #dcecff 0%, transparent 60%),
+      radial-gradient(800px 500px at 50% 120%, #e5d9ff 0%, transparent 60%),
+      #fbeff4;
+  }
+  h1, h2, h3, .brand, .btn-label, .cta { font-family: "Baloo 2", "Nunito", var(--font); }
+  .hero { display: flex; align-items: center; gap: 14px; margin: 6px 0 22px; }
+  .logo {
+    width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; font-size: 2rem;
+    background: linear-gradient(145deg, #fff, #ffe1ec); box-shadow: 0 6px 0 #f0b6cb, 0 12px 22px rgba(183,112,142,.25);
+    transform: rotate(-6deg);
+  }
+  .hero h1 { font-size: 2.1rem; line-height: 1; margin: 0; color: #4a2f42; letter-spacing: 0; }
+  .hero h1 span { color: #d2558a; }
+  .hero .tag { margin: 4px 0 0; text-align: left; }
+
+  .device { isolation: isolate; }
+  .device::before {
+    content: ""; position: absolute; left: 13%; top: 5%; width: 34%; height: 16%; border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,0)); transform: rotate(-18deg); z-index: -1;
+  }
+  .device::after {
+    content: ""; position: absolute; top: -14px; left: 50%; width: 28px; height: 28px; margin-left: -14px;
+    border-radius: 50%; border: 6px solid #e48fb0; background: transparent; z-index: -2;
+  }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: .8rem; color: #a8607f; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+  .led { width: 9px; height: 9px; border-radius: 50%; background: #7be08f; box-shadow: 0 0 8px #7be08f; animation: led 2.4s ease-in-out infinite; }
+  .led[data-mood="neutral"] { background: #ffd35c; box-shadow: 0 0 8px #ffd35c; }
+  .led[data-mood="stressed"], .led[data-mood="lonely"], .led[data-mood="tired"] { background: #ff7a7a; box-shadow: 0 0 8px #ff7a7a; animation-duration: .9s; }
+  .led[data-mood="fainted"] { background: #777; box-shadow: none; animation: none; }
+  @keyframes led { 50% { opacity: .45; } }
+
+  .screen {
+    background: linear-gradient(180deg, #f2f8ec, #e4efd8);
+    border: 7px solid #a8607f;
+    box-shadow: inset 0 3px 10px rgba(0,0,0,.2), 0 2px 0 rgba(255,255,255,.6);
+  }
+  .layout { grid-template-columns: minmax(300px, 400px) minmax(300px, 440px); }
+  @media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .device { padding-left: 22px; padding-right: 22px; }
+  .tab { padding: 4px 8px; font-size: .7rem; }
+  .tabs { background: rgba(255,255,255,.45); border-radius: 999px; padding: 3px; width: fit-content; margin: 0 auto 8px; }
+  .tab { background: transparent; transition: background .15s; }
+  .tab:hover { background: rgba(255,255,255,.6); }
+  .tab.on { background: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.08); }
+
+  .stage { height: 215px; border-radius: 14px; overflow: hidden; margin: 6px -4px 2px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.6); }
+  .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scene .sky { display: none; }
+  .scene[data-time="day"] .sky-day, .scene[data-time="sunset"] .sky-sunset, .scene[data-time="night"] .sky-night { display: inline; }
+  .scene .night-dim, .scene .lamp-glow { opacity: 0; transition: opacity 1s; }
+  .scene[data-time="night"] .night-dim { opacity: .3; }
+  .scene[data-time="night"] .lamp-glow, .scene[data-time="sunset"] .lamp-glow { opacity: 1; }
+  #petHolder { position: relative; z-index: 1; margin-bottom: 2px; }
+  #pet { width: 150px; height: 172px; }
+  .popup { top: 46px; }
+  .bubble { z-index: 2; top: 8px; border: 2px solid #f1e3ea; }
+  .bubble::after { bottom: -9px; }
+  .popup { z-index: 3; text-shadow: 0 2px 0 #fff, 0 -1px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff; }
+
+  .eyes-normal, .eyes-sad { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+  @keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+
+  .meters { gap: 7px; margin-top: 10px; }
+  .meter { grid-template-columns: 24px 74px 1fr 28px; }
+  .mi { width: 22px; height: 22px; border-radius: 8px; display: grid; place-items: center; background: #fff; font-size: .8rem; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+  .bar { height: 13px; background: rgba(0,0,0,.08); box-shadow: inset 0 1px 2px rgba(0,0,0,.12); }
+  .fill { position: relative; background: var(--c); }
+  .fill::after { content: ""; position: absolute; left: 4px; right: 4px; top: 2px; height: 3px; border-radius: 99px; background: rgba(255,255,255,.55); }
+
+  .btn-label { font-size: .78rem; letter-spacing: 1.5px; margin-top: 9px; }
+  .btn-round { transition: transform .08s, box-shadow .08s, filter .2s; }
+  .btn-round:hover:not(.empty) { transform: translateY(-2px); }
+
+  .flyer { position: fixed; z-index: 20; font-size: 1.6rem; pointer-events: none; left: 0; top: 0; filter: drop-shadow(0 3px 2px rgba(0,0,0,.2)); }
+  .spark { position: absolute; z-index: 3; pointer-events: none; font-size: .9rem; animation: spark 1s ease-out forwards; }
+  @keyframes spark { from { opacity: 1; transform: translate(0,0) scale(.6); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.2); } }
+
+  .panel { border-radius: 24px; padding: 22px; box-shadow: 0 2px 0 #f3dbe5, 0 18px 40px rgba(160,90,120,.14); }
+  .panel h2 { font-size: 1.45rem; color: #4a2f42; }
+  .cat { border-radius: 18px; padding: 12px 13px 13px; border: 2px solid rgba(255,255,255,.7); }
+  .cat h3 { font-size: 1.05rem; }
+  .cat.study h3 { color: #2f63bf; } .cat.social h3 { color: #c2427a; } .cat.health h3 { color: #23864f; }
+  .act { box-shadow: 0 2px 0 rgba(0,0,0,.07); padding: 6px 6px 6px 12px; display: inline-flex; align-items: center; gap: 6px; }
+  .act .plus { opacity: 1; margin: 0; border-radius: 999px; padding: 1px 7px; font-size: .72rem; color: #fff; }
+  .study .act .plus { background: var(--study); } .social .act .plus { background: var(--social); } .health .act .plus { background: var(--health); }
+  .act:disabled .plus { background: #c9c0c5; }
+  .custom input:focus, .custom select:focus { outline: none; border-color: #d2558a; }
+
+  .overlay { background: linear-gradient(180deg, rgba(242,248,236,.97), rgba(228,239,216,.97)); }
+  .overlay h2 { font-size: 1.5rem; }
 </style>
 </head>
 <body>
-  <h1>🎓 Tomodachi College</h1>
-  <p class="tag">Keep your student alive by doing real things in real life.</p>
+  <header class="hero">
+    <div class="logo">🎓</div>
+    <div>
+      <h1>Tomodachi <span>College</span></h1>
+      <p class="tag">Keep your student alive by doing real things in real life.</p>
+    </div>
+  </header>
 
   <div class="layout">
     <!-- ================= DEVICE ================= -->
     <div>
       <div class="device">
-        <div class="brand">TOMODACHI · COLLEGE</div>
+        <div class="brand"><span class="led" id="led"></span>TOMODACHI · COLLEGE</div>
         <div class="screen" id="screen">
           <nav class="tabs">
             <button class="tab on" data-view="home" aria-label="Home">🏠<span class="tl"> Home</span></button>
@@ -282,6 +390,74 @@
               <span class="badge" id="yearBadge">Freshman · Day 1</span>
             </div>
             <div class="stage">
+              <svg class="scene" id="scene" data-time="day" viewBox="0 0 320 215" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                <defs>
+                  <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6e8"/><stop offset="1" stop-color="#fde4cb"/></linearGradient>
+                  <pattern id="wallDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.4" fill="#f5d6b4"/></pattern>
+                  <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#d6f0ff"/></linearGradient>
+                  <linearGradient id="skySunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7bd6"/><stop offset=".55" stop-color="#ff9a8a"/><stop offset="1" stop-color="#ffd59e"/></linearGradient>
+                  <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151a45"/><stop offset="1" stop-color="#363c85"/></linearGradient>
+                  <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3bf95"/><stop offset="1" stop-color="#d1a679"/></linearGradient>
+                  <radialGradient id="glowG"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+                  <clipPath id="winClip"><rect x="24" y="30" width="70" height="60" rx="6"/></clipPath>
+                </defs>
+                <rect width="320" height="215" fill="url(#wallG)"/>
+                <rect width="320" height="160" fill="url(#wallDots)"/>
+                <!-- window -->
+                <g clip-path="url(#winClip)">
+                  <g class="sky sky-day">
+                    <rect x="24" y="30" width="70" height="60" fill="url(#skyDay)"/>
+                    <circle cx="76" cy="46" r="9" fill="#ffe066"/>
+                    <g fill="#fff"><ellipse cx="44" cy="62" rx="12" ry="5"/><ellipse cx="52" cy="58" rx="8" ry="6"/></g>
+                    <path d="M24 90 Q44 74 62 84 T94 80 V90 Z" fill="#9fd88a"/>
+                  </g>
+                  <g class="sky sky-sunset">
+                    <rect x="24" y="30" width="70" height="60" fill="url(#skySunset)"/>
+                    <circle cx="58" cy="82" r="12" fill="#ffcf6b"/>
+                    <path d="M24 90 Q44 76 62 84 T94 80 V90 Z" fill="#a06a7e"/>
+                  </g>
+                  <g class="sky sky-night">
+                    <rect x="24" y="30" width="70" height="60" fill="url(#skyNight)"/>
+                    <circle cx="74" cy="46" r="8" fill="#fff6cf"/><circle cx="78" cy="43" r="7" fill="#262c6a"/>
+                    <g fill="#fff"><circle cx="36" cy="40" r="1"/><circle cx="50" cy="52" r="1.2"/><circle cx="42" cy="66" r=".9"/><circle cx="60" cy="38" r=".8"/><circle cx="86" cy="64" r="1"/></g>
+                    <path d="M24 90 Q44 76 62 84 T94 80 V90 Z" fill="#2a2f63"/>
+                  </g>
+                </g>
+                <rect x="24" y="30" width="70" height="60" rx="6" fill="none" stroke="#fff" stroke-width="5"/>
+                <line x1="59" y1="30" x2="59" y2="90" stroke="#fff" stroke-width="3"/>
+                <line x1="24" y1="60" x2="94" y2="60" stroke="#fff" stroke-width="3"/>
+                <rect x="18" y="90" width="82" height="6" rx="3" fill="#fff"/>
+                <path d="M16 24 Q30 60 20 96 L12 96 L12 24 Z" fill="#f6a6c4"/>
+                <path d="M102 24 Q88 60 98 96 L106 96 L106 24 Z" fill="#f6a6c4"/>
+                <rect x="10" y="20" width="100" height="5" rx="2.5" fill="#b7708e"/>
+                <!-- pennant + photos -->
+                <g transform="rotate(-6 262 44)">
+                  <polygon points="232,32 296,46 232,60" fill="#7d6bd6"/>
+                  <rect x="228" y="30" width="6" height="32" rx="2" fill="#e8c26a"/>
+                  <text x="246" y="50" font-size="11" font-weight="900" fill="#fff" font-family="Baloo 2, sans-serif">GO!</text>
+                </g>
+                <g transform="rotate(5 268 86)"><rect x="252" y="70" width="30" height="34" rx="2" fill="#fff"/><rect x="255" y="73" width="24" height="22" fill="#9fd8ff"/><circle cx="267" cy="86" r="5" fill="#f28b66"/></g>
+                <!-- floor -->
+                <rect y="160" width="320" height="55" fill="url(#floorG)"/>
+                <g stroke="#c99a6c" stroke-width="1.2"><line x1="0" y1="176" x2="320" y2="176"/><line x1="0" y1="194" x2="320" y2="194"/><line x1="70" y1="160" x2="70" y2="176"/><line x1="190" y1="176" x2="190" y2="194"/><line x1="120" y1="194" x2="120" y2="215"/><line x1="260" y1="160" x2="260" y2="176"/></g>
+                <rect y="155" width="320" height="6" fill="#fff"/>
+                <!-- rug -->
+                <ellipse cx="160" cy="196" rx="84" ry="14" fill="#f6b8cf"/>
+                <ellipse cx="160" cy="196" rx="70" ry="9" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".8"/>
+                <!-- desk -->
+                <rect x="238" y="122" width="90" height="8" rx="2" fill="#a7744f"/>
+                <rect x="246" y="130" width="7" height="34" fill="#8c5f3f"/>
+                <rect x="290" y="130" width="30" height="22" rx="2" fill="#94654a"/><rect x="301" y="139" width="8" height="3" rx="1.5" fill="#e8c26a"/>
+                <g><rect x="292" y="104" width="22" height="6" rx="1" fill="#4f8ff7"/><rect x="295" y="110" width="20" height="6" rx="1" fill="#3fb67a"/><rect x="290" y="116" width="24" height="6" rx="1" fill="#f06aa0"/></g>
+                <circle class="lamp-glow" cx="262" cy="104" r="34" fill="url(#glowG)"/>
+                <rect x="254" y="118" width="16" height="4" rx="2" fill="#555a66"/>
+                <line x1="262" y1="118" x2="256" y2="100" stroke="#555a66" stroke-width="3" stroke-linecap="round"/>
+                <path d="M248 102 L266 94 L270 104 Z" fill="#f3c24f"/>
+                <!-- plant -->
+                <g><ellipse cx="28" cy="136" rx="7" ry="14" fill="#5cbf7f" transform="rotate(-25 28 136)"/><ellipse cx="40" cy="132" rx="7" ry="16" fill="#3fb67a"/><ellipse cx="51" cy="138" rx="6" ry="13" fill="#5cbf7f" transform="rotate(25 51 138)"/>
+                <path d="M26 148 H54 L50 172 H30 Z" fill="#e07a5f"/><rect x="24" y="146" width="32" height="6" rx="2" fill="#c9644b"/></g>
+                <rect class="night-dim" width="320" height="215" fill="#121844"/>
+              </svg>
               <div class="bubble" id="bubble">Hi!</div>
               <div id="petHolder"></div>
             </div>
@@ -667,6 +843,19 @@
     pop.textContent = gained > 0 ? `+${gained} ${CATS[t.cat].icon}` : "Full! 😮‍💨";
     document.querySelector(".stage").appendChild(pop);
     setTimeout(() => pop.remove(), 1300);
+    const stage = document.querySelector(".stage");
+    const sparks = { study: ["✨", "⭐", "📖"], social: ["💕", "💖", "✨"], health: ["🌿", "💚", "✨"] }[t.cat];
+    for (let k = 0; k < 7; k++) {
+      const sp = document.createElement("span");
+      sp.className = "spark";
+      sp.textContent = sparks[k % sparks.length];
+      const ang = (Math.PI * 2 * k) / 7 + Math.random() * .5;
+      sp.style.left = "48%"; sp.style.top = "48%";
+      sp.style.setProperty("--dx", Math.cos(ang) * (75 + Math.random() * 30) + "px");
+      sp.style.setProperty("--dy", Math.sin(ang) * (55 + Math.random() * 20) - 10 + "px");
+      stage.appendChild(sp);
+      setTimeout(() => sp.remove(), 1100);
+    }
     say(pick(LINES.fed[t.cat]), 3500);
     render();
   }
@@ -701,6 +890,9 @@
     const pet = $("pet");
     const md = mood();
     pet.dataset.mood = md;
+    $("led").dataset.mood = md;
+    const hr = new Date().getHours();
+    $("scene").dataset.time = hr >= 20 || hr < 6 ? "night" : (hr >= 17 || hr < 8) ? "sunset" : "day";
     pet.classList.toggle("grad", state.graduated);
 
     if (Date.now() > bubbleLock) $("bubble").textContent = currentLine(md);
@@ -760,8 +952,8 @@
 
   function meterRow(icon, label, val, color) {
     const v = Math.round(val);
-    return `<div class="meter ${v < 25 ? "low" : ""}"><span>${icon}</span><span>${label}</span>
-      <div class="bar"><div class="fill" style="width:${v}%;background:${color}"></div></div><span class="num">${v}</span></div>`;
+    return `<div class="meter ${v < 25 ? "low" : ""}"><span class="mi">${icon}</span><span>${label}</span>
+      <div class="bar"><div class="fill" style="width:${v}%;--c:${color}"></div></div><span class="num">${v}</span></div>`;
   }
 
   function nextMilestone(days) {
@@ -838,7 +1030,7 @@
         return;
       }
       showView("home");
-      feed(i);
+      flyToken(btn, CATS[cat].icon, () => feed(i));
     });
   });
 
@@ -860,6 +1052,25 @@
     setLook(Object.assign({}, DEFAULT_LOOK, state.look, { [b.dataset.k]: b.dataset.v }));
   });
   $("randomLook").addEventListener("click", () => { if (state) setLook(randomLook()); });
+
+  let flying = false;
+  function flyToken(fromEl, icon, done) {
+    const pet = $("pet");
+    if (flying || !pet || !Element.prototype.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) { done(); return; }
+    flying = true;
+    const a = fromEl.getBoundingClientRect(), b = pet.getBoundingClientRect();
+    const x0 = a.left + a.width / 2 - 14, y0 = a.top + a.height / 2 - 16;
+    const x1 = b.left + b.width / 2 - 14, y1 = b.top + b.height * 0.5 - 16;
+    const f = document.createElement("div");
+    f.className = "flyer"; f.textContent = icon;
+    document.body.appendChild(f);
+    const midY = Math.min(y0, y1) - 60;
+    f.animate([
+      { transform: `translate(${x0}px, ${y0}px) scale(1)` },
+      { transform: `translate(${(x0 + x1) / 2}px, ${midY}px) scale(1.3) rotate(-20deg)`, offset: .5 },
+      { transform: `translate(${x1}px, ${y1}px) scale(.4) rotate(10deg)`, opacity: .6 },
+    ], { duration: 550, easing: "cubic-bezier(.4,0,.6,1)" }).onfinish = () => { f.remove(); flying = false; done(); };
+  }
 
   function showView(name) {
     document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.view === name));
