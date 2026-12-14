@@ -1075,6 +1075,7 @@
   ];
   const SHOP_EXTRA = Object.fromEntries(SHOP.filter((x) => x.extra).map((x) => [x.extra, x.id]));
   const START_POINTS = 50;
+  const POINTS_PER_TOKEN = 0.4; // a fed token pays 40% of its value in ⭐ (keeps the Shop a real goal)
 
   const CATS = {
     study:  { label: "Study/Work", icon: "📚", color: "var(--study)",  decay: 2.5, hint: "classes, homework, your job" },
@@ -1419,10 +1420,11 @@
     const gained = Math.round(state.meters[t.cat] - before);
     state.stats.fed++;
     state.stats.byCat[t.cat]++;
-    state.points = (state.points || 0) + t.amt;
+    const earnedPts = Math.max(1, Math.round(t.amt * POINTS_PER_TOKEN));
+    state.points = (state.points || 0) + earnedPts;
     dayRec().fed++;
     sfx("feed");
-    setTimeout(() => toast(`⭐ +${t.amt} points · +${t.amt} XP`), 400);
+    setTimeout(() => toast(`⭐ +${earnedPts} points · +${t.amt} XP`), 400);
     addXP(t.amt);
     if (Math.random() < GIFT_DROP) setTimeout(() => { if (state && state.alive) { openBox("Surprise gift", true); save(); render(); } }, 4200);
     addLog("🍽️", `Fed ${CATS[t.cat].label} token`, gained < t.amt ? `+${gained} (full!)` : `+${gained}`);
