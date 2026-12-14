@@ -151,7 +151,8 @@
   .zzz text { animation: float 2s ease-in-out infinite; }
   @keyframes float { 0% { opacity: 0; transform: translateY(4px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
 
-  .bubble {
+  .bubble.hide { opacity: 0; transform: translateX(-50%) translateY(6px) scale(.92); }
+  .bubble { transition: opacity .3s, transform .3s;
     position: absolute; top: 2px; left: 50%; transform: translateX(-50%);
     background: #fff; border-radius: 14px; padding: 6px 11px; font-size: .8rem; font-weight: 700;
     max-width: 92%; text-align: center; box-shadow: 0 2px 0 rgba(0,0,0,.08);
@@ -1882,7 +1883,6 @@
     document.querySelector(".stage").appendChild(pop);
     setTimeout(() => pop.remove(), 1300);
     burst({ study: ["✨", "⭐", "📖"], social: ["💕", "💖", "✨"], health: ["🌿", "💚", "✨"] }[t.cat]);
-    say(pick(LINES.fed[t.cat]), 3500);
     render();
   }
 
@@ -2041,7 +2041,7 @@
     $("clockM").setAttribute("transform", `rotate(${mins * 6} 222 38)`);
     pet.classList.toggle("grad", state.graduated);
 
-    if (Date.now() > bubbleLock) $("bubble").textContent = currentLine(md);
+    updateBubble();
 
     // meters
     const rows = Object.entries(CATS).map(([c, info]) => meterRow(ic(c, 15), info.label, state.meters[c], info.color));
@@ -2146,8 +2146,25 @@
   }
   function say(text, ms) {
     $("bubble").textContent = text;
-    bubbleLock = Date.now() + ms;
+    bubbleLock = Date.now() + Math.min(ms || 3000, 4000); // event lines show for up to 4s
+    updateBubble();
   }
+  // The bubble is hidden most of the time: it appears for events (say) and for
+  // an occasional idle comment every 1-2 minutes, then hides again.
+  const IDLE_MIN = 60000, IDLE_MAX = 120000, IDLE_SHOW = 4500;
+  let idleUntil = 0, nextIdle = Date.now() + 20000;
+  function updateBubble() {
+    const b = $("bubble"), now = Date.now();
+    if (!state) { b.classList.add("hide"); return; }
+    if (now >= bubbleLock && now >= idleUntil && now >= nextIdle && !document.hidden) {
+      lineCache = { mood: null, text: "", at: 0 };
+      b.textContent = currentLine(mood());
+      idleUntil = now + IDLE_SHOW;
+      nextIdle = now + IDLE_MIN + Math.random() * (IDLE_MAX - IDLE_MIN);
+    }
+    b.classList.toggle("hide", !(now < bubbleLock || now < idleUntil));
+  }
+  setInterval(updateBubble, 1000);
 
   function buildPanel() {
     $("cats").innerHTML = Object.entries(CATS).map(([c, info]) => `
