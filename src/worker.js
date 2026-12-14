@@ -288,7 +288,16 @@ export async function sendDueReminders(env) {
 //   POST /api/dorm/:code/gift      {from, fromId}   (one gift per friend per day)
 //   GET  /api/dorm/:code/gifts     (x-dorm-key) -> {gifts} and clears them
 //   DELETE /api/dorm/:code         (x-dorm-key)
+//   POST /api/dorm/:code/study     (x-dorm-key) {endsAt}  -> start a study-together session
+//   POST /api/dorm/:code/join      {from, fromId}         -> join the running session
 const DORM_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MAX_STUDY_MS = 3 * 3600e3;
+// grace: a session that just ended is still returned for a while, so members can collect their bonus
+function activeStudy(rec, grace = 0) {
+  const st = rec.study;
+  return st && st.endsAt > Date.now() - grace ? { endsAt: st.endsAt, members: st.members.map((m) => m.name) } : null;
+}
 function cleanSnap(s) {
   if (!s || typeof s !== "object") return null;
   const look = {};
@@ -300,6 +309,11 @@ function cleanSnap(s) {
     streak: Math.max(0, Math.min(9999, Math.floor(Number(s.streak) || 0))),
     home: ["dorm", "apartment", "house"].includes(s.home) ? s.home : "dorm",
     year: clip(s.year, 20), at: Date.now(),
+    // weekly leaderboard and buddy streaks: balanced days only, never moods or journal
+    wk: DAY_RE.test(s.wk || "") ? s.wk : "",
+    bw: Math.max(0, Math.min(7, Math.floor(Number(s.bw) || 0))),
+    bd: (Array.isArray(s.bd) ? s.bd : []).filter((d) => DAY_RE.test(d)).slice(-60),
+    wp: /^wp[a-z]{2,12}$/.test(s.wp || "") ? s.wp : "",
   };
 }
 async function handleDorm(request, env, url) {
@@ -316,7 +330,7 @@ async function handleDorm(request, env, url) {
     await env.SAVES.put("dorm:" + code, JSON.stringify({ key, snap: null, gifts: [] }), { expirationTtl: 365 * 24 * 3600 });
     return json({ code, key });
   }
-  const m = url.pathname.match(/^\/api\/dorm\/([^/]+)(?:\/(gift|gifts))?$/);
+  const m = url.pathname.match(/^\/api\/dorm\/([^/]+)(?:\/(gift|gifts|study|join))?$/);
   if (!m) return json({ error: "not found" }, 404);
   const code = m[1].toUpperCase();
   if (!DORM_RE.test(code)) return json({ error: "bad dorm code" }, 400);
@@ -327,7 +341,7 @@ async function handleDorm(request, env, url) {
   const store = () => env.SAVES.put(dk, JSON.stringify(rec), { expirationTtl: 365 * 24 * 3600 });
 
   if (!m[2]) {
-    if (request.method === "GET") return rec.snap ? json({ snap: rec.snap }) : json({ error: "this dorm isn't set up yet" }, 404);
+    if (request.method === "GET") return rec.snap ? json({ snap: rec.snap, study: activeStudy(rec, 30 * 60e3) }) : json({ error: "this dorm isn't set up yet" }, 404);
     if (!owner) return json({ error: "not your dorm" }, 403);
     if (request.method === "PUT") {
       let b; try { b = await request.json(); } catch { return json({ error: "bad json" }, 400); }
@@ -349,6 +363,28 @@ async function handleDorm(request, env, url) {
     if (rec.gifts.length >= 30) return json({ error: "their gift box is full" }, 429);
     rec.gifts.push({ from: clip(b.from, 24) || "A friend", fromId, day, unclaimed: true });
     await store(); return json({ ok: true });
+  }
+  if (m[2] === "study") {
+    if (request.method !== "POST") return json({ error: "method not allowed" }, 405, { allow: "POST" });
+    if (!owner) return json({ error: "not your dorm" }, 403);
+    let b; try { b = await request.json(); } catch { return json({ error: "bad json" }, 400); }
+    const endsAt = Math.floor(Number(b.endsAt) || 0);
+    if (endsAt <= Date.now() || endsAt > Date.now() + MAX_STUDY_MS) return json({ error: "bad end time" }, 400);
+    rec.study = { endsAt, members: [] };
+    await store(); return json({ ok: true, study: activeStudy(rec) });
+  }
+  if (m[2] === "join") {
+    if (request.method !== "POST") return json({ error: "method not allowed" }, 405, { allow: "POST" });
+    if (!activeStudy(rec)) return json({ error: "no study session right now" }, 404);
+    let b; try { b = await request.json(); } catch { return json({ error: "bad json" }, 400); }
+    const fromId = String(b.fromId || "");
+    if (!/^[a-z0-9]{16}$/.test(fromId)) return json({ error: "bad sender" }, 400);
+    if (!rec.study.members.some((x) => x.id === fromId)) {
+      if (rec.study.members.length >= 20) return json({ error: "this session is full" }, 429);
+      rec.study.members.push({ id: fromId, name: clip(b.from, 24) || "A friend" });
+      await store();
+    }
+    return json({ ok: true, study: activeStudy(rec) });
   }
   // m[2] === "gifts"
   if (!owner) return json({ error: "not your dorm" }, 403);

@@ -135,3 +135,78 @@ test("support lines follow the chosen country", async ({ page }) => {
   await page.selectOption("#supCountry", "AU");
   await expect(page.locator("#supList")).toContainText("13 11 14");
 });
+
+test("achievements unlock and fill the trophy shelf", async ({ page }) => {
+  await newStudent(page);
+  await expect(page.locator("#trophyShelf")).not.toHaveClass(/on/);
+  await setState(page, "s.stats.fed = 3; s.bestStreak = 8");
+  await page.reload();
+  await expect(page.locator("#trophyShelf")).toHaveClass(/on/);
+  await expect(page.locator("#trophyCups > g")).toHaveCount(2);
+  const s = await getState(page);
+  expect(Object.keys(s.achievements).sort()).toEqual(["fed1", "streak7"]);
+  await page.locator("#trophyShelf").click();
+  await expect(page.locator("#view-stats")).toBeVisible();
+  await expect(page.locator("#achCard .ach.on")).toHaveCount(2);
+});
+
+test("friends leaderboard, buddy streak and studying together", async ({ page, browser }) => {
+  const today = `const d = new Date(), p = (n) => String(n).padStart(2, "0"), k = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    s.days[k] = { study: 1, social: 1, health: 1, acts: {}, fed: 0, timers: 0, mood: null, claimed: [] };`;
+  await newStudent(page, "Connor");
+  await setState(page, today);
+  await page.reload();
+  await page.click('.tab[data-view="today"]');
+  await page.click("#makeDorm");
+  await expect(page.locator("#coopStart")).toBeVisible();
+  await page.click("#coopStart");
+  await expect(page.locator("#friendsCard .coop-on")).toContainText("Studying together");
+  const code = (await getState(page)).dorm.code;
+
+  const friend = await (await browser.newContext()).newPage();
+  await newStudent(friend, "Maya");
+  await setState(friend, today);
+  await friend.goto("/?dorm=" + code);
+  await expect(friend.locator("#visitBody")).toContainText("1-day buddy streak");
+  await friend.click('#visitBody [data-join]');
+  await expect.poll(async () => { const t = (await getState(friend)).timer; return t && t.coop.with; }).toBe("Connor");
+  await friend.click('.tab[data-view="today"]');
+  await expect(friend.locator(".lb-row")).toHaveCount(2);
+  await expect(friend.locator(".lb-row").first()).toContainText("1/7");
+  await expect(friend.locator(".lb-buddy")).toContainText("1");
+
+  // finish both timers and collect the study-together bonus
+  for (const pg of [page, friend]) {
+    const before = (await getState(pg)).points;
+    await setState(pg, "s.timer.endsAt = Date.now() - 1000");
+    await pg.reload();
+    await expect.poll(async () => (await getState(pg)).stats.coop || 0).toBe(1);
+    expect((await getState(pg)).points).toBeGreaterThan(before);
+  }
+});
+
+test("wallpapers can be bought, switched and are seen by visiting friends", async ({ page, browser }) => {
+  await newStudent(page);
+  await setState(page, "s.points = 500");
+  await page.reload();
+  await page.click('.tab[data-view="shop"]');
+  await page.click('[data-shop="wallpaper"]');
+  await expect(page.locator('[data-wall="wpclassic"]')).toHaveText("Using ✓");
+  await page.click('[data-buy="wpbrick"]');
+  expect((await getState(page)).wallpaper).toBe("wpbrick");
+  expect(await page.evaluate(() => document.querySelector("#scene .wall").style.fill)).toContain("wpG-wpbrick");
+  await page.click('[data-wall="wpclassic"]');
+  expect((await getState(page)).wallpaper).toBe(null);
+  expect(await page.evaluate(() => document.querySelector("#scene .wall").style.fill)).toBe("");
+  await page.click('[data-wall="wpbrick"]');
+
+  await page.click('.tab[data-view="today"]');
+  await page.click("#makeDorm");
+  await expect(page.locator("#friendsCard b.code")).toHaveText(/^[A-Z2-9]{6}$/);
+  const code = (await getState(page)).dorm.code;
+  const friend = await (await browser.newContext()).newPage();
+  await newStudent(friend, "Maya");
+  await friend.goto("/?dorm=" + code);
+  await expect(friend.locator("#visit")).toBeVisible();
+  expect(await friend.evaluate(() => document.querySelector("#visitBody .wall").style.fill)).toContain("wpG-wpbrick");
+});

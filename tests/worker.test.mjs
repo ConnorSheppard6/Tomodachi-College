@@ -92,3 +92,22 @@ test("push: payload decrypts and the VAPID signature verifies", async () => {
   assert.equal(JSON.parse(Buffer.from(p, "base64url")).aud, "https://push.example");
   assert.equal(JSON.parse(env.SAVES.store.get("push:" + id)).reminders.length, 1, "sent reminders are removed");
 });
+
+test("friends: study-together sessions and leaderboard fields", async () => {
+  const env = mkEnv();
+  const { data: d } = await call(env, "POST", "/api/dorm");
+  await call(env, "PUT", `/api/dorm/${d.code}`, { snap: { name: "Tomo", wk: "2026-12-14", bw: 12, bd: ["2026-12-14", "nope"] } }, { "x-dorm-key": d.key });
+  let { data: v } = await call(env, "GET", `/api/dorm/${d.code}`);
+  assert.equal(v.snap.bw, 7, "balanced days are clamped to 7");
+  assert.deepEqual(v.snap.bd, ["2026-12-14"]);
+  assert.equal(v.study, null);
+  const joiner = { from: "Maya", fromId: "eeeeeeeeeeeeeeee" };
+  assert.equal((await call(env, "POST", `/api/dorm/${d.code}/join`, joiner)).status, 404, "nothing to join yet");
+  assert.equal((await call(env, "POST", `/api/dorm/${d.code}/study`, { endsAt: Date.now() + 60e3 })).status, 403, "only the owner starts");
+  assert.equal((await call(env, "POST", `/api/dorm/${d.code}/study`, { endsAt: Date.now() + 9 * 3600e3 }, { "x-dorm-key": d.key })).status, 400);
+  assert.equal((await call(env, "POST", `/api/dorm/${d.code}/study`, { endsAt: Date.now() + 60e3 }, { "x-dorm-key": d.key })).status, 200);
+  await call(env, "POST", `/api/dorm/${d.code}/join`, joiner);
+  await call(env, "POST", `/api/dorm/${d.code}/join`, joiner);
+  ({ data: v } = await call(env, "GET", `/api/dorm/${d.code}`));
+  assert.deepEqual(v.study.members, ["Maya"], "joining twice counts once, and ids stay private");
+});

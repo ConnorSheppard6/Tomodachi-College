@@ -24,6 +24,18 @@
     { id: "bunny",      cat: "pet", name: "Bunny",    icon: "🐰", price: 110 },
     { id: "puppy",      cat: "pet", name: "Puppy",    icon: "🐶", price: 150 },
     { id: "santa",      cat: "style", name: "Santa Hat", icon: "🎅", price: 75, extra: "santa", months: [12] },
+    { id: "wpclassic", cat: "wallpaper", name: "Classic Dots",   icon: "🏠", price: 0 },
+    { id: "wpmint",    cat: "wallpaper", name: "Mint Stripes",   icon: "🌿", price: 60 },
+    { id: "wplemon",   cat: "wallpaper", name: "Lemon Zest",     icon: "🍋", price: 70 },
+    { id: "wpcheck",   cat: "wallpaper", name: "Lavender Check", icon: "🟪", price: 80 },
+    { id: "wpplaid",   cat: "wallpaper", name: "Cozy Plaid",     icon: "🧣", price: 90 },
+    { id: "wpsnow",    cat: "wallpaper", name: "Snowflakes",     icon: "❄️", price: 90, months: [12, 1, 2] },
+    { id: "wpsakura",  cat: "wallpaper", name: "Cherry Blossom", icon: "🌸", price: 100 },
+    { id: "wpsunset",  cat: "wallpaper", name: "Sunset Waves",   icon: "🌅", price: 100 },
+    { id: "wphearts",  cat: "wallpaper", name: "Pixel Hearts",   icon: "💖", price: 110 },
+    { id: "wpclouds",  cat: "wallpaper", name: "Cloudy Sky",     icon: "☁️", price: 110 },
+    { id: "wpbrick",   cat: "wallpaper", name: "Brick Loft",     icon: "🧱", price: 130 },
+    { id: "wpstars",   cat: "wallpaper", name: "Starry Night",   icon: "🌙", price: 150 },
     { id: "freeze",     cat: "boost", name: "Streak Freeze", icon: "🧊", price: 100, consumable: true, max: 2 },
     // ----- more furniture -----
     { id: "suncatcher", cat: "furniture", name: "Sun Catcher",   icon: "💎", price: 40 },
@@ -562,6 +574,7 @@
       <text x="20" y="30.5" font-size="10" font-weight="900" text-anchor="middle" fill="#fff" font-family="sans-serif">?</text></svg>`,
   };
   function itemArt(x) {
+    if (x.cat === "wallpaper") return wallThumb(x.id);
     if (x.shell) return shellThumb(x.shell);
     if (x.extra) return headThumb(x.extra);
     if (BOOST_ART[x.id]) return BOOST_ART[x.id];
@@ -575,6 +588,7 @@
       const id = el.dataset.item;
       el.classList.toggle("on", !!(state && state.owned[id] && !state.hidden[id]));
     });
+    if (state) paintWall($("scene"), state.wallpaper);
   }
   function renderShop() {
     $("shopPoints").textContent = state.points;
@@ -596,6 +610,9 @@
       if (!owned) {
         const afford = state.points >= x.price;
         action = `<button class="buy ${afford ? "" : "poor"}" data-buy="${x.id}">⭐ ${x.price}</button>`;
+      } else if (x.cat === "wallpaper") {
+        const isOn = (state.wallpaper || "wpclassic") === x.id;
+        action = isOn ? `<button class="own on" data-wall="${x.id}">Using ✓</button>` : `<button class="own" data-wall="${x.id}">Use</button>`;
       } else if (x.cat === "style") {
         const isOn = x.shell ? lookNow.shell === x.shell : lookNow.extra === x.extra;
         action = isOn
@@ -640,9 +657,10 @@
     addLog("🛍️", `Bought ${x.name}`, `-${x.price} ⭐`);
     if (x.extra) state.look = Object.assign({}, DEFAULT_LOOK, state.look, { extra: x.extra });
     if (x.shell) state.look = Object.assign({}, DEFAULT_LOOK, state.look, { shell: x.shell });
+    if (x.cat === "wallpaper") state.wallpaper = x.id;
     save();
     drawPet();
-    const where = x.cat === "style" ? "Wearing it now!" : x.cat === "pet" ? "Say hi in your room!" : "Placed in your room!";
+    const where = x.cat === "style" ? "Wearing it now!" : x.cat === "pet" ? "Say hi in your room!" : x.cat === "wallpaper" ? "Your walls look brand new!" : "Placed in your room!";
     toast(`${x.icon} Bought ${x.name}! ${where}`);
     say(x.cat === "pet" ? `A ${x.name.toLowerCase()}! I love it! 🥰` : `Ooh, ${x.name.toLowerCase()}! ✨`, 4000);
     render();
@@ -710,7 +728,8 @@
     if (!editingSched) renderSchedule();
     if (!($("friendsCard").contains(document.activeElement) && document.activeElement.tagName === "INPUT")) renderFriends();
     $("ybCard").hidden = !state.graduated;
-    pushSync(); dormPush(); checkGifts();
+    pushSync(); dormPush(); checkGifts(); loadFriends();
+    checkAchievements(); renderTrophies();
     renderWeek();
     renderCloud();
     updateTimerUI();
@@ -1007,6 +1026,8 @@
     if (s.points == null) s.points = START_POINTS;
     s.owned = s.owned || {};
     s.hidden = s.hidden || {};
+    s.owned.wpclassic = true;
+    s.wallpaper = s.wallpaper || null;
     s.days = s.days || {};
     s.streak = s.streak || 0;
     s.bestStreak = s.bestStreak || 0;
@@ -1026,6 +1047,7 @@
     s.eventsClaimed = s.eventsClaimed || {};
     s.friends = s.friends || [];
     s.giftsSent = s.giftsSent || {};
+    s.achievements = s.achievements || {};
     if (s.group === undefined) s.group = null;
     if (s.tour == null && s.stats && s.stats.earned > 0) s.tour = true; // existing players skip the tour
     if (s.sound == null) s.sound = true;
@@ -1258,7 +1280,7 @@
   }
   function checkTimer() {
     if (!state || !state.timer || Date.now() < state.timer.endsAt) return;
-    const { cat } = state.timer, t = TIMERS[cat];
+    const { cat, coop } = state.timer, t = TIMERS[cat];
     state.timer = null;
     dayRec().timers++;
     if (state.tokens.length < 12) state.tokens.push({ cat, amt: TIMER_AMT, label: t.label + " ✓" });
@@ -1270,6 +1292,7 @@
     notify(`✅ ${t.label} complete!`, `${state.name} earned a +${TIMER_AMT} token. Come feed them!`);
     sfx("level"); burst(["✅", "⭐", "✨"]);
     save(); render();
+    if (coop) coopFinish(coop);
   }
   function updateTimerUI() {
     const pill = $("timerPill"), btn = $("timerBtn");
@@ -2187,16 +2210,28 @@
   }
 
   // ================= Campus events =================
+  // Checked in order: the first matching date range wins. [startMonth, startDay, endMonth, endDay]
   const EVENTS = [
     { id: "finals", name: "Finals Week", icon: "📚", color: "#7d6bd6", banner: "FINALS WEEK · YOU GOT THIS", ranges: [[12, 7, 12, 20], [5, 1, 5, 15]],
       text: "Big exams, big stress. Study in focused blocks and protect your breaks and sleep.", acts: ["break"], n: 4, quest: "Take 4 real breaks this week" },
+    { id: "winterbreak", name: "Winter Break", icon: "❄️", color: "#5aa9e6", banner: "WINTER BREAK · RECHARGE", ranges: [[12, 21, 12, 31], [1, 1, 1, 9]],
+      text: "No classes! Rest for real: family, hobbies and sleep.", acts: ["family", "hobby", "sleep"], n: 4, quest: "See family, do a hobby or sleep well 4 times" },
     { id: "welcome", name: "Welcome Week", icon: "🎉", color: "#f06aa0", banner: "WELCOME WEEK", ranges: [[8, 20, 9, 3], [1, 10, 1, 20]],
       text: "New term, new people. Try a club or campus event.", acts: ["club"], n: 1, quest: "Go to a club or campus event" },
+    { id: "summer", name: "Summer Mode", icon: "☀️", color: "#f3a43b", banner: "SUMMER · INTERNSHIP MODE", ranges: [[5, 16, 8, 19]],
+      text: "Internship or summer job season. Show up, plan your week, and still get outside.", acts: ["shift", "plan", "outside"], n: 5, quest: "Work, plan or get outside 5 times" },
+    { id: "midterms", name: "Midterms", icon: "📝", color: "#4f8ff7", banner: "MIDTERMS · STEADY WINS", ranges: [[10, 15, 10, 28], [2, 23, 3, 7]],
+      text: "Midterm season. Short focus blocks and office hours beat all-nighters.", acts: ["study30", "office"], n: 4, quest: "Do 4 focus blocks or office hours" },
+    { id: "springbreak", name: "Spring Break", icon: "🌴", color: "#2fbfa8", banner: "SPRING BREAK", ranges: [[3, 14, 3, 28]],
+      text: "Recharge before the final stretch: get outside, do a hobby, see people.", acts: ["outside", "hobby", "quality"], n: 4, quest: "Recharge 4 ways this week" },
     { id: "homecoming", name: "Homecoming", icon: "🏈", color: "#f3a43b", banner: "HOMECOMING WEEK", ranges: [[10, 1, 10, 14]],
       text: "Show some school spirit with friends.", acts: ["club", "meal", "quality"], n: 3, quest: "Do 3 things with people this week" },
-    { id: "wellness", name: "Wellness Week", icon: "🌿", color: "#3fb67a", banner: "WELLNESS WEEK", ranges: [[11, 1, 11, 7], [3, 1, 3, 7], [4, 1, 4, 7]],
+    { id: "thankful", name: "Thankful Week", icon: "🦃", color: "#d9822b", banner: "THANKFUL WEEK", ranges: [[11, 22, 11, 30]],
+      text: "Break time. Reach out to the people you're grateful for.", acts: ["family", "text", "help"], n: 3, quest: "Call family, text a friend or help someone 3 times" },
+    { id: "wellness", name: "Wellness Week", icon: "🌿", color: "#3fb67a", banner: "WELLNESS WEEK", ranges: [[11, 1, 11, 7], [4, 1, 4, 7]],
       text: "Small habits, big difference.", acts: ["mind", "exercise", "outside"], n: 4, quest: "Move, get outside or meditate 4 times" },
   ];
+
   const WEEKLY_THEMES = [
     { id: "sleep", name: "Sleep Week", icon: "😴", color: "#6c8cff", banner: "SLEEP WEEK", text: "Rested brains learn faster.", acts: ["sleep"], n: 4, quest: "Sleep 7–9 hours on 4 nights" },
     { id: "kind", name: "Kindness Week", icon: "💛", color: "#f3c24f", banner: "KINDNESS WEEK", text: "A little kindness goes a long way.", acts: ["help", "text"], n: 3, quest: "Help someone or check in on a friend 3 times" },
@@ -2398,6 +2433,7 @@
     return {
       name: state.name, major: state.major, look: state.look, level: levelInfo().lvl, streak: streakNow(), home: homeTier(), year: yearLabel(),
       items: [...document.querySelectorAll("#scene [data-item].on")].map((el) => el.dataset.item),
+      wk: weekStart(), bw: weekBalanced(), bd: balancedKeys(60), wp: state.wallpaper || "",
     };
   }
   function yearLabel() { try { return yearFor(gameDays()).name; } catch { return ""; } }
@@ -2442,8 +2478,9 @@
     try {
       const res = await fetch(`${DORM_API}/${code}`, { cache: "no-store" });
       if (!res.ok) { toast(res.status === 404 ? "No dorm with that code yet." : "Couldn't reach that dorm."); return; }
-      const { snap } = await res.json();
-      friendView = { code, snap };
+      const { snap, study } = await res.json();
+      friendView = { code, snap, study };
+      friendSnaps[code] = { snap, study };
       state.friends = [{ code, name: snap.name }].concat((state.friends || []).filter((f) => f.code !== code)).slice(0, 12);
       save(); showVisit(); render();
     } catch { toast("Couldn't reach that dorm."); }
@@ -2456,11 +2493,14 @@
     room.querySelectorAll("[data-item]").forEach((el) => el.classList.toggle("on", snap.items.includes(el.dataset.item)));
     room.querySelectorAll("[tabindex]").forEach((el) => { el.removeAttribute("tabindex"); el.removeAttribute("role"); });
     room.setAttribute("data-home", snap.home);
+    paintWall(room, snap.wp);
     room.setAttribute("aria-label", `${snap.name}'s room`);
     const sent = (state.giftsSent || {})[code] === dateKey();
+    const st = friendView.study && friendView.study.endsAt > Date.now() ? friendView.study : null, buddy = buddyStreak(snap.bd);
     $("visitBody").innerHTML = `<div class="visit-room">${room.outerHTML}<div class="visit-pet">${petSVG(snap.look, 'data-mood="happy"')}</div></div>
       <h2>${esc(snap.name)}'s ${esc(HOME_NAMES[snap.home] || "room").toLowerCase()}</h2>
-      <p class="muted">${esc(snap.major)}${snap.year ? " · " + esc(snap.year) : ""} · Lv ${snap.level} · 🔥 ${snap.streak} day streak</p>
+      <p class="muted">${esc(snap.major)}${snap.year ? " · " + esc(snap.year) : ""} · Lv ${snap.level} · 🔥 ${snap.streak} day streak${buddy ? ` · 🤝 ${buddy}-day buddy streak` : ""}</p>
+      ${st ? `<div class="coop-on">📚 ${esc(snap.name)} is studying until ${new Date(st.endsAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}${st.members.length ? ` with ${esc(st.members.join(", "))}` : ""} <button class="claim" data-join="${code}">Join</button></div>` : ""}
       <div class="opts"><button class="claim" id="sendGift" ${sent ? "disabled" : ""}>${sent ? "💌 Gift sent today" : `💌 Send a gift (+${FRIEND_GIFT} ⭐ for them)`}</button><button class="chip" id="visitClose">Back home</button></div>`;
     $("visit").hidden = false;
   }
@@ -2474,6 +2514,7 @@
       const res = await fetch(`${DORM_API}/${code}/gift`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from: state.name, fromId: state.memberId }) });
       if (res.ok || res.status === 429) {
         state.giftsSent[code] = dateKey();
+        if (res.ok) state.stats.giftsSent = (state.stats.giftsSent || 0) + 1;
         // being kind counts as a small social win for you too
         addLog("💌", `Sent a gift to ${friendView.snap.name}`, "");
         toast(res.ok ? `💌 Gift sent to ${friendView.snap.name}!` : "You already sent them a gift today.");
@@ -2489,7 +2530,10 @@
           : `<small class="muted">Get a dorm code to let friends visit your room. They see your student, room and streak: never your moods or journal.</small>
              <div class="opts"><button class="chip" id="makeDorm">🏠 Get my dorm code</button></div>`}
       <div class="code-row"><input id="visitCode" placeholder="Friend's dorm code" maxlength="8" autocomplete="off" aria-label="Friend's dorm code"><button class="chip" id="visitBtn">Visit</button></div>
-      ${(state.friends || []).length ? `<div class="opts">${state.friends.map((f) => `<button class="chip" data-visit="${f.code}">🏠 ${esc(f.name)}</button>`).join("")}</div>` : ""}`;
+      ${(state.friends || []).length ? `<div class="opts">${state.friends.map((f) => `<button class="chip" data-visit="${f.code}">🏠 ${esc(f.name)}</button>`).join("")}</div>` : ""}
+      ${studyStatusHTML() ? `<div class="opts">${studyStatusHTML()}</div>` : ""}
+      ${leaderboardHTML()}
+      ${(state.friends || []).length ? `<div class="opts"><button class="link-btn" id="lbRefresh">🔄 Refresh friends</button></div>` : ""}`;
   }
   $("visit").addEventListener("click", (e) => {
     if (e.target.closest("#sendGift")) sendFriendGift();
@@ -2527,6 +2571,260 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     toast("⬇️ Class trends downloaded");
   }
+
+  // ================= Achievements & trophy shelf =================
+  const ACH_REWARD = 20;
+  const TIER_COLORS = { bronze: ["#e0a06a", "#a8652f"], silver: ["#e3e8ef", "#97a3b4"], gold: ["#ffd45e", "#c9982a"] };
+  const TIER_RANK = { gold: 3, silver: 2, bronze: 1 };
+  function achData() {
+    const days = Object.values(state.days);
+    let bestWeek = 0;
+    const weeks = {};
+    for (const [k, r] of Object.entries(state.days)) if (balanced(r)) { const w = weekStart(k); weeks[w] = (weeks[w] || 0) + 1; bestWeek = Math.max(bestWeek, weeks[w]); }
+    return {
+      balancedDays: days.filter(balanced).length, bestWeek,
+      quests: days.reduce((n, r) => n + (r.claimed || []).length, 0),
+      timers: days.reduce((n, r) => n + (r.timers || 0), 0),
+      moods: days.filter((r) => r.mood).length,
+      owned: SHOP.filter((x) => state.owned[x.id] && x.price > 0).length,
+      pets: SHOP.filter((x) => x.cat === "pet" && state.owned[x.id]).length,
+      lessons: Object.values(state.lessons).filter((l) => l.passed).length,
+    };
+  }
+  const ACHIEVEMENTS = [
+    { id: "fed1", icon: "🍙", name: "First bite", desc: "Feed your student a token", tier: "bronze", goal: 1, cur: () => state.stats.fed },
+    { id: "streak7", icon: "🔥", name: "On a roll", desc: "Reach a 7-day streak", tier: "silver", goal: 7, cur: () => state.bestStreak },
+    { id: "streak30", icon: "🌋", name: "Unstoppable", desc: "Reach a 30-day streak", tier: "gold", goal: 30, cur: () => state.bestStreak },
+    { id: "bal10", icon: "⚖️", name: "Finding balance", desc: "Have 10 balanced days", tier: "bronze", goal: 10, cur: (d) => d.balancedDays },
+    { id: "balweek", icon: "🌈", name: "Balanced week", desc: "Balance all 7 days of one week", tier: "gold", goal: 7, cur: (d) => d.bestWeek },
+    { id: "quests25", icon: "📜", name: "Quest hero", desc: "Finish 25 daily quests", tier: "silver", goal: 25, cur: (d) => d.quests },
+    { id: "timers10", icon: "⏱️", name: "Deep focus", desc: "Finish 10 timers", tier: "silver", goal: 10, cur: (d) => d.timers },
+    { id: "moods30", icon: "🪞", name: "Self-aware", desc: "Check in your mood 30 times", tier: "silver", goal: 30, cur: (d) => d.moods },
+    { id: "lessons", icon: "🧠", name: "Scholar", desc: "Pass all 4 lessons", tier: "gold", goal: 4, cur: (d) => d.lessons },
+    { id: "events3", icon: "🎉", name: "Campus regular", desc: "Complete 3 campus event challenges", tier: "silver", goal: 3, cur: () => Object.keys(state.eventsClaimed).length },
+    { id: "kind10", icon: "💌", name: "Good friend", desc: "Send 10 gifts to friends", tier: "gold", goal: 10, cur: () => state.stats.giftsSent || 0 },
+    { id: "buddy", icon: "🤝", name: "Study buddy", desc: "Finish a study-together session", tier: "bronze", goal: 1, cur: () => state.stats.coop || 0 },
+    { id: "friends3", icon: "🏘️", name: "Neighbors", desc: "Visit 3 friends' dorms", tier: "bronze", goal: 3, cur: () => (state.friends || []).length },
+    { id: "pets3", icon: "🐾", name: "Pet parent", desc: "Adopt 3 pets", tier: "silver", goal: 3, cur: (d) => d.pets },
+    { id: "collector", icon: "🛍️", name: "Decorator", desc: "Own 15 shop items", tier: "silver", goal: 15, cur: (d) => d.owned },
+    { id: "walls3", icon: "🖼️", name: "Interior designer", desc: "Buy 3 wallpapers", tier: "bronze", goal: 3, cur: () => SHOP.filter((x) => x.cat === "wallpaper" && x.price > 0 && state.owned[x.id]).length },
+    { id: "lvl10", icon: "⭐", name: "Level 10", desc: "Reach level 10", tier: "silver", goal: 10, cur: () => levelInfo().lvl },
+    { id: "lvl20", icon: "🌟", name: "Level 20", desc: "Reach level 20", tier: "gold", goal: 20, cur: () => levelInfo().lvl },
+    { id: "grad", icon: "🎓", name: "Graduate", desc: "Graduate from college", tier: "gold", goal: 1, cur: () => (state.graduated ? 1 : 0) },
+  ];
+  function checkAchievements() {
+    if (!state || !state.alive) return;
+    const d = achData(), fresh = [];
+    for (const a of ACHIEVEMENTS) {
+      if (state.achievements[a.id] || a.cur(d) < a.goal) continue;
+      state.achievements[a.id] = dateKey();
+      state.points += ACH_REWARD;
+      addLog(a.icon, `Achievement: ${a.name}`, `+${ACH_REWARD} ⭐`);
+      fresh.push(a);
+    }
+    if (!fresh.length) return;
+    toast(fresh.length === 1 ? `🏆 Achievement unlocked: ${fresh[0].name}! +${ACH_REWARD} ⭐` : `🏆 ${fresh.length} achievements unlocked! +${fresh.length * ACH_REWARD} ⭐`);
+    sfx("level"); burst(["🏆", fresh[0].icon, "✨"]);
+    save();
+  }
+  function cupSVG(cx, tier) {
+    const [hi, lo] = TIER_COLORS[tier];
+    return `<g transform="translate(${cx} 104)"><rect x="-2.6" y="-1.8" width="5.2" height="1.8" rx=".5" fill="${lo}"/><rect x="-.6" y="-3.8" width="1.2" height="2.2" fill="${hi}"/>
+      <path d="M-3.4 -9.6 h6.8 v1.4 a3.4 3.4 0 0 1 -6.8 0z" fill="${hi}"/><path d="M-3.3 -9 q-2 0 -1.3 2 q.6 1 1.6 .7 M3.3 -9 q2 0 1.3 2 q-.6 1 -1.6 .7" stroke="${hi}" stroke-width=".8" fill="none"/>
+      <path d="M-1.8 -9 v2" stroke="#fff" stroke-width=".7" opacity=".7"/></g>`;
+  }
+  function renderTrophies() {
+    const got = ACHIEVEMENTS.filter((a) => state.achievements[a.id])
+      .sort((a, b) => TIER_RANK[b.tier] - TIER_RANK[a.tier] || state.achievements[b.id].localeCompare(state.achievements[a.id])).slice(0, 4);
+    const shelf = $("trophyShelf");
+    shelf.classList.toggle("on", got.length > 0);
+    $("trophyCups").innerHTML = got.map((a, i) => cupSVG(201 + i * 8.5, a.tier)).join("");
+    shelf.setAttribute("aria-label", `Trophy shelf: ${Object.keys(state.achievements).length} achievements. Open achievements`);
+    const n = Object.keys(state.achievements).length;
+    $("achCard").innerHTML = `<div class="card-title">🏆 Achievements <small>${n}/${ACHIEVEMENTS.length}</small></div>
+      <div class="ach-grid">${(() => { const d = achData(); return ACHIEVEMENTS.map((a) => {
+        const on = !!state.achievements[a.id], cur = Math.min(a.goal, a.cur(d));
+        return `<div class="ach ${on ? "on" : ""} t-${a.tier}" title="${esc(a.desc)}"><span class="ach-i">${on ? a.icon : "🔒"}</span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small>${on ? "" : `<i class="ach-bar"><i style="width:${Math.round((cur / a.goal) * 100)}%"></i></i><small class="ach-p">${cur}/${a.goal}</small>`}</div>`;
+      }).join(""); })()}</div>`;
+  }
+  function openAchievements() { showView("stats"); setTimeout(() => $("achCard").scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
+  $("trophyShelf").addEventListener("click", openAchievements);
+  $("trophyShelf").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openAchievements(); } });
+
+  // ================= Friends: weekly leaderboard, buddy streaks, study together =================
+  const COOP_BONUS = 8, FRIEND_REFRESH = 10 * MIN;
+  const friendSnaps = {};
+  let friendsLoadedAt = 0, ownStudy = null;
+  function balancedKeys(n = 60) { return Object.keys(state.days).filter((k) => balanced(state.days[k])).sort().slice(-n); }
+  function weekBalanced() { const ws = weekStart(); let n = 0; for (let i = 0; i < 7; i++) if (balanced(state.days[addDays(ws, i)])) n++; return n; }
+  function buddyStreak(bd) {
+    const theirs = new Set(bd || []), both = (k) => theirs.has(k) && balanced(state.days[k]);
+    let k = dateKey(), n = 0;
+    if (!both(k)) k = addDays(k, -1);
+    while (both(k) && n < 999) { n++; k = addDays(k, -1); }
+    return n;
+  }
+  async function loadFriends(force) {
+    if (!state || !cloudAvailable() || (!force && Date.now() - friendsLoadedAt < FRIEND_REFRESH)) return;
+    friendsLoadedAt = Date.now();
+    const list = (state.friends || []).slice(0, 12);
+    await Promise.all(list.map(async (f) => {
+      try { const r = await fetch(`${DORM_API}/${f.code}`, { cache: "no-store" }); if (r.ok) friendSnaps[f.code] = await r.json(); } catch {}
+    }));
+    if (state.dorm) { try { const r = await fetch(`${DORM_API}/${state.dorm.code}`, { cache: "no-store" }); if (r.ok) ownStudy = (await r.json()).study; } catch {} }
+    if (!($("friendsCard").contains(document.activeElement) && document.activeElement.tagName === "INPUT")) renderFriends();
+  }
+  function leaderboardHTML() {
+    const ws = weekStart();
+    const rows = [{ name: state.name, bw: weekBalanced(), me: true }];
+    for (const f of state.friends || []) {
+      const d = friendSnaps[f.code]; if (!d) continue;
+      rows.push({ code: f.code, name: d.snap.name, bw: d.snap.wk === ws ? d.snap.bw : 0, buddy: buddyStreak(d.snap.bd), study: d.study && d.study.endsAt > Date.now() ? d.study : null });
+    }
+    if (rows.length < 2) return "";
+    rows.sort((a, b) => b.bw - a.bw || (a.me ? -1 : 1));
+    const medal = ["🥇", "🥈", "🥉"];
+    return `<div class="card-title sub-title">🏁 This week: balanced days</div><div class="lb">${rows.map((r, i) => `
+      <div class="lb-row ${r.me ? "me" : ""}"><span class="lb-rank">${medal[i] || i + 1}</span><span class="lb-name">${esc(r.name)}${r.me ? " (you)" : ""}</span>
+        ${r.buddy ? `<span class="lb-buddy" title="Days in a row you were both balanced">🤝 ${r.buddy}</span>` : ""}
+        ${r.study ? `<button class="chip lb-join" data-join="${r.code}" title="Study together until ${new Date(r.study.endsAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}">📚 Join</button>` : ""}
+        <span class="lb-bar"><i style="width:${Math.round((r.bw / 7) * 100)}%"></i></span><b>${r.bw}/7</b></div>`).join("")}</div>
+      <small class="muted">🤝 = buddy streak: days in a row you were both balanced.</small>`;
+  }
+  function studyStatusHTML() {
+    const t = state.timer;
+    if (t && t.coop) {
+      const until = new Date(t.endsAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      if (t.coop.host) {
+        const who = ownStudy && ownStudy.members.length ? ownStudy.members.join(", ") : "";
+        return `<div class="coop-on">📚 Studying together until ${until}${who ? ` with <b>${esc(who)}</b>` : ". Share your code so friends can join"}</div>`;
+      }
+      return `<div class="coop-on">📚 Studying with <b>${esc(t.coop.with)}</b> until ${until}</div>`;
+    }
+    if (!state.dorm || t) return "";
+    return `<button class="chip" id="coopStart">📚 Study together (25 min)</button>`;
+  }
+  async function startCoopStudy() {
+    if (state.timer) { toast("Finish your current timer first."); return; }
+    if (!state.dorm || !cloudAvailable()) return;
+    const endsAt = Date.now() + (TIMERS.study.mins * MIN) / SPEED;
+    try {
+      const r = await fetch(`${DORM_API}/${state.dorm.code}/study`, { method: "POST", headers: { "content-type": "application/json", "x-dorm-key": state.dorm.key }, body: JSON.stringify({ endsAt }) });
+      if (!r.ok) throw 0;
+      ownStudy = (await r.json()).study;
+    } catch { toast("Couldn't reach the server. Try again later."); return; }
+    state.timer = { cat: "study", endsAt, mins: TIMERS.study.mins, coop: { code: state.dorm.code, host: true } };
+    addLog("📚", "Started a study-together session", `${TIMERS.study.mins} min`);
+    toast("📚 Study session started! Friends can join from your dorm.");
+    save(); render(); dormPush(true);
+  }
+  async function joinStudy(code) {
+    if (state.timer) { toast("Finish your current timer first."); return; }
+    if (!state.memberId) state.memberId = newMemberId();
+    try {
+      const r = await fetch(`${DORM_API}/${code}/join`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from: state.name, fromId: state.memberId }) });
+      if (!r.ok) { toast(r.status === 404 ? "That study session already ended." : "Couldn't join."); return; }
+      const { study } = await r.json();
+      const snap = (friendSnaps[code] && friendSnaps[code].snap) || (friendView && friendView.snap) || { name: "a friend" };
+      state.timer = { cat: "study", endsAt: study.endsAt, mins: Math.max(1, Math.round(((study.endsAt - Date.now()) * SPEED) / MIN)), coop: { code, host: false, with: snap.name } };
+      addLog("📚", `Joined ${snap.name}'s study session`, "");
+      toast(`📚 Studying with ${snap.name}! Phones down, focus up.`);
+      $("visit").hidden = true; friendView = null;
+      save(); showView("home"); render();
+    } catch { toast("Couldn't join."); }
+  }
+  async function coopFinish(coop) {
+    let names = coop.host ? [] : [coop.with];
+    if (coop.host && cloudAvailable()) {
+      try { const r = await fetch(`${DORM_API}/${coop.code}`, { cache: "no-store" }); if (r.ok) { const s = (await r.json()).study; names = s ? s.members : []; } } catch {}
+    }
+    if (!names.length) return;
+    state.points += COOP_BONUS;
+    state.stats.coop = (state.stats.coop || 0) + 1;
+    addLog("🤝", `Studied together with ${names.slice(0, 3).join(", ")}`, `+${COOP_BONUS} ⭐`);
+    toast(`🤝 Studied together! +${COOP_BONUS} ⭐ bonus`);
+    save(); render();
+  }
+  $("view-today").addEventListener("click", (e) => {
+    if (!state) return;
+    if (e.target.closest("#coopStart")) startCoopStudy();
+    const j = e.target.closest("[data-join]"); if (j) joinStudy(j.dataset.join);
+    if (e.target.closest("#lbRefresh")) loadFriends(true);
+  });
+  $("visit").addEventListener("click", (e) => { const j = e.target.closest("[data-join]"); if (j) joinStudy(j.dataset.join); });
+
+  // ================= Wallpapers =================
+  // Each wallpaper is a wall gradient (top → bottom), a repeating pattern and a color for the lower wall band.
+  const WALLPAPERS = {
+    wpmint: { top: "#effaf4", bot: "#d3eedf", band: "#bde3cc", w: 12, h: 12,
+      pat: `<rect width="5" height="12" fill="#c2e6d1" opacity=".65"/><rect x="6.5" width="1" height="12" fill="#fff" opacity=".6"/>` },
+    wplemon: { top: "#fffbe8", bot: "#fff0bd", band: "#f4d98c", w: 20, h: 20,
+      pat: `<ellipse cx="5" cy="6" rx="2.7" ry="2" fill="#f7d54a"/><ellipse cx="4.3" cy="5.4" rx=".9" ry=".5" fill="#fff6c0"/><path d="M7 4.4 q1.8 -1.6 2.9 -.2 q-1.6 1.1 -2.9 .2z" fill="#8cc67a"/>
+        <ellipse cx="15" cy="16" rx="2.7" ry="2" fill="#f7d54a"/><ellipse cx="14.3" cy="15.4" rx=".9" ry=".5" fill="#fff6c0"/><path d="M17 14.4 q1.8 -1.6 2.9 -.2 q-1.6 1.1 -2.9 .2z" fill="#8cc67a"/>
+        <circle cx="15" cy="6" r=".8" fill="#f3c24f" opacity=".6"/><circle cx="5" cy="16" r=".8" fill="#f3c24f" opacity=".6"/>` },
+    wpcheck: { top: "#f7f4ff", bot: "#e7e1fb", band: "#d3caf2", w: 16, h: 16,
+      pat: `<rect width="8" height="8" fill="#e2daf9"/><rect x="8" y="8" width="8" height="8" fill="#e2daf9"/>` },
+    wpplaid: { top: "#f4f7fc", bot: "#dde6f2", band: "#c3d1e6", w: 22, h: 22,
+      pat: `<rect y="8" width="22" height="5" fill="#9fb6dc" opacity=".32"/><rect x="8" width="5" height="22" fill="#9fb6dc" opacity=".32"/>
+        <rect y="2" width="22" height=".8" fill="#e5798b" opacity=".45"/><rect x="2" width=".8" height="22" fill="#e5798b" opacity=".45"/>
+        <rect y="17" width="22" height=".6" fill="#fff" opacity=".7"/><rect x="17" width=".6" height="22" fill="#fff" opacity=".7"/>` },
+    wpsakura: { top: "#fff4f8", bot: "#fddbe7", band: "#f5bdd0", w: 24, h: 24,
+      pat: `<g fill="#f7a6c6"><circle cx="6" cy="4.6" r="1.5"/><circle cx="7.5" cy="5.8" r="1.5"/><circle cx="6.9" cy="7.6" r="1.5"/><circle cx="5.1" cy="7.6" r="1.5"/><circle cx="4.5" cy="5.8" r="1.5"/></g><circle cx="6" cy="6.3" r=".9" fill="#ffe79a"/>
+        <g fill="#f9bdd3"><circle cx="18" cy="16.6" r="1.2"/><circle cx="19.2" cy="17.6" r="1.2"/><circle cx="18.7" cy="19" r="1.2"/><circle cx="17.3" cy="19" r="1.2"/><circle cx="16.8" cy="17.6" r="1.2"/></g><circle cx="18" cy="18" r=".7" fill="#ffe79a"/>
+        <ellipse cx="17" cy="6" rx="1.2" ry=".6" fill="#f7a6c6" opacity=".7" transform="rotate(30 17 6)"/><ellipse cx="6" cy="18" rx="1.2" ry=".6" fill="#f7a6c6" opacity=".7" transform="rotate(-25 6 18)"/>` },
+    wpsunset: { top: "#ffdcbc", bot: "#f6a9bb", band: "#e58aa6", w: 30, h: 12,
+      pat: `<path d="M0 6 q7.5 -4 15 0 t15 0" stroke="#fff" stroke-width="1.1" fill="none" opacity=".4"/><path d="M0 11 q7.5 -3 15 0 t15 0" stroke="#ffb38a" stroke-width=".8" fill="none" opacity=".45"/>` },
+    wphearts: { top: "#fff1f5", bot: "#ffd9e5", band: "#f4b6c9", w: 16, h: 16,
+      pat: `<g fill="#f78fb0"><rect x="3" y="3" width="2" height="1"/><rect x="6" y="3" width="2" height="1"/><rect x="2" y="4" width="7" height="2"/><rect x="3" y="6" width="5" height="1"/><rect x="4" y="7" width="3" height="1"/><rect x="5" y="8" width="1" height="1"/></g>
+        <rect x="3" y="4" width="1" height="1" fill="#fff" opacity=".8"/><rect x="12" y="12" width="1" height="1" fill="#f9b3c9"/>` },
+    wpclouds: { top: "#dcefff", bot: "#bfdffa", band: "#a6cff1", w: 44, h: 32,
+      pat: `<g fill="#fff" opacity=".85"><ellipse cx="10" cy="9" rx="6" ry="3"/><ellipse cx="7" cy="8" rx="3.4" ry="2.6"/><ellipse cx="13" cy="7.2" rx="3.6" ry="3"/>
+        <ellipse cx="32" cy="25" rx="5" ry="2.5"/><ellipse cx="29.5" cy="24" rx="2.8" ry="2.2"/><ellipse cx="34.5" cy="23.4" rx="3" ry="2.5"/></g>` },
+    wpsnow: { top: "#eff7ff", bot: "#d6e8fb", band: "#bad6f1", w: 24, h: 24, months: [12, 1, 2],
+      pat: `<g stroke="#a7c8ee" stroke-width=".7" stroke-linecap="round"><path d="M6 2.5v7M2.8 4.3l6.4 3.4M2.8 7.7l6.4 -3.4"/><path d="M18 14.5v5M15.8 15.7l4.4 2.6M15.8 18.3l4.4 -2.6"/></g>
+        <circle cx="18" cy="5" r=".7" fill="#c5dcf6"/><circle cx="6" cy="19" r=".7" fill="#c5dcf6"/>` },
+    wpbrick: { top: "#f2dccf", bot: "#e6c2ae", band: "#cf9f88", w: 24, h: 12,
+      pat: `<g fill="#d48a6c" opacity=".55"><rect x=".6" y=".6" width="10.8" height="4.8" rx=".7"/><rect x="12.6" y=".6" width="10.8" height="4.8" rx=".7"/>
+        <rect x="-5.4" y="6.6" width="10.8" height="4.8" rx=".7"/><rect x="6.6" y="6.6" width="10.8" height="4.8" rx=".7"/><rect x="18.6" y="6.6" width="10.8" height="4.8" rx=".7"/></g>
+        <g fill="#fff" opacity=".18"><rect x="1.4" y="1.2" width="6" height=".8"/><rect x="7.4" y="7.2" width="6" height=".8"/></g>` },
+    wpstars: { top: "#2b2e5c", bot: "#3e3a74", band: "#2a2850", w: 32, h: 32,
+      pat: `<g fill="#fff6c2"><circle cx="4" cy="6" r=".8"/><circle cx="21" cy="3" r=".6"/><circle cx="13" cy="15" r=".7"/><circle cx="28" cy="20" r=".8"/><circle cx="7" cy="27" r=".6"/><circle cx="24" cy="29" r=".5"/>
+        <path d="M17 24 l.7 1.8 1.8 .7 -1.8 .7 -.7 1.8 -.7 -1.8 -1.8 -.7 1.8 -.7z"/><path d="M28 7 l.5 1.3 1.3 .5 -1.3 .5 -.5 1.3 -.5 -1.3 -1.3 -.5 1.3 -.5z"/></g>
+        <path d="M10 9 a3 3 0 1 0 2.6 4.4 a2.4 2.4 0 1 1 -2.6 -4.4z" fill="#ffe08a" opacity=".85"/>` },
+  };
+  function wallDefs(id, prefix, scale = 1) {
+    const w = WALLPAPERS[id];
+    return `<linearGradient id="${prefix}G-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${w.top}"/><stop offset="1" stop-color="${w.bot}"/></linearGradient>
+      <pattern id="${prefix}P-${id}" width="${w.w}" height="${w.h}" patternUnits="userSpaceOnUse"${scale !== 1 ? ` patternTransform="scale(${scale})"` : ""}>${w.pat}</pattern>`;
+  }
+  function wallThumb(id) {
+    if (!WALLPAPERS[id]) {
+      return `<svg class="thumb wall-thumb" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="wtG-classic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3e0"/><stop offset="1" stop-color="#fbdcbd"/></linearGradient>
+        <pattern id="wtP-classic" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.1" fill="#efc59c"/></pattern></defs>
+        <rect width="40" height="40" fill="url(#wtG-classic)"/><rect width="40" height="30" fill="url(#wtP-classic)"/>
+        <rect y="30" width="40" height="10" fill="#f2c9a2" opacity=".85"/><rect y="29.4" width="40" height="1.2" fill="#fff"/></svg>`;
+    }
+    return `<svg class="thumb wall-thumb" viewBox="0 0 40 40" aria-hidden="true"><defs>${wallDefs(id, "wt", 0.75)}</defs>
+      <rect width="40" height="40" fill="url(#wtG-${id})"/><rect width="40" height="30" fill="url(#wtP-${id})"/>
+      <rect y="30" width="40" height="10" fill="${WALLPAPERS[id].band}" opacity=".75"/><rect y="29.4" width="40" height="1.2" fill="#fff"/></svg>`;
+  }
+  function paintWall(root, id) {
+    const wall = root.querySelector(".wall"), paper = root.querySelector(".wallpaper"), band = root.querySelector(".wainscot");
+    const w = WALLPAPERS[id];
+    wall.style.fill = w ? `url(#wpG-${id})` : "";
+    paper.style.fill = w ? `url(#wpP-${id})` : "";
+    band.style.fill = w ? w.band : "";
+    root.classList.toggle("dark-wall", id === "wpstars");
+  }
+  // the scene keeps one copy of every wallpaper's gradient and pattern
+  $("scene").querySelector("defs").insertAdjacentHTML("beforeend", Object.keys(WALLPAPERS).map((id) => wallDefs(id, "wp")).join(""));
+  $("shopGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-wall]");
+    if (!b || !state) return;
+    const id = b.dataset.wall;
+    state.wallpaper = id === "wpclassic" ? null : id;
+    sfx("claim"); save(); render();
+  });
 
   // ---------- First-run tour ----------
   const TOUR = [
