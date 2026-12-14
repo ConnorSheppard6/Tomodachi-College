@@ -781,6 +781,120 @@
   .mi { box-shadow: 0 1px 0 rgba(0,0,0,.08), inset 0 -2px 0 rgba(0,0,0,.04); }
   .item-icon { filter: drop-shadow(0 2px 1px rgba(0,0,0,.15)); }
   .card, .item-card, .cloud { border: 1px solid rgba(255,255,255,.8); }
+
+  /* ================= Icons ================= */
+  .ic { display: block; }
+  .tab .ti { display: grid; place-items: center; height: 20px; }
+  .tab[data-view="home"] .ti { color: #d2558a; } .tab[data-view="today"] .ti { color: #e08a1e; }
+  .tab[data-view="stats"] .ti { color: #4f8ff7; } .tab[data-view="journal"] .ti { color: #8a5a33; }
+  .tab[data-view="style"] .ti { color: #9b6cf0; } .tab[data-view="shop"] .ti { color: #f06aa0; }
+  .tab[data-view="learn"] .ti { color: #2e8a5c; } .tab[data-view="help"] .ti { color: #e0533f; }
+  .tab { padding: 5px 0 4px; gap: 2px; }
+  .btn-round .bi { color: #fff; display: grid; place-items: center; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+  .mi .ic { margin: auto; }
+  .sheet-icon .ic { color: #fff; }
+
+  /* ================= Pets & furniture outlines ================= */
+  .scene [data-item] :is(path, ellipse, circle, rect, polygon):not([stroke]):not([fill^="url"]),
+  .scene .cat :is(path, ellipse, circle):not([stroke]) { stroke: rgba(70, 35, 25, .32); stroke-width: .55px; }
+
+  /* ================= Idle life ================= */
+  .look { animation: look 9s ease-in-out infinite; }
+  @keyframes look { 0%, 40%, 100% { transform: translateX(0); } 46%, 56% { transform: translateX(2.2px); } 62%, 72% { transform: translateX(-2.2px); } }
+  [data-mood="tired"] .mouth-open { display: inline; transform-box: fill-box; transform-origin: center; animation: yawn 8s ease-in-out infinite; }
+  @keyframes yawn { 0%, 78%, 100% { opacity: 0; transform: scale(.3); } 84%, 94% { opacity: 1; transform: scale(1, 1.15); } }
+  .view.active { animation: viewIn .22s ease-out; }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(5px); } }
+
+  /* ================= Home tiers ================= */
+  .scene .floor-tint { opacity: 0; } .scene .tier-house { display: none; }
+  .scene[data-home="apartment"] .wall { fill: url(#wallG2); }
+  .scene[data-home="apartment"] .wallpaper { fill: url(#wallStripes); }
+  .scene[data-home="apartment"] .floor-tint { opacity: .14; }
+  .scene[data-home="house"] .wall { fill: url(#wallG3); }
+  .scene[data-home="house"] .wallpaper { fill: url(#wallLattice); }
+  .scene[data-home="house"] .floor-tint { opacity: .1; fill: #fff; }
+  .scene[data-home="house"] .tier-house { display: inline; }
+
+  /* ================= Learning & wellbeing ================= */
+  .tip { margin-top: 10px; background: #fff8e1; border: 1px solid #f6e3a6; border-radius: 14px; padding: 9px 11px; font-size: .8rem; line-height: 1.4; color: #5a4a20; animation: viewIn .25s ease-out; }
+  .src { display: block; color: #9a8a5a; font-size: .68rem; margin-top: 3px; font-style: italic; }
+  .rq { display: block; font-size: .7rem; font-weight: 800; margin: 5px 0; }
+  .rq textarea { width: 100%; font: inherit; font-size: .74rem; border: 2px solid #e8dde3; border-radius: 10px; padding: 5px 7px; resize: vertical; margin-top: 3px; background: #fff; color: inherit; }
+  .goal-opts .chip { font-size: .64rem; text-align: left; }
+  .refl { background: #fff; border-radius: 12px; padding: 6px 10px; margin-bottom: 6px; font-size: .74rem; box-shadow: 0 2px 0 rgba(0,0,0,.05); }
+  .refl summary { font-weight: 900; cursor: pointer; }
+  .refl p { margin: 5px 0; }
+  .insight { font-size: .72rem; margin: 4px 0; line-height: 1.35; }
+  .chart svg { display: block; }
+  .ch-axis { stroke: rgba(0,0,0,.15); stroke-width: 1; }
+  .ch-l { fill: #8a7383; font-weight: 800; font-family: inherit; }
+  .ch-line { fill: none; stroke: #7d6bd6; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .ch-dot { fill: #fff; stroke: #7d6bd6; stroke-width: 2; }
+  .ch-key { display: flex; gap: 8px; justify-content: center; font-size: .6rem; font-weight: 800; color: #8a7383; margin-top: 2px; }
+  .ch-key i { display: inline-block; width: 8px; height: 8px; border-radius: 3px; margin-right: 3px; vertical-align: -1px; }
+  .ch-key i.ln { height: 2px; width: 10px; background: #7d6bd6; vertical-align: 2px; }
+  .lesson-row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: none; background: #f7f3f5; border-radius: 12px; padding: 7px 8px; margin: 5px 0; cursor: pointer; font: inherit; color: inherit; }
+  .lesson-row:hover:not(:disabled) { background: #f0e8ec; }
+  .lesson-row.locked { opacity: .6; cursor: default; }
+  .l-ic { font-size: 1.2rem; } .l-t { display: flex; flex-direction: column; font-size: .74rem; } .l-t small { color: #8a7383; font-weight: 700; font-size: .64rem; }
+  .l-points { padding-left: 16px; margin: 4px 0 8px; font-size: .74rem; line-height: 1.4; } .l-points li { margin: 3px 0; }
+  .qz p { font-size: .74rem; font-weight: 800; margin: 8px 0 4px; }
+  .qopt { display: block; width: 100%; text-align: left; font: inherit; font-size: .7rem; font-weight: 700; border: 2px solid #eee3e8; background: #fff; border-radius: 10px; padding: 5px 8px; margin: 3px 0; cursor: pointer; color: inherit; }
+  .qopt.sel { border-color: #7d6bd6; background: #f1eeff; }
+  .qopt.right { border-color: #3fb67a; background: #e6f8ee; } .qopt.wrong { border-color: #f06a6a; background: #ffecec; }
+  .q-res { font-weight: 900; font-size: .8rem; margin: 8px 0 4px; }
+  .hab { border-bottom: 1px dashed rgba(0,0,0,.1); padding: 4px 0; }
+  .hab summary { font-weight: 900; font-size: .74rem; cursor: pointer; }
+  .hab p { font-size: .7rem; line-height: 1.4; margin: 5px 0; }
+  .support { background: #fff6ec; border: 1px solid #ffe0c2; }
+  .sup { font-size: .74rem; margin: 2px 0 4px; }
+  .sup-list { padding-left: 16px; margin: 4px 0; font-size: .72rem; line-height: 1.45; } .sup-list li { margin: 3px 0; }
+  .sup-list a, .support a { color: #c2427a; font-weight: 900; }
+  .camp-row { display: flex; justify-content: space-between; align-items: center; font-size: .72rem; font-weight: 800; padding: 4px 0; border-bottom: 1px dashed rgba(0,0,0,.08); }
+  .camp-row .chip { text-decoration: none; }
+  .camp-edit { display: block; font-size: .68rem; font-weight: 800; margin: 4px 0; }
+  .camp-edit input { width: 100%; font: inherit; font-size: .72rem; padding: 5px 7px; border-radius: 9px; border: 2px solid #e8dde3; margin-top: 2px; }
+  .g-name { font-weight: 900; font-size: .85rem; margin: 2px 0 5px; }
+  .q-bar.big { height: 9px; }
+  .g-create summary { cursor: pointer; font-size: .7rem; font-weight: 800; color: #7d8a77; margin-top: 6px; }
+  .g-goal { display: flex; align-items: center; gap: 6px; } .g-goal input { width: 64px; font: inherit; padding: 4px 6px; border-radius: 8px; border: 2px solid #e8dde3; }
+  .chip.danger { color: #c23b3b; }
+  .care h2 { font-size: 1.15rem; color: #c2427a; margin: 0 0 6px; }
+  .coach { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 25; width: min(92vw, 380px); }
+  .coach.top { bottom: auto; top: 18px; }
+  .coach[hidden] { display: none; }
+  .coach-card { background: #fff; border-radius: 18px; padding: 14px 16px; box-shadow: 0 12px 40px rgba(60,20,50,.3); font-size: .9rem; line-height: 1.45; color: #3a2c36; animation: sheetUp .25s ease-out; }
+  .coach-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: .75rem; font-weight: 800; color: #8a7383; }
+  .coach-hl { outline: 3px solid #f3c24f; outline-offset: 4px; border-radius: 14px; animation: coachPulse 1.2s ease-in-out infinite; }
+  @keyframes coachPulse { 50% { outline-color: rgba(243,194,79,.3); } }
+
+  /* ================= Settings ================= */
+  html.text-lg { font-size: 112.5%; }
+  body.cb-safe { --study: #0072b2; --social: #d55e00; --health: #009e73; }
+  body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation: none !important; transition: none !important; }
+  body.theme-dark { background: radial-gradient(900px 600px at 20% 0%, #2a2040 0%, transparent 60%), #17131c; color: #eee6ee; }
+  body.theme-dark .backdrop span { opacity: .07; } body.theme-dark .backdrop .blob { opacity: .12; }
+  body.theme-dark .screen { background: linear-gradient(180deg, #27322b, #1f2823); color: #e8f0e3; }
+  body.theme-dark .card, body.theme-dark .item-card, body.theme-dark .cloud, body.theme-dark .badge, body.theme-dark .points-pill,
+  body.theme-dark .refl, body.theme-dark .lesson-row, body.theme-dark .qopt, body.theme-dark .mood, body.theme-dark .mi { background: #323d36; color: #e8f0e3; }
+  body.theme-dark .chip, body.theme-dark .act, body.theme-dark .tab.on { background: #3d4a42; color: #eef4ea; }
+  body.theme-dark .tabs { background: rgba(255,255,255,.06); }
+  body.theme-dark .muted, body.theme-dark .card-title small, body.theme-dark .q-side small, body.theme-dark .ch-l, body.theme-dark .ch-key { color: #a9b8a3; fill: #a9b8a3; }
+  body.theme-dark .stat-row { border-color: rgba(255,255,255,.12); }
+  body.theme-dark .panel { background: #2b2530; color: #f0e6ee; }
+  body.theme-dark .panel h2, body.theme-dark .earn-title { color: #f6dbe8; }
+  body.theme-dark .cat.study { background: #24324a; } body.theme-dark .cat.social { background: #43263a; } body.theme-dark .cat.health { background: #1f3a2d; }
+  body.theme-dark .custom input, body.theme-dark .rq textarea, body.theme-dark .code-row input, body.theme-dark .camp-edit input { background: #3d4a42; color: #eef4ea; border-color: #4d5a52; }
+  body.theme-dark .tip { background: #3a3420; color: #f3e6bc; border-color: #5a4f2a; }
+  body.theme-dark .support { background: #3a2d24; border-color: #5a4334; }
+  body.theme-dark .coach-card { background: #2b2530; color: #f0e6ee; }
+  body.theme-dark .timer-btn { background: #2b2530; color: #f0e6ee; border-color: #4d4452; }
+  body.theme-dark .journal time, body.theme-dark .shop-note { color: #a9b8a3; }
+  body.theme-dark .feed-hint { color: #c8d4c2; }
+  body.theme-dark .tab { color: #dfe8da; }
+  body.theme-dark .tab.on .tl { color: #fff; }
+  .bubble, .pet-pop { color: #3a2c36; }
 </style>
 </head>
 <body>
@@ -813,12 +927,14 @@
         <i class="screw tl" aria-hidden="true"></i><i class="screw tr" aria-hidden="true"></i><i class="screw bl" aria-hidden="true"></i><i class="screw br" aria-hidden="true"></i>
         <div class="screen" id="screen">
           <nav class="tabs">
-            <button class="tab on" data-view="home" aria-label="Home">🏠<span class="tl">Home</span></button>
-            <button class="tab" data-view="today" aria-label="Today">📅<span class="tl">Today</span><i class="dot" id="todayDot" hidden></i></button>
-            <button class="tab" data-view="stats" aria-label="Stats">📊<span class="tl">Stats</span></button>
-            <button class="tab" data-view="journal" aria-label="Journal">📓<span class="tl">Journal</span></button>
-            <button class="tab" data-view="style" aria-label="Style">👕<span class="tl">Style</span></button>
-            <button class="tab" data-view="shop" aria-label="Shop">🛍️<span class="tl">Shop</span></button>
+            <button class="tab on" data-view="home" aria-label="Home"><span class="ti" data-icon="home"></span><span class="tl">Home</span></button>
+            <button class="tab" data-view="today" aria-label="Today"><span class="ti" data-icon="today"></span><span class="tl">Today</span><i class="dot" id="todayDot" hidden></i></button>
+            <button class="tab" data-view="stats" aria-label="Stats"><span class="ti" data-icon="stats"></span><span class="tl">Stats</span></button>
+            <button class="tab" data-view="journal" aria-label="Journal"><span class="ti" data-icon="journal"></span><span class="tl">Journal</span></button>
+            <button class="tab" data-view="style" aria-label="Style"><span class="ti" data-icon="style"></span><span class="tl">Style</span></button>
+            <button class="tab" data-view="shop" aria-label="Shop"><span class="ti" data-icon="shop"></span><span class="tl">Shop</span></button>
+            <button class="tab" data-view="learn" aria-label="Learn"><span class="ti" data-icon="learn"></span><span class="tl">Learn</span></button>
+            <button class="tab" data-view="help" aria-label="Help"><span class="ti" data-icon="help"></span><span class="tl">Help</span></button>
           </nav>
 
           <!-- Home view -->
@@ -832,6 +948,10 @@
                 <defs>
                   <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6e8"/><stop offset="1" stop-color="#fde4cb"/></linearGradient>
                   <pattern id="wallDots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1.2" fill="#f5d6b4"/></pattern>
+                  <linearGradient id="wallG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f8ec"/><stop offset="1" stop-color="#d9ead0"/></linearGradient>
+                  <pattern id="wallStripes" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="5" height="12" fill="#cfe3c4" opacity=".55"/></pattern>
+                  <linearGradient id="wallG3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1ff"/><stop offset="1" stop-color="#dfdaf6"/></linearGradient>
+                  <pattern id="wallLattice" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M8 1 L15 8 L8 15 L1 8 Z" fill="none" stroke="#cfc8f0" stroke-width=".8"/></pattern>
                   <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#d6f0ff"/></linearGradient>
                   <linearGradient id="skySunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7bd6"/><stop offset=".55" stop-color="#ff9a8a"/><stop offset="1" stop-color="#ffd59e"/></linearGradient>
                   <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151a45"/><stop offset="1" stop-color="#363c85"/></linearGradient>
@@ -848,8 +968,8 @@
                   <clipPath id="winClip"><rect x="12" y="28" width="62" height="56" rx="5"/></clipPath>
                 </defs>
                 <!-- wall -->
-                <rect width="260" height="215" fill="url(#wallG)"/>
-                <rect width="260" height="152" fill="url(#wallDots)"/>
+                <rect class="wall" width="260" height="215" fill="url(#wallG)"/>
+                <rect class="wallpaper" width="260" height="152" fill="url(#wallDots)"/>
                 <rect y="118" width="260" height="36" fill="#f7d3b2" opacity=".55"/>
                 <rect y="116" width="260" height="3" fill="#fff" opacity=".9"/>
                 <rect width="260" height="44" fill="url(#ceilG)"/>
@@ -967,6 +1087,9 @@
                 <g><rect x="0" y="156" width="64" height="16" fill="#d9b083"/><line x1="64" y1="156" x2="64" y2="172" stroke="#c99a6c" stroke-width="1"/><path d="M6 164.0 q19 -1.5 38 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="64" y="156" width="48" height="16" fill="#e2bd92"/><line x1="112" y1="156" x2="112" y2="172" stroke="#c99a6c" stroke-width="1"/><path d="M70 166.4 q14 -1.5 29 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="112" y="156" width="48" height="16" fill="#dfb98e"/><line x1="160" y1="156" x2="160" y2="172" stroke="#c99a6c" stroke-width="1"/><path d="M118 166.4 q14 -1.5 29 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="160" y="156" width="48" height="16" fill="#d9b083"/><line x1="208" y1="156" x2="208" y2="172" stroke="#c99a6c" stroke-width="1"/><path d="M166 161.6 q14 -1.5 29 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="208" y="156" width="48" height="16" fill="#d4aa7c"/><line x1="256" y1="156" x2="256" y2="172" stroke="#c99a6c" stroke-width="1"/><path d="M214 164.0 q14 -1.5 29 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="256" y="156" width="48" height="16" fill="#d9b083"/><line x1="304" y1="156" x2="304" y2="172" stroke="#c99a6c" stroke-width="1"/><path d="M262 161.6 q14 -1.5 29 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="-40" y="172" width="72" height="18" fill="#e2bd92"/><line x1="32" y1="172" x2="32" y2="190" stroke="#c99a6c" stroke-width="1"/><path d="M-34 183.7 q22 -1.5 43 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="32" y="172" width="48" height="18" fill="#d9b083"/><line x1="80" y1="172" x2="80" y2="190" stroke="#c99a6c" stroke-width="1"/><path d="M38 183.7 q14 -1.5 29 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="80" y="172" width="48" height="18" fill="#d4aa7c"/><line x1="128" y1="172" x2="128" y2="190" stroke="#c99a6c" stroke-width="1"/><path d="M86 178.3 q14 -1.5 29 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="128" y="172" width="56" height="18" fill="#e2bd92"/><line x1="184" y1="172" x2="184" y2="190" stroke="#c99a6c" stroke-width="1"/><path d="M134 183.7 q17 -1.5 34 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="184" y="172" width="56" height="18" fill="#dfb98e"/><line x1="240" y1="172" x2="240" y2="190" stroke="#c99a6c" stroke-width="1"/><path d="M190 181.0 q17 -1.5 34 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="240" y="172" width="56" height="18" fill="#e2bd92"/><line x1="296" y1="172" x2="296" y2="190" stroke="#c99a6c" stroke-width="1"/><path d="M246 183.7 q17 -1.5 34 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="-15" y="190" width="64" height="17" fill="#d9b083"/><line x1="49" y1="190" x2="49" y2="207" stroke="#c99a6c" stroke-width="1"/><path d="M-9 195.9 q19 -1.5 38 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="49" y="190" width="56" height="17" fill="#dfb98e"/><line x1="105" y1="190" x2="105" y2="207" stroke="#c99a6c" stroke-width="1"/><path d="M55 195.9 q17 -1.5 34 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="105" y="190" width="48" height="17" fill="#e2bd92"/><line x1="153" y1="190" x2="153" y2="207" stroke="#c99a6c" stroke-width="1"/><path d="M111 201.1 q14 -1.5 29 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="153" y="190" width="56" height="17" fill="#d4aa7c"/><line x1="209" y1="190" x2="209" y2="207" stroke="#c99a6c" stroke-width="1"/><path d="M159 201.1 q17 -1.5 34 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="209" y="190" width="72" height="17" fill="#dfb98e"/><line x1="281" y1="190" x2="281" y2="207" stroke="#c99a6c" stroke-width="1"/><path d="M215 198.5 q22 -1.5 43 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="-55" y="207" width="72" height="8" fill="#dfb98e"/><line x1="17" y1="207" x2="17" y2="215" stroke="#c99a6c" stroke-width="1"/><path d="M-49 211.0 q22 -1.5 43 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="17" y="207" width="56" height="8" fill="#d9b083"/><line x1="73" y1="207" x2="73" y2="215" stroke="#c99a6c" stroke-width="1"/><path d="M23 212.2 q17 -1.5 34 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="73" y="207" width="56" height="8" fill="#e2bd92"/><line x1="129" y1="207" x2="129" y2="215" stroke="#c99a6c" stroke-width="1"/><path d="M79 212.2 q17 -1.5 34 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="129" y="207" width="64" height="8" fill="#d4aa7c"/><line x1="193" y1="207" x2="193" y2="215" stroke="#c99a6c" stroke-width="1"/><path d="M135 211.0 q19 -1.5 38 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/><rect x="193" y="207" width="72" height="8" fill="#dfb98e"/><line x1="265" y1="207" x2="265" y2="215" stroke="#c99a6c" stroke-width="1"/><path d="M199 212.2 q22 -1.5 43 0" stroke="#c39467" stroke-width=".6" fill="none" opacity=".6"/></g>
                 <g stroke="#c99a6c" stroke-width="1.1"><line x1="0" y1="172" x2="260" y2="172"/><line x1="0" y1="190" x2="260" y2="190"/><line x1="0" y1="207" x2="260" y2="207"/><line x1="60" y1="156" x2="60" y2="172"/><line x1="170" y1="172" x2="170" y2="190"/><line x1="100" y1="190" x2="100" y2="207"/><line x1="220" y1="156" x2="220" y2="172"/><line x1="30" y1="190" x2="30" y2="207"/><line x1="230" y1="207" x2="230" y2="215"/></g>
                 <rect y="152" width="260" height="5" fill="#fff"/>
+                <rect class="floor-tint" y="156" width="260" height="59" fill="#6b3f22"/>
+                <g class="tier-house"><rect y="0" width="260" height="5" fill="#fff"/><rect y="5" width="260" height="1.5" fill="#e6e0f7"/>
+                  <g fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"><rect x="4" y="123" width="30" height="24" rx="2"/><rect x="40" y="123" width="30" height="24" rx="2"/><rect x="76" y="123" width="30" height="24" rx="2"/><rect x="112" y="123" width="30" height="24" rx="2"/><rect x="148" y="123" width="30" height="24" rx="2"/><rect x="184" y="123" width="30" height="24" rx="2"/><rect x="220" y="123" width="30" height="24" rx="2"/><rect x="256" y="123" width="30" height="24" rx="2"/></g></g>
                 <rect y="157" width="260" height="9" fill="url(#aoG)"/>
                 <polygon class="beam beam-day" points="14,88 74,88 176,215 34,215" fill="url(#beamDay)"/>
                 <polygon class="beam beam-sun" points="14,88 74,88 196,215 54,215" fill="url(#beamSun)"/>
@@ -1104,18 +1227,46 @@
               Meters drain over time, even while you're away. If any meter hits zero, Vitality starts dropping. At zero Vitality your student burns out.
             </p>
             <h3 style="margin-top:12px">🗓️ This week</h3>
+            <div class="card chart" id="weekChart"></div>
             <div class="stat-list" id="weekList"></div>
+            <div class="card" id="insightBox"></div>
             <div class="cloud" id="cloudBox"></div>
-            <div class="settings">
-              <button class="chip" id="soundBtn">🔊 Sound: On</button>
-              <button class="link-btn" id="resetBtn">Reset game</button>
-            </div>
+            <div class="card"><div class="card-title">⚙️ Settings</div><div class="opts" id="settingsOpts"></div>
+              <div class="settings"><button class="link-btn" id="tourBtn">Replay the tour</button><button class="link-btn" id="resetBtn">Reset game</button></div></div>
           </section>
 
           <!-- Journal view -->
           <section class="view" id="view-journal">
             <h3>📓 Journal</h3>
+            <div id="reflectList"></div>
             <ul class="journal" id="journal"></ul>
+          </section>
+
+          <!-- Learn view -->
+          <section class="view" id="view-learn">
+            <h3>🎓 Learn</h3>
+            <div class="card"><div class="card-title">📚 Year lessons <small>one unlocks each year</small></div><div id="lessonList"></div></div>
+            <div id="lessonBox"></div>
+            <div class="card"><div class="card-title">💡 Why it matters <small>habit library</small></div><div id="habitLib"></div></div>
+          </section>
+
+          <!-- Help view -->
+          <section class="view" id="view-help">
+            <h3>💛 Help & resources</h3>
+            <div class="card support">
+              <div class="card-title">💛 Need support?</div>
+              <p class="sup">You don't have to handle hard things alone. If you're struggling, reach out:</p>
+              <ul class="sup-list">
+                <li><b>988 Suicide &amp; Crisis Lifeline</b> (US): call or text <a href="tel:988">988</a>, or chat at <a href="https://988lifeline.org" target="_blank" rel="noopener">988lifeline.org</a></li>
+                <li><b>Crisis Text Line</b> (US): text <b>HOME</b> to <a href="sms:741741?&amp;body=HOME">741741</a></li>
+                <li><b>Outside the US:</b> <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></li>
+                <li><b>In immediate danger:</b> call <a href="tel:911">911</a> or your local emergency number</li>
+                <li>Your campus counseling center (add it below) or someone you trust</li>
+              </ul>
+            </div>
+            <div class="card"><div class="card-title">🏫 Campus resources <button class="link-btn" id="editCampus">Edit</button></div><div id="campusList"></div></div>
+            <div class="card" id="groupCard"></div>
+            <div class="card" id="privacyCard"></div>
           </section>
 
           <!-- Today view -->
@@ -1127,6 +1278,8 @@
             <div class="card" id="giftCard"></div>
             <div class="card" id="moodCard"></div>
             <div class="card"><div class="card-title">🎯 Quests</div><div id="questList"></div></div>
+            <div class="card" id="goalCard"></div>
+            <div class="card" id="reflectCard"></div>
             <div class="card"><div class="card-title">⚡ Quick log</div><div class="opts" id="quickLog"></div></div>
             <div class="card" id="appCard"></div>
           </section>
@@ -1183,14 +1336,32 @@
         </div>
 
         <div class="buttons">
-          <div><button class="btn-round study empty" data-cat="study" aria-label="Feed a Study/Work token">📚<span class="count">0</span></button><span class="btn-label">STUDY</span></div>
-          <div><button class="btn-round social empty" data-cat="social" aria-label="Feed a Social token">💬<span class="count">0</span></button><span class="btn-label">SOCIAL</span></div>
-          <div><button class="btn-round health empty" data-cat="health" aria-label="Feed a Health token">🍎<span class="count">0</span></button><span class="btn-label">HEALTH</span></div>
+          <div><button class="btn-round study empty" data-cat="study" aria-label="Feed a Study/Work token"><span class="bi" data-icon="study" data-size="30"></span><span class="count">0</span></button><span class="btn-label">STUDY</span></div>
+          <div><button class="btn-round social empty" data-cat="social" aria-label="Feed a Social token"><span class="bi" data-icon="social" data-size="30"></span><span class="count">0</span></button><span class="btn-label">SOCIAL</span></div>
+          <div><button class="btn-round health empty" data-cat="health" aria-label="Feed a Health token"><span class="bi" data-icon="health" data-size="30"></span><span class="count">0</span></button><span class="btn-label">HEALTH</span></div>
         </div>
         <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
     </div>
 
+  </div>
+
+  <!-- gentle check-in after low moods -->
+  <div class="sheet-backdrop" id="care" hidden>
+    <div class="panel sheet care" role="dialog" aria-modal="true" aria-labelledby="careTitle">
+      <h2 id="careTitle">💛 It sounds like things have been hard lately</h2>
+      <p class="sub">Thank you for being honest in your check-ins. You don't have to carry it alone: talking to someone really can help.</p>
+      <ul class="sup-list">
+        <li>Reach out to a friend, family member or someone you trust today.</li>
+        <li>Your campus counseling center is there for everyday stress, too.</li>
+        <li>If you're in crisis in the US, call or text <a href="tel:988"><b>988</b></a> any time. Outside the US: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>.</li>
+      </ul>
+      <div class="opts"><button class="claim" id="careHelp">See support options</button><button class="chip" id="careOk">I'm okay for now</button></div>
+    </div>
+  </div>
+  <div class="coach" id="coach" hidden role="dialog" aria-live="polite">
+    <div class="coach-card"><div id="coachText"></div>
+      <div class="coach-nav"><button class="link-btn" id="coachSkip">Skip</button><span id="coachStep"></span><button class="claim small" id="coachNext">Next</button></div></div>
   </div>
 
   <!-- ================= EARN / FEED SHEET (opens from a token button) ================= -->
@@ -1208,6 +1379,7 @@
       <button class="timer-btn" id="timerBtn">⏱️ Start a timer</button>
       <h3 class="earn-title">Earn a token: what did you do?</h3>
       <div id="cats"></div>
+      <div class="tip" id="sheetTip" hidden></div>
       <div class="custom">
         <input id="customText" maxlength="40" placeholder="Something else you did…">
         <button class="cta" id="customBtn">Log</button>
@@ -1504,7 +1676,7 @@
         <g class="v brows-worry" stroke="${shade(l.hairColor, -0.2)}" stroke-width="2.5" stroke-linecap="round">
           <path d="M40 50 L50 46" /><path d="M80 50 L70 46"/>
         </g>
-        <g class="v eyes-normal">${eye(46, 60, true)}${eye(74, 60, true)}</g>
+        <g class="v eyes-normal"><g class="look">${eye(46, 60, true)}${eye(74, 60, true)}</g></g>
         <g class="v eyes-happy" stroke="#2f2a2a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M40 62 Q46 54 52 62"/><path d="M68 62 Q74 54 80 62"/></g>
         <g class="v eyes-sad">${eye(46, 62, false)}${eye(74, 62, false)}</g>
         <g class="v eyes-tired" stroke="#2f2a2a" stroke-width="3" stroke-linecap="round"><path d="M40 61 Q46 64.5 52 61" fill="none"/><path d="M68 61 Q74 64.5 80 61" fill="none"/></g>
@@ -1674,6 +1846,8 @@
     toast(`${CATS[cat].icon} Earned a ${CATS[cat].label} token (+${amt})`);
     sfx("earn");
     registerAction(cat, cdKey || "custom");
+    if (!$("sheet").hidden) showSheetTip(cdKey);
+    groupPush(false);
     save();
     render();
   }
@@ -1870,8 +2044,8 @@
     if (Date.now() > bubbleLock) $("bubble").textContent = currentLine(md);
 
     // meters
-    const rows = Object.entries(CATS).map(([c, info]) => meterRow(info.icon, info.label, state.meters[c], info.color));
-    rows.push(meterRow("❤️", "Vitality", state.vitality, "var(--vital)"));
+    const rows = Object.entries(CATS).map(([c, info]) => meterRow(ic(c, 15), info.label, state.meters[c], info.color));
+    rows.push(meterRow(ic("vitality", 15), "Vitality", state.vitality, "var(--vital)"));
     $("meters").innerHTML = rows.join("");
 
     // tray
@@ -1888,6 +2062,7 @@
     renderWeek();
     renderCloud();
     updateTimerUI();
+    renderEdu();
     {
       const sc = $("sheet").dataset.cat;
       const n = state.tokens.filter((t) => t.cat === sc).length;
@@ -1950,7 +2125,7 @@
 
   function meterRow(icon, label, val, color) {
     const v = Math.round(val);
-    return `<div class="meter ${v < 25 ? "low" : ""}"><span class="mi">${icon}</span><span>${label}</span>
+    return `<div class="meter ${v < 25 ? "low" : ""}"><span class="mi" style="color:${color}">${icon}</span><span>${label}</span>
       <div class="bar"><div class="fill" style="width:${v}%;--c:${color}"></div></div><span class="num">${v}</span></div>`;
   }
 
@@ -2030,7 +2205,8 @@
   function openSheet(cat) {
     const sh = $("sheet"), info = CATS[cat];
     sh.dataset.cat = cat;
-    $("sheetIcon").textContent = info.icon;
+    $("sheetIcon").innerHTML = ic(cat, 28);
+    $("sheetTip").hidden = true;
     $("sheetTitle").textContent = info.label;
     $("sheetHint").textContent = info.hint;
     document.querySelectorAll("#cats .cat").forEach((c) => c.classList.toggle("on", c.classList.contains(cat)));
@@ -2099,7 +2275,7 @@
   let flying = false;
   function flyToken(fromEl, icon, done) {
     const pet = $("pet");
-    if (flying || !pet || !Element.prototype.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) { done(); return; }
+    if (flying || !pet || !Element.prototype.animate || matchMedia("(prefers-reduced-motion: reduce)").matches || document.body.classList.contains("reduce-motion")) { done(); return; }
     flying = true;
     const a = fromEl.getBoundingClientRect(), b = pet.getBoundingClientRect();
     const x0 = a.left + a.width / 2 - 14, y0 = a.top + a.height / 2 - 16;
@@ -2118,6 +2294,7 @@
   function showView(name) {
     document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.view === name));
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
+    if (name === "home" && state && !state.tour && tourStep < 0) setTimeout(() => { if (state && !state.tour && tourStep < 0) startTour(); }, 500);
   }
 
   $("startBtn").addEventListener("click", () => {
@@ -2171,6 +2348,13 @@
     s.weekClaimed = s.weekClaimed || {};
     s.actCounts = s.actCounts || {};
     s.lastCat = s.lastCat || {};
+    s.reflections = s.reflections || {};
+    s.goals = s.goals || {};
+    s.lessons = s.lessons || {};
+    s.campus = s.campus || {};
+    s.settings = s.settings || {};
+    if (s.group === undefined) s.group = null;
+    if (s.tour == null && s.stats && s.stats.earned > 0) s.tour = true; // existing players skip the tour
     if (s.sound == null) s.sound = true;
     if (s.sync === undefined) s.sync = null;
     if (s.timer === undefined) s.timer = null;
@@ -2248,6 +2432,11 @@
       state.points += bonus;
       addLog("⬆️", `Reached level ${after}`, `+${bonus} ⭐`);
       setTimeout(() => { toast(`⬆️ Level ${after}! +${bonus} ⭐ bonus`); sfx("level"); burst(["⭐", "🎉", "✨"]); say(`Level ${after}! I'm growing up! 🎉`, 4000); }, 900);
+      if (homeTier(before) !== homeTier(after)) {
+        const nm = HOME_NAMES[homeTier(after)];
+        addLog("🏠", `Moved up: ${nm}`, `level ${after}`);
+        setTimeout(() => { toast(`🏠 Moving day! Welcome to your ${nm.toLowerCase()}!`); say(`A new place! I love it! 🏠`, 4000); }, 3200);
+      }
     }
   }
 
@@ -2363,6 +2552,7 @@
     addLog(MOODS[v - 1][0], "Mood check-in", "");
     sfx("claim");
     save(); render();
+    maybeCare(v);
   }
 
   // ---------- Timers ----------
@@ -2684,7 +2874,6 @@
       ["📚 / 💬 / 🍎 actions", `${counts.study} / ${counts.social} / ${counts.health}`],
       ["Mood", `<span class="mood-strip">${moods}</span>`],
     ].map(([k, v]) => `<div class="stat-row"><span>${k}</span><b>${v}</b></div>`).join("");
-    $("soundBtn").textContent = `${state.sound ? "🔊" : "🔇"} Sound: ${state.sound ? "On" : "Off"}`;
   }
 
   function renderCloud() {
@@ -2793,6 +2982,524 @@
     if (PET_REACT[el.dataset.pet || el.dataset.item]) el.classList.add("pettable");
   });
 
+  // ================= Learning & wellbeing =================
+  // ---------- Icons (one consistent set instead of emoji in the UI chrome) ----------
+  const ICONS = {
+    home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    today: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.8" fill="currentColor"/>',
+    stats: '<path d="M5 20V11M11 20V5M17 20v-7M3 20h18"/>',
+    journal: '<path d="M6 3h11a2 2 0 0 1 2 2v15H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h11M10 7h5M10 10.5h5"/>',
+    style: '<path d="M8 3l4 2.5L16 3l5 4-3 4-2-1.2V21H8V9.8L6 11 3 7z"/>',
+    shop: '<path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+    learn: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3.5 3 8.5 3 12 0v-5M22 9v6"/>',
+    help: '<path d="M12 20s-7-4.4-8.6-8.6C2.2 8.4 4 5 7.4 5c2 0 3.4 1.2 4.6 2.8C13.2 6.2 14.6 5 16.6 5 20 5 21.8 8.4 20.6 11.4 19 15.6 12 20 12 20z"/><path d="M8.5 11.5h2l1-2 1.6 4 1-2h1.4"/>',
+    study: '<path d="M2 5.5c3-1.5 7-1.5 10 1 3-2.5 7-2.5 10-1v13.5c-3-1.5-7-1.5-10 1-3-2.5-7-2.5-10-1z"/><path d="M12 6.5V20"/>',
+    social: '<path d="M4 4.5h10a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2h-1V20l-3-2.5h-3"/>',
+    health: '<path d="M12 7.5c-2-2-7-1.5-7 4.3S8.5 21 12 19.5c3.5 1.5 7-2 7-7.7S14 5.5 12 7.5z"/><path d="M12 7.5c0-2 1-3.5 3-4.2"/>',
+    vitality: '<path d="M12 20s-7-4.4-8.6-8.6C2.2 8.4 4 5 7.4 5c2 0 3.4 1.2 4.6 2.8C13.2 6.2 14.6 5 16.6 5 20 5 21.8 8.4 20.6 11.4 19 15.6 12 20 12 20z"/>',
+  };
+  function ic(name, size = 20) {
+    return `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+  }
+  document.querySelectorAll("[data-icon]").forEach((el) => { el.innerHTML = ic(el.dataset.icon, Number(el.dataset.size) || 20); });
+
+  // ---------- Why it matters (one short, sourced tip per action) ----------
+  const ACTION_TIPS = {
+    class:    ["Going to class is one of the strongest predictors of college grades. Showing up beats catching up from slides later.", "Credé, Roth & Kieszczynka, Review of Educational Research (2010)"],
+    study30:  ["Short, focused sessions spread over several days help you remember far more than one long cram session.", "Dunlosky et al., Psychological Science in the Public Interest (2013)"],
+    assign:   ["Finishing work in small pieces keeps stress down, and seeing progress is one of the biggest boosts to motivation.", "Amabile & Kramer, The Progress Principle (2011)"],
+    office:   ["Asking for help early is a study skill, not a weakness. Office hours and tutoring are built for exactly this.", ""],
+    shift:    ["Working can build skills and pay the bills. Watch that long work weeks don't crowd out sleep and study time.", ""],
+    plan:     ["Writing tomorrow's to-do list before bed helped people fall asleep faster in a sleep-lab study.", "Scullin et al., Journal of Experimental Psychology: General (2018)"],
+    meal:     ["Strong social ties are linked to better health and a longer life. Sharing a meal is an easy way to build them.", "Holt-Lunstad, Smith & Layton, PLOS Medicine (2010)"],
+    quality:  ["Even a phone sitting on the table can make a conversation feel less close. Phones away means better connection.", "Przybylski & Weinstein, Journal of Social and Personal Relationships (2013)"],
+    family:   ["Staying in touch with family and home friends is a key source of support during the college transition.", ""],
+    club:     ["Getting involved on campus builds a sense of belonging, which helps students stick with college.", "Astin, Journal of College Student Personnel (1984)"],
+    text:     ["People underestimate how much others appreciate a quick check-in. A short message matters more than you think.", "Liu et al., Journal of Personality and Social Psychology (2022)"],
+    help:     ["Helping others tends to lift your own mood and lower stress, too.", ""],
+    sleep:    ["Young adults need about 7–9 hours. Sleep is when your brain locks in what you learned that day.", "National Sleep Foundation recommendations (Hirshkowitz et al., 2015)"],
+    exercise: ["Adults are advised to get at least 150 minutes of moderate activity a week. Exercise also eases stress and anxiety.", "U.S. Physical Activity Guidelines, 2nd ed. (2018)"],
+    food:     ["Regular, balanced meals keep your energy and focus steady. Skipping meals makes it harder to concentrate.", ""],
+    water:    ["Even mild dehydration can leave you tired and less focused. Keep a water bottle with your books.", ""],
+    outside:  ["Time outdoors and daylight are linked to lower stress, and morning light helps set your sleep rhythm.", ""],
+    break:    ["Short breaks during long study sessions boost energy and reduce fatigue.", "Albulescu et al., PLOS ONE (2022)"],
+    mind:     ["Mindfulness practice and expressive writing have both been shown to reduce stress for many people.", "American Psychological Association"],
+    hobby:    ["Doing something just for fun helps you recover from stress and protects against burnout.", ""],
+    logoff:   ["Mentally switching off after work is what lets rest actually restore you.", "Sonnentag & Fritz, Journal of Occupational Health Psychology (2007)"],
+  };
+  function tipHTML(id) {
+    const t = ACTION_TIPS[id];
+    if (!t) return "";
+    return `💡 <b>Why it matters:</b> ${t[0]}${t[1] ? ` <small class="src">Source: ${t[1]}</small>` : ""}`;
+  }
+  function showSheetTip(id) {
+    const el = $("sheetTip");
+    if (!ACTION_TIPS[id]) { el.hidden = true; return; }
+    el.innerHTML = tipHTML(id);
+    el.hidden = false;
+  }
+
+  // ---------- Weekly focus goals ----------
+  const GOALS = [
+    { id: "sleep4",    act: "sleep",    n: 4, text: "Sleep 7–9 hours on 4 nights 😴" },
+    { id: "exercise3", act: "exercise", n: 3, text: "Exercise 3 times 🏃" },
+    { id: "break5",    act: "break",    n: 5, text: "Take 5 real breaks ☕" },
+    { id: "logoff4",   act: "logoff",   n: 4, text: "Stop working on time 4 days 🌙" },
+    { id: "plan4",     act: "plan",     n: 4, text: "Plan tomorrow 4 times 📝" },
+    { id: "quality2",  act: "quality",  n: 2, text: "Phone-free time with people, twice 💬" },
+    { id: "family2",   act: "family",   n: 2, text: "Call or visit family twice 📞" },
+    { id: "outside5",  act: "outside",  n: 5, text: "Get outside 5 times 🌳" },
+  ];
+  const GOAL_REWARD = 60;
+  function weekActCount(act) {
+    const ws = weekStart();
+    let n = 0;
+    for (let i = 0; i < 7; i++) { const r = state.days[addDays(ws, i)]; if (r) n += r.acts[act] || 0; }
+    return n;
+  }
+
+  // ---------- Year lessons ----------
+  const LESSONS = [
+    { id: "time", year: "Freshman", day: 0, title: "Time management basics", icon: "⏰",
+      points: ["Block out your week: classes, study, work <b>and</b> rest all get a spot.",
+               "Study in short sessions spread over days instead of cramming the night before.",
+               "Break big assignments into small steps, each with its own mini-deadline.",
+               "Protect your sleep. All-nighters hurt memory and focus the next day."],
+      quiz: [["Which study plan helps you remember the most?", ["Several short sessions spread over a few days", "One long session the night before", "Rereading your notes once", "Only studying when you feel motivated"], 0],
+             ["What's the best first step for a big paper?", ["Break it into small tasks with dates", "Wait until inspiration strikes", "Start the night before it's due", "Skip the outline to save time"], 0],
+             ["An all-nighter before an exam usually…", ["Hurts memory and focus", "Improves recall", "Has no real effect", "Helps if you drink enough coffee"], 0]] },
+    { id: "stress", year: "Sophomore", day: 7, title: "Stress & burnout", icon: "🔋",
+      points: ["Some stress is normal and can even help you focus for a deadline.",
+               "Burnout is different: ongoing exhaustion, feeling detached or cynical, and feeling like nothing you do works.",
+               "Recovery needs real breaks, sleep, and things you enjoy, not just more effort.",
+               "Counseling isn't only for emergencies. It's for everyday stress, too."],
+      quiz: [["Which are signs of burnout?", ["Exhaustion, feeling detached, feeling ineffective", "Feeling excited about a new class", "Being busy for one week of finals", "Wanting a snack while studying"], 0],
+             ["What helps most with recovering from burnout?", ["Real breaks, sleep and things you enjoy", "Working through every weekend", "More caffeine", "Ignoring it until it passes"], 0],
+             ["Campus counseling is for…", ["Everyday stress as well as bigger struggles", "Emergencies only", "Only people with a diagnosis", "Only first-year students"], 0]] },
+    { id: "people", year: "Junior", day: 14, title: "Healthy relationships", icon: "🤝",
+      points: ["A few close, supportive connections matter more than a huge number of contacts.",
+               "Boundaries are healthy. It's okay to say no to things that drain you.",
+               "People appreciate check-ins more than we expect, so reach out first.",
+               "Healthy relationships include respect, trust and honest communication."],
+      quiz: [["What matters most for feeling supported?", ["A few close, supportive connections", "Having the most followers", "Never saying no to plans", "Being busy every night"], 0],
+             ["Setting a boundary means…", ["Saying no to protect your time and energy", "Being rude to people", "Ending every friendship", "Never asking for help"], 0],
+             ["When you text a friend just to check in, they usually…", ["Appreciate it more than you'd guess", "Find it annoying", "Don't notice", "Expect a favor"], 0]] },
+    { id: "balance", year: "Senior", day: 21, title: "Balancing work, school & life", icon: "⚖️",
+      points: ["Know your limits. Very long work weeks crowd out sleep and study.",
+               "Set a stopping time each day so your brain can switch off.",
+               "Schedule fun and friends like you'd schedule a class.",
+               "Plan ahead for big transitions, and use your campus career center early."],
+      quiz: [["Why set a daily stopping time?", ["So rest actually restores you", "To work faster", "Because breaks are lazy", "It makes no difference"], 0],
+             ["The best way to make sure fun happens is to…", ["Put it on your schedule", "Wait until everything else is done", "Skip it until graduation", "Only do it on holidays"], 0],
+             ["A sign your work hours are too high is…", ["You keep cutting sleep and study to fit shifts", "You get paid on time", "You like your coworkers", "Your shift starts in the afternoon"], 0]] },
+  ];
+  const LESSON_REWARD = 40;
+  let openLesson = null, lessonAnswers = {}, lessonResult = null;
+
+  // ---------- Weekly reflection ----------
+  const REFLECT_REWARD = 25;
+  function reflectOpen() { const d = new Date().getDay(); return d === 5 || d === 6 || d === 0; } // Fri–Sun
+  function renderReflect() {
+    const wk = weekStart(), done = state.reflections[wk];
+    let html = `<div class="card-title">📝 Weekly reflection <small>+${REFLECT_REWARD} ⭐</small></div>`;
+    if (done) html += `<small class="muted">✓ Saved for this week. Read it any time in your Journal.</small>`;
+    else if (!reflectOpen()) html += `<small class="muted">Opens Friday. Take two minutes to look back on your week and plan the next one.</small>`;
+    else html += `<label class="rq">What made your best day this week good?<textarea id="rf1" maxlength="280" rows="2"></textarea></label>
+      <label class="rq">What got in the way of balance?<textarea id="rf2" maxlength="280" rows="2"></textarea></label>
+      <label class="rq">One small thing to try next week:<textarea id="rf3" maxlength="280" rows="2"></textarea></label>
+      <button class="claim" id="rfSave">Save reflection</button>`;
+    // keep anything already typed if we re-render while the form is open
+    const keep = ["rf1", "rf2", "rf3"].map((id) => $(id) ? $(id).value : null);
+    $("reflectCard").innerHTML = html;
+    ["rf1", "rf2", "rf3"].forEach((id, i) => { if (keep[i] && $(id)) $(id).value = keep[i]; });
+  }
+  function saveReflection() {
+    const a = ["rf1", "rf2", "rf3"].map((id) => ($(id).value || "").trim());
+    if (!a.some(Boolean)) { toast("Write at least one answer ✏️"); return; }
+    state.reflections[weekStart()] = { best: a[0], hard: a[1], next: a[2], at: Date.now() };
+    state.points += REFLECT_REWARD; addXP(20);
+    addLog("📝", "Weekly reflection", `+${REFLECT_REWARD} ⭐`);
+    toast(`📝 Reflection saved · +${REFLECT_REWARD} ⭐`); sfx("claim");
+    say(a[2] ? `Next week: "${a[2].slice(0, 60)}". We've got this! 💪` : "Thanks for reflecting with me 💕", 5000);
+    save(); render();
+  }
+  function renderReflectList() {
+    const ks = Object.keys(state.reflections).sort().reverse();
+    $("reflectList").innerHTML = ks.length ? ks.map((k) => {
+      const r = state.reflections[k];
+      return `<details class="refl"><summary>📝 Week of ${keyToDate(k).toLocaleDateString([], { month: "short", day: "numeric" })}</summary>
+        ${r.best ? `<p><b>Best day:</b> ${esc(r.best)}</p>` : ""}${r.hard ? `<p><b>Got in the way:</b> ${esc(r.hard)}</p>` : ""}${r.next ? `<p><b>Try next:</b> ${esc(r.next)}</p>` : ""}</details>`;
+    }).join("") : "";
+  }
+
+  // ---------- Weekly focus goal ----------
+  function renderGoal() {
+    const wk = weekStart(), g = state.goals[wk];
+    let html = `<div class="card-title">🎯 This week's focus <small>+${GOAL_REWARD} ⭐</small></div>`;
+    if (!g) {
+      html += `<small class="muted">Pick one habit to work on this week:</small><div class="opts goal-opts">${GOALS.map((x) => `<button class="chip" data-goal="${x.id}">${x.text}</button>`).join("")}</div>`;
+    } else {
+      const x = GOALS.find((y) => y.id === g.id), pr = Math.min(x.n, weekActCount(x.act));
+      html += `<div class="quest ${g.claimed ? "got" : ""}"><div class="q-text">${x.text}<div class="q-bar"><i style="width:${Math.round((pr / x.n) * 100)}%"></i></div></div>
+        <div class="q-side"><small>${pr}/${x.n}</small>${g.claimed ? `<span class="q-done">✓</span>` : pr >= x.n ? `<button class="claim small" id="goalClaim">+${GOAL_REWARD} ⭐</button>` : ""}</div></div>
+        ${pr === 0 && !g.claimed ? `<button class="link-btn" id="goalChange">Change focus</button>` : ""}`;
+    }
+    $("goalCard").innerHTML = html;
+  }
+
+  // ---------- Insights from your own data ----------
+  function computeInsights() {
+    const days = [];
+    for (let i = 0; i < 28; i++) { const k = addDays(dateKey(), -i), r = state.days[k]; if (r && r.mood) days.push(r); }
+    const out = [];
+    if (days.length < 5) return { ready: false, have: days.length };
+    const avg = (a) => a.reduce((s, r) => s + r.mood, 0) / a.length;
+    const tests = [
+      ["slept 7–9 hours", (r) => r.acts.sleep],
+      ["exercised", (r) => r.acts.exercise],
+      ["got outside", (r) => r.acts.outside],
+      ["took a real break", (r) => r.acts.break],
+      ["spent time with people (2+ social actions)", (r) => r.social >= 2],
+      ["logged something in all three areas", (r) => balanced(r)],
+    ];
+    for (const [label, f] of tests) {
+      const yes = days.filter(f), no = days.filter((r) => !f(r));
+      if (yes.length < 2 || no.length < 2) continue;
+      const a = avg(yes), b = avg(no);
+      if (a - b >= 0.5) out.push(`😊 Your mood averages <b>${a.toFixed(1)}</b> on days you ${label}, vs <b>${b.toFixed(1)}</b> on days you don't.`);
+    }
+    const heavy = days.filter((r) => r.study >= 4 && r.study >= 2 * (r.social + r.health)), rest = days.filter((r) => !heavy.includes(r));
+    if (heavy.length >= 2 && rest.length >= 2 && avg(rest) - avg(heavy) >= 0.5)
+      out.push(`📚 Your mood is lower on work-heavy days (<b>${avg(heavy).toFixed(1)}</b> vs <b>${avg(rest).toFixed(1)}</b>). Breaks and people help.`);
+    const studyDays = Object.values(state.days).filter((r) => r.study >= 3);
+    if (studyDays.length >= 3) {
+      const withBreak = studyDays.filter((r) => r.acts.break).length;
+      out.push(`☕ You took a break on <b>${withBreak} of ${studyDays.length}</b> study-heavy days.`);
+    }
+    return { ready: true, list: out };
+  }
+  function renderInsights() {
+    const res = computeInsights();
+    $("insightBox").innerHTML = `<div class="card-title">🔍 Your patterns</div>` + (!res.ready
+      ? `<small class="muted">Do the mood check-in on 5 days to unlock insights about what helps you (${res.have}/5).</small>`
+      : res.list.length ? res.list.map((t) => `<p class="insight">${t}</p>`).join("") + `<small class="muted">Patterns, not proof. Still worth noticing!</small>`
+      : `<small class="muted">No clear patterns yet. Keep checking in and logging; they'll show up.</small>`);
+  }
+
+  // ---------- 7-day chart ----------
+  function renderChart() {
+    const W = 236, H = 118, top = 10, base = 92, bw = 20, gap = (W - 7 * bw) / 8;
+    const days = [];
+    for (let i = 6; i >= 0; i--) { const k = addDays(dateKey(), -i); days.push([k, state.days[k]]); }
+    const maxCount = Math.max(6, ...days.map(([, r]) => r ? r.study + r.social + r.health : 0));
+    const sc = (base - top) / maxCount;
+    let bars = "", line = "", dots = "", labels = "";
+    days.forEach(([k, r], i) => {
+      const x = gap + i * (bw + gap);
+      let y = base;
+      if (r) for (const [c, v] of [["health", r.health], ["social", r.social], ["study", r.study]]) {
+        if (!v) continue;
+        const h = v * sc; y -= h;
+        bars += `<rect x="${x}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="3" style="fill:var(--${c})"/>`;
+      }
+      if (r && balanced(r)) bars += `<text x="${x + bw / 2}" y="${(y - 3).toFixed(1)}" font-size="9" text-anchor="middle">🔥</text>`;
+      labels += `<text x="${x + bw / 2}" y="${base + 12}" font-size="9" text-anchor="middle" class="ch-l">${"SMTWTFS"[keyToDate(k).getDay()]}</text>`;
+      if (r && r.mood) {
+        const my = base - ((r.mood - 1) / 4) * (base - top);
+        line += `${line ? "L" : "M"}${x + bw / 2} ${my.toFixed(1)} `;
+        dots += `<circle cx="${x + bw / 2}" cy="${my.toFixed(1)}" r="3" class="ch-dot"/>`;
+      }
+    });
+    $("weekChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Actions per day this week, with mood">
+      <line x1="0" y1="${base}" x2="${W}" y2="${base}" class="ch-axis"/>${bars}${line ? `<path d="${line}" class="ch-line"/>` : ""}${dots}${labels}</svg>
+      <div class="ch-key"><span><i style="background:var(--study)"></i>Study</span><span><i style="background:var(--social)"></i>Social</span><span><i style="background:var(--health)"></i>Health</span><span><i class="ln"></i>Mood</span></div>`;
+  }
+
+  // ---------- Wellbeing support ----------
+  function maybeCare(v) {
+    if (state.careShown === dateKey()) return;
+    const recent = [];
+    for (let i = 0; i < 7 && recent.length < 5; i++) { const r = state.days[addDays(dateKey(), -i)]; if (r && r.mood) recent.push(r.mood); }
+    const lows = recent.filter((m) => m <= 2).length;
+    if (v === 1 || lows >= 3) { state.careShown = dateKey(); save(); setTimeout(() => { $("care").hidden = false; }, 900); }
+  }
+  $("care").addEventListener("click", (e) => {
+    if (e.target.closest("#careHelp")) { $("care").hidden = true; showView("help"); }
+    if (e.target.closest("#careOk") || e.target === $("care")) $("care").hidden = true;
+  });
+
+  // ---------- Campus resources ----------
+  const CAMPUS = [
+    ["counseling", "🧠 Counseling center"], ["health", "🩺 Health center"], ["tutoring", "📖 Tutoring / learning center"],
+    ["writing", "✍️ Writing center"], ["rec", "🏀 Rec center"], ["career", "💼 Career center"], ["involve", "🎉 Clubs & involvement"],
+  ];
+  let editingCampus = false;
+  function linkFor(v) {
+    v = (v || "").trim();
+    if (!v) return "";
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^[\d\s()+.-]{7,}$/.test(v)) return "tel:" + v.replace(/[^\d+]/g, "");
+    if (/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(v)) return "https://" + v;
+    return "";
+  }
+  function renderCampus() {
+    $("campusList").innerHTML = editingCampus
+      ? CAMPUS.map(([k, label]) => `<label class="camp-edit">${label}<input data-camp="${k}" value="${esc(state.campus[k] || "")}" placeholder="Website or phone" maxlength="200"></label>`).join("")
+        + `<button class="claim small" id="saveCampus">Save</button>`
+      : CAMPUS.map(([k, label]) => {
+          const href = linkFor(state.campus[k]);
+          return `<div class="camp-row"><span>${label}</span>${href ? `<a class="chip" href="${esc(href)}" target="_blank" rel="noopener">Open</a>` : `<small class="muted">Not set</small>`}</div>`;
+        }).join("");
+    $("editCampus").textContent = editingCampus ? "Cancel" : "Edit";
+  }
+
+  // ---------- Lessons ----------
+  function yearIndex() { const d = gameDays(); return d >= 21 ? 3 : d >= 14 ? 2 : d >= 7 ? 1 : 0; }
+  function renderLearn() {
+    const yi = yearIndex();
+    $("lessonList").innerHTML = LESSONS.map((L, i) => {
+      const st = state.lessons[L.id];
+      const locked = i > yi;
+      return `<button class="lesson-row ${locked ? "locked" : ""}" data-lesson="${L.id}" ${locked ? "disabled" : ""}>
+        <span class="l-ic">${locked ? "🔒" : L.icon}</span><span class="l-t"><b>${L.title}</b><small>${locked ? `Unlocks as a ${L.year}` : st && st.passed ? `✓ Passed (${st.best}/3)` : `${L.year} lesson · +${LESSON_REWARD} ⭐`}</small></span></button>`;
+    }).join("");
+    if (openLesson) {
+      const L = LESSONS.find((x) => x.id === openLesson);
+      $("lessonBox").innerHTML = `<div class="card lesson"><div class="card-title">${L.icon} ${L.title} <button class="link-btn" id="lessonClose">Close</button></div>
+        <ul class="l-points">${L.points.map((p) => `<li>${p}</li>`).join("")}</ul>
+        <div class="card-title">✅ Quick check</div>
+        ${L.quiz.map(([q, opts, ans], qi) => `<div class="qz"><p>${qi + 1}. ${q}</p>${shuffleFor(L.id + qi, opts.map((o, oi) => [o, oi])).map(([o, oi]) => {
+          const picked = lessonAnswers[qi] === oi, show = lessonResult !== null;
+          const cls = show ? (oi === ans ? "right" : picked ? "wrong" : "") : picked ? "sel" : "";
+          return `<button class="qopt ${cls}" data-q="${qi}" data-o="${oi}" ${show ? "disabled" : ""}>${o}</button>`;
+        }).join("")}</div>`).join("")}
+        ${lessonResult === null ? `<button class="claim" id="quizSubmit">Check answers</button>`
+          : `<p class="q-res">${lessonResult}/3 correct ${lessonResult >= 2 ? "🎉" : "· Try again!"}</p><button class="chip" id="quizRetry">Try again</button>`}
+      </div>`;
+    } else $("lessonBox").innerHTML = "";
+    $("habitLib").innerHTML = Object.entries(CATS).map(([c, info]) => `<details class="hab"><summary>${info.icon} ${info.label}</summary>
+      ${ACTIONS.filter((a) => a.cat === c).map((a) => `<p><b>${a.label}.</b> ${ACTION_TIPS[a.id][0]}${ACTION_TIPS[a.id][1] ? ` <small class="src">${ACTION_TIPS[a.id][1]}</small>` : ""}</p>`).join("")}</details>`).join("");
+  }
+  function shuffleFor(seed, arr) { const r = seeded("q" + seed); return arr.map((x) => [x, r()]).sort((a, b) => a[1] - b[1]).map((x) => x[0]); }
+  function submitQuiz() {
+    const L = LESSONS.find((x) => x.id === openLesson);
+    if (Object.keys(lessonAnswers).length < L.quiz.length) { toast("Answer all 3 questions first ✏️"); return; }
+    lessonResult = L.quiz.filter(([, , ans], qi) => lessonAnswers[qi] === ans).length;
+    const prev = state.lessons[L.id] || { passed: false, best: 0 };
+    const firstPass = lessonResult >= 2 && !prev.passed;
+    state.lessons[L.id] = { passed: prev.passed || lessonResult >= 2, best: Math.max(prev.best, lessonResult) };
+    if (firstPass) {
+      state.points += LESSON_REWARD; addXP(30);
+      addLog("🎓", `Lesson passed: ${L.title}`, `+${LESSON_REWARD} ⭐`);
+      toast(`🎓 Lesson passed! +${LESSON_REWARD} ⭐`); sfx("level"); burst(["🎓", "⭐", "✨"]);
+    } else sfx(lessonResult >= 2 ? "claim" : "error");
+    save(); render();
+  }
+
+  // ---------- Class challenge ----------
+  const GAPI = "/api/group";
+  let groupData = null, groupPushAt = 0, groupFetchAt = 0;
+  function weekTotals() {
+    const ws = weekStart();
+    let bal = 0, acts = 0;
+    for (let i = 0; i < 7; i++) { const r = state.days[addDays(ws, i)]; if (r) { if (balanced(r)) bal++; acts += r.study + r.social + r.health; } }
+    return { balanced: bal, actions: acts };
+  }
+  async function groupPush(force) {
+    if (!state || !state.group || !cloudAvailable()) return;
+    if (!force && Date.now() - groupPushAt < 120000) return;
+    groupPushAt = Date.now();
+    try {
+      await fetch(`${GAPI}/${state.group.code}/member/${state.group.mid}`, { method: "PUT", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ week: weekStart(), ...weekTotals() }), keepalive: true });
+    } catch {}
+  }
+  async function groupFetch(force) {
+    if (!state || !state.group || !cloudAvailable()) return;
+    if (!force && Date.now() - groupFetchAt < 60000) return;
+    groupFetchAt = Date.now();
+    try {
+      const res = await fetch(`${GAPI}/${state.group.code}?week=${weekStart()}`, { cache: "no-store" });
+      if (res.ok) { groupData = await res.json(); renderGroup(); }
+    } catch {}
+  }
+  function newMemberId() { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, (b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join(""); }
+  async function joinGroup(raw) {
+    const code = (raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (code.length !== 6) { toast("A class code has 6 letters and numbers."); return; }
+    if (!cloudAvailable()) { toast("Class challenges work on the live website, not in this preview."); return; }
+    try {
+      const res = await fetch(`${GAPI}/${code}?week=${weekStart()}`, { cache: "no-store" });
+      if (!res.ok) { toast(res.status === 404 ? "No class with that code." : "Couldn't reach the class challenge."); return; }
+      groupData = await res.json();
+      state.group = { code, mid: newMemberId() };
+      save(); await groupPush(true); await groupFetch(true);
+      toast(`👥 Joined “${groupData.name}”!`); render();
+    } catch { toast("Couldn't reach the class challenge."); }
+  }
+  async function createGroup() {
+    if (!cloudAvailable()) { toast("Class challenges work on the live website, not in this preview."); return; }
+    const name = $("gName").value.trim(), goal = Number($("gGoal").value) || 50;
+    try {
+      const res = await fetch(GAPI, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, goal }) });
+      if (!res.ok) throw 0;
+      const g = await res.json();
+      state.group = { code: g.code, mid: newMemberId(), owner: true };
+      save(); await groupPush(true); await groupFetch(true);
+      toast(`👥 Class created! Share code ${g.code}`); render();
+    } catch { toast("Couldn't create the class challenge."); }
+  }
+  async function leaveGroup() {
+    if (!state.group) return;
+    try { await fetch(`${GAPI}/${state.group.code}/member/${state.group.mid}`, { method: "DELETE" }); } catch {}
+    state.group = null; groupData = null; save(); render(); toast("You left the class challenge.");
+  }
+  function renderGroup() {
+    if (!state) return;
+    const box = $("groupCard");
+    if (state.group) {
+      const g = groupData;
+      const pct = g ? Math.min(100, Math.round((g.balanced / g.goal) * 100)) : 0;
+      box.innerHTML = `<div class="card-title">👥 Class challenge <small>code ${state.group.code}</small></div>
+        ${g ? `<p class="g-name">${esc(g.name)}</p>
+          <div class="q-bar big"><i style="width:${pct}%"></i></div>
+          <small class="muted"><b>${g.balanced} / ${g.goal}</b> balanced days this week · ${g.actions} actions · ${g.members} of ${g.joined} students active</small>`
+          : `<small class="muted">Loading class totals…</small>`}
+        <small class="muted">Only weekly totals are shared. Nobody sees your name, mood or journal.</small>
+        <div class="opts"><button class="chip" id="gRefresh">🔄 Refresh</button><button class="chip" id="gLeave">Leave</button></div>`;
+    } else {
+      box.innerHTML = `<div class="card-title">👥 Class challenge</div>
+        <small class="muted">Join your class or advisor's weekly balance challenge. Only totals are shared: never your name, mood or journal.</small>
+        <div class="code-row"><input id="gCode" placeholder="Class code" maxlength="8" autocomplete="off"><button class="chip" id="gJoin">Join</button></div>
+        <details class="g-create"><summary>Instructor? Create a challenge</summary>
+          <div class="code-row"><input id="gName" placeholder="Class name" maxlength="40"></div>
+          <label class="muted g-goal">Weekly class goal (balanced days) <input id="gGoal" type="number" min="1" max="5000" value="50"></label>
+          <button class="chip" id="gCreate">Create</button></details>`;
+    }
+  }
+
+  // ---------- Privacy ----------
+  let deleteArmed = 0;
+  function renderPrivacy() {
+    $("privacyCard").innerHTML = `<div class="card-title">🔒 Your data</div>
+      <small class="muted">Your student, moods and journal are saved in this browser only.${state.sync ? " Cloud save is on, so a copy is also stored under your save code." : ""}${state.group ? " Your class challenge only receives weekly totals." : ""} Nothing is sold or shown to anyone else.</small>
+      <div class="opts"><button class="chip" id="exportBtn">⬇️ Export my data</button><button class="chip danger" id="wipeBtn">🗑️ Delete everything</button></div>`;
+  }
+  function exportData() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `tomodachi-${(state.name || "student").replace(/[^\w-]+/g, "_")}-${dateKey()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("⬇️ Exported your data");
+  }
+  async function wipeAll() {
+    if (Date.now() > deleteArmed) { deleteArmed = Date.now() + 4000; toast("Tap “Delete everything” again to erase all your data."); return; }
+    if (state.sync && state.sync.code && cloudAvailable()) { try { await fetch(API + state.sync.code, { method: "DELETE" }); } catch {} }
+    if (state.group && cloudAvailable()) { try { await fetch(`${GAPI}/${state.group.code}/member/${state.group.mid}`, { method: "DELETE" }); } catch {} }
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    state = null; render(); toast("🗑️ All your data was deleted.");
+  }
+
+  // ---------- Settings ----------
+  const SETTINGS = [["dark", "🌙 Dark mode"], ["big", "🔠 Larger text"], ["cb", "🎨 Color-blind-safe colors"], ["calm", "🧘 Reduce motion"]];
+  function applySettings() {
+    const s = (state && state.settings) || {};
+    document.body.classList.toggle("theme-dark", !!s.dark);
+    document.documentElement.classList.toggle("text-lg", !!s.big);
+    document.body.classList.toggle("cb-safe", !!s.cb);
+    document.body.classList.toggle("reduce-motion", !!s.calm);
+  }
+  function renderSettings() {
+    $("settingsOpts").innerHTML = SETTINGS.map(([k, label]) => `<button class="chip ${state.settings[k] ? "sel" : ""}" data-set="${k}">${label}${state.settings[k] ? " ✓" : ""}</button>`).join("")
+      + `<button class="chip" id="soundBtn">${state.sound ? "🔊" : "🔇"} Sound: ${state.sound ? "On" : "Off"}</button>`;
+  }
+
+  // ---------- Home upgrades by level ----------
+  function homeTier(lvl = levelInfo().lvl) { return lvl >= 10 ? "house" : lvl >= 5 ? "apartment" : "dorm"; }
+  const HOME_NAMES = { dorm: "Dorm room", apartment: "Apartment", house: "Your own place" };
+
+  // ---------- First-run tour ----------
+  const TOUR = [
+    ["#meters", "These are your student's needs: <b>📚 Study/Work</b>, <b>💬 Social</b> and <b>🍎 Health</b>. They drain in real time, even when the app is closed."],
+    [".buttons", "Did something in real life? Tap a button to <b>log it</b> and earn a token, then tap <b>Feed</b> to refill that need. Tap the 💡 tips to learn why each habit matters."],
+    ["#feedHint", "Log something in <b>all three areas</b> each day to build your 🔥 streak. Balance beats grinding!"],
+    [".tabs", "<b>Today</b> has quests, gifts, your weekly focus and mood check-in. <b>Learn</b> has lessons, <b>Help</b> has support and campus resources."],
+  ];
+  let tourStep = -1;
+  function startTour() { tourStep = 0; showTourStep(); }
+  function showTourStep() {
+    document.querySelectorAll(".coach-hl").forEach((el) => el.classList.remove("coach-hl"));
+    if (tourStep < 0 || tourStep >= TOUR.length) { $("coach").hidden = true; tourStep = -1; if (state) { state.tour = true; save(); } return; }
+    const [sel, text] = TOUR[tourStep], el = document.querySelector(sel);
+    if (el) el.classList.add("coach-hl");
+    $("coachText").innerHTML = text;
+    $("coachStep").textContent = `${tourStep + 1} / ${TOUR.length}`;
+    $("coachNext").textContent = tourStep === TOUR.length - 1 ? "Let's go!" : "Next";
+    const r = el ? el.getBoundingClientRect() : null;
+    $("coach").classList.toggle("top", !!r && r.top > innerHeight * 0.5);
+    $("coach").hidden = false;
+  }
+  $("coachNext").addEventListener("click", () => { tourStep++; showTourStep(); });
+  $("coachSkip").addEventListener("click", () => { tourStep = TOUR.length; showTourStep(); });
+
+  // ---------- Render all learning pieces ----------
+  function renderEdu() {
+    if (!state) { applySettings(); return; }
+    applySettings();
+    renderGoal(); renderReflect(); renderReflectList(); renderInsights(); renderChart();
+    renderCampus(); renderGroup(); renderPrivacy(); renderSettings(); renderLearn();
+    const tier = homeTier();
+    $("scene").dataset.home = tier;
+  }
+
+  // ---------- Events ----------
+  $("view-today").addEventListener("click", (e) => {
+    if (!state) return;
+    const g = e.target.closest("[data-goal]");
+    if (g) { state.goals[weekStart()] = { id: g.dataset.goal, claimed: false }; addLog("🎯", "Weekly focus set", GOALS.find((x) => x.id === g.dataset.goal).text); save(); render(); }
+    if (e.target.closest("#goalChange")) { delete state.goals[weekStart()]; save(); render(); }
+    if (e.target.closest("#goalClaim")) {
+      const wk = weekStart(); state.goals[wk].claimed = true;
+      state.points += GOAL_REWARD; addXP(40);
+      addLog("🎯", "Weekly focus complete!", `+${GOAL_REWARD} ⭐`); toast(`🎯 Weekly focus complete! +${GOAL_REWARD} ⭐`); sfx("level"); burst(["🎯", "⭐", "✨"]);
+      save(); render();
+    }
+    if (e.target.closest("#rfSave")) saveReflection();
+  });
+  $("view-learn").addEventListener("click", (e) => {
+    if (!state) return;
+    const lr = e.target.closest("[data-lesson]");
+    if (lr && !lr.disabled) { openLesson = lr.dataset.lesson; lessonAnswers = {}; lessonResult = null; render(); $("lessonBox").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    if (e.target.closest("#lessonClose")) { openLesson = null; render(); }
+    const qo = e.target.closest(".qopt");
+    if (qo && lessonResult === null) { lessonAnswers[Number(qo.dataset.q)] = Number(qo.dataset.o); renderLearn(); }
+    if (e.target.closest("#quizSubmit")) submitQuiz();
+    if (e.target.closest("#quizRetry")) { lessonAnswers = {}; lessonResult = null; renderLearn(); }
+  });
+  $("view-help").addEventListener("click", (e) => {
+    if (!state) return;
+    if (e.target.closest("#editCampus")) { editingCampus = !editingCampus; renderCampus(); }
+    if (e.target.closest("#saveCampus")) {
+      document.querySelectorAll("[data-camp]").forEach((inp) => { state.campus[inp.dataset.camp] = inp.value.trim(); });
+      editingCampus = false; save(); renderCampus(); toast("🏫 Campus resources saved");
+    }
+    if (e.target.closest("#gJoin")) joinGroup($("gCode").value);
+    if (e.target.closest("#gCreate")) createGroup();
+    if (e.target.closest("#gRefresh")) { groupPush(true); groupFetch(true); }
+    if (e.target.closest("#gLeave")) leaveGroup();
+    if (e.target.closest("#exportBtn")) exportData();
+    if (e.target.closest("#wipeBtn")) wipeAll();
+  });
+  $("view-stats").addEventListener("click", (e) => {
+    if (!state) return;
+    const st = e.target.closest("[data-set]");
+    if (st) { state.settings[st.dataset.set] = !state.settings[st.dataset.set]; save(); render(); fitDevice(); }
+    if (e.target.closest("#tourBtn")) { showView("home"); startTour(); }
+  });
+
+
   // ---------- Fit the egg to the window ----------
   function fitDevice() {
     const wrap = $("deviceWrap");
@@ -2816,6 +3523,8 @@
   });
   setInterval(() => { if (state && state.timer) { checkTimer(); updateTimerUI(); } }, 1000);
   pullOnOpen();
+  groupPush(true); groupFetch(true);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { groupPush(false); groupFetch(false); } });
 })();
 </script>
 </body>

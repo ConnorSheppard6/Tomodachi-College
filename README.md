@@ -40,6 +40,18 @@ Typing in something else gives +8, up to 3 times per category a day. Your studen
 - **Install** as an app and turn on **reminders**.
 - Surprise gifts can drop after feeding, including a rare 😇 Halo. Seasonal items appear in their month (🎅 Santa Hat and snow in December).
 
+## Learning & wellbeing
+- **💡 Why it matters**: every action shows a one-line, sourced tip after you log it (all of them are in Learn → Habit library).
+- **🎓 Learn tab**: one lesson unlocks each year (time management, stress & burnout, healthy relationships, balancing work & life), each with a 3-question check (+40 ⭐ for passing).
+- **🎯 Weekly focus** (Today): pick one habit to work on this week (+60 ⭐ when done).
+- **📝 Weekly reflection** (Today, Friday–Sunday): three short prompts, saved to your Journal (+25 ⭐).
+- **🔍 Your patterns** (Stats): after 5 mood check-ins, the app shows how your mood relates to sleep, exercise, breaks, people and work-heavy days, plus a 7-day chart.
+- **💛 Help tab**: crisis and support lines (988 in the US, Crisis Text Line, findahelpline.com for other countries), editable links to your campus counseling, health, tutoring, writing, rec, career and involvement offices. After several low mood check-ins (or one very low one), the app gently shows these options once that day.
+- **👥 Class challenge** (Help): an instructor creates a code; students join a shared weekly goal of balanced days. The server only stores each member's weekly totals (balanced days and action count) under a random id and only ever returns class totals.
+- **🔒 Your data** (Help): plain-language privacy note, export your data as a file, or delete everything (including your cloud save and class entry).
+- **⚙️ Settings** (Stats): dark mode, larger text, color-blind-safe colors, reduce motion, sound, replay the tour.
+- A short first-run tour, custom icons, idle animations (looking around, yawning when tired) and home upgrades as you level up: dorm room → apartment (level 5) → your own place (level 10).
+
 ## Shop
 Spend ⭐ on:
 - **Furniture**: bean bag, rainbow rug, neon heart, mini fridge, trophy, sun catcher, teddy plushie, lava lamp, skateboard, heart blanket, gaming chair, and a limited ⛄ window snowman (Dec–Jan)
@@ -79,7 +91,7 @@ All values are constants near the top of the game script (`POINTS_PER_TOKEN`, `Q
 - `public/index.html`: the whole game (HTML, CSS and JavaScript in one file)
 - `public/sw.js`, `public/manifest.webmanifest`, `public/icons/`: installable app (PWA) and offline support
 - `public/fonts/`: bundled Baloo 2 and Nunito fonts (SIL Open Font License)
-- `src/worker.js`: Cloudflare Worker for `/api/save/:code` (cloud save), stored in Workers KV
+- `src/worker.js`: Cloudflare Worker for `/api/save/:code` (cloud save) and `/api/group` (class challenge totals), stored in Workers KV
 - `wrangler.jsonc`: Worker config: serves `public/`, runs the Worker only for `/api/*`, binds the `SAVES` KV namespace
 
 ## Deploy
