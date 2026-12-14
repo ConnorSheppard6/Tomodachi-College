@@ -19,6 +19,7 @@
     { id: "catears",    cat: "style", name: "Cat Ears",     icon: "🐱", price: 80,  extra: "catears" },
     { id: "flowers",    cat: "style", name: "Flower Crown", icon: "🌸", price: 90,  extra: "flowers" },
     { id: "crown",      cat: "style", name: "Royal Crown",  icon: "👑", price: 200, extra: "crown" },
+    { id: "cat",        cat: "pet", name: "Cat",      icon: "🐱", price: 0 },
     { id: "goldfish",   cat: "pet", name: "Goldfish", icon: "🐠", price: 60 },
     { id: "hamster",    cat: "pet", name: "Hamster",  icon: "🐹", price: 80 },
     { id: "bunny",      cat: "pet", name: "Bunny",    icon: "🐰", price: 110 },
@@ -544,7 +545,7 @@
   const thumbCache = {};
   function sceneThumb(id) {
     if (thumbCache[id]) return thumbCache[id];
-    const src = document.querySelector(`#scene [data-item="${id}"]`), meas = $("thumbMeasure");
+    const src = document.querySelector(id === "cat" ? '#scene [data-pet="cat"]' : `#scene [data-item="${id}"]`), meas = $("thumbMeasure");
     if (!src || !meas) return "";
     meas.innerHTML = `<g>${src.outerHTML}</g>`;
     const bb = meas.firstElementChild.getBBox();
@@ -585,10 +586,11 @@
   let shopCat = "furniture";
   function applyRoom() {
     document.querySelectorAll("#scene [data-item]").forEach((el) => {
+      if (el.closest(".pet-spot")) return; // pets: only the chosen one shows (renderPetSpot)
       const id = el.dataset.item;
       el.classList.toggle("on", !!(state && state.owned[id] && !state.hidden[id]));
     });
-    if (state) paintWall($("scene"), state.wallpaper);
+    if (state) { paintWall($("scene"), state.wallpaper); renderPetSpot(); }
   }
   function renderShop() {
     $("shopPoints").textContent = state.points;
@@ -610,6 +612,8 @@
       if (!owned) {
         const afford = state.points >= x.price;
         action = `<button class="buy ${afford ? "" : "poor"}" data-buy="${x.id}">⭐ ${x.price}</button>`;
+      } else if (x.cat === "pet") {
+        action = activePet() === x.id ? `<button class="own on" data-showpet="${x.id}">Out with you ✓</button>` : `<button class="own" data-showpet="${x.id}">Bring out</button>`;
       } else if (x.cat === "wallpaper") {
         const isOn = (state.wallpaper || "wpclassic") === x.id;
         action = isOn ? `<button class="own on" data-wall="${x.id}">Using ✓</button>` : `<button class="own" data-wall="${x.id}">Use</button>`;
@@ -658,9 +662,10 @@
     if (x.extra) state.look = Object.assign({}, DEFAULT_LOOK, state.look, { extra: x.extra });
     if (x.shell) state.look = Object.assign({}, DEFAULT_LOOK, state.look, { shell: x.shell });
     if (x.cat === "wallpaper") state.wallpaper = x.id;
+    if (x.cat === "pet") state.activePet = x.id;
     save();
     drawPet();
-    const where = x.cat === "style" ? "Wearing it now!" : x.cat === "pet" ? "Say hi in your room!" : x.cat === "wallpaper" ? "Your walls look brand new!" : "Placed in your room!";
+    const where = x.cat === "style" ? "Wearing it now!" : x.cat === "pet" ? "They're right next to you!" : x.cat === "wallpaper" ? "Your walls look brand new!" : "Placed in your room!";
     toast(`${x.icon} Bought ${x.name}! ${where}`);
     say(x.cat === "pet" ? `A ${x.name.toLowerCase()}! I love it! 🥰` : `Ooh, ${x.name.toLowerCase()}! ✨`, 4000);
     render();
@@ -982,6 +987,7 @@
   function showView(name) {
     document.querySelectorAll(".tab").forEach((b) => { b.classList.toggle("on", b.dataset.view === name); if (b.dataset.view === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
+    if (name === "home") requestAnimationFrame(() => renderPetSpot());
     if (name === "home" && state && !state.tour && tourStep < 0) setTimeout(() => { if (state && !state.tour && tourStep < 0) startTour(); }, 500);
   }
 
@@ -1027,6 +1033,8 @@
     s.owned = s.owned || {};
     s.hidden = s.hidden || {};
     s.owned.wpclassic = true;
+    s.owned.cat = true;
+    s.activePet = s.activePet || "cat";
     s.wallpaper = s.wallpaper || null;
     s.days = s.days || {};
     s.streak = s.streak || 0;
@@ -2271,7 +2279,7 @@
     const moods = days.filter((r) => r.mood).map((r) => r.mood);
     const avgMood = moods.length ? moods.reduce((a, b) => a + b, 0) / moods.length : 0;
     const top = Object.entries(state.actCounts).filter(([id]) => ACTION_BY_ID[id]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => ACTION_BY_ID[id].label);
-    const pets = SHOP.filter((x) => x.cat === "pet" && state.owned[x.id]).length;
+    const pets = SHOP.filter((x) => x.cat === "pet" && x.price > 0 && state.owned[x.id]).length;
     const lessons = Object.values(state.lessons).filter((l) => l.passed).length;
     return { days: gameDays() + 1, best: state.bestStreak, balancedDays, avgMood, top, pets, lessons, level: levelInfo().lvl, fed: state.stats.fed };
   }
@@ -2433,7 +2441,7 @@
     return {
       name: state.name, major: state.major, look: state.look, level: levelInfo().lvl, streak: streakNow(), home: homeTier(), year: yearLabel(),
       items: [...document.querySelectorAll("#scene [data-item].on")].map((el) => el.dataset.item),
-      wk: weekStart(), bw: weekBalanced(), bd: balancedKeys(60), wp: state.wallpaper || "",
+      wk: weekStart(), bw: weekBalanced(), bd: balancedKeys(60), wp: state.wallpaper || "", ap: activePet(),
     };
   }
   function yearLabel() { try { return yearFor(gameDays()).name; } catch { return ""; } }
@@ -2494,6 +2502,9 @@
     room.querySelectorAll("[tabindex]").forEach((el) => { el.removeAttribute("tabindex"); el.removeAttribute("role"); });
     room.setAttribute("data-home", snap.home);
     paintWall(room, snap.wp);
+    // older snapshots have no chosen pet: use the first pet in their room, or the cat
+    const ap = snap.ap || PET_IDS.find((id) => id !== "cat" && snap.items.includes(id)) || "cat";
+    showOnlyPet(room, ap, (sid) => snap.items.includes(sid));
     room.setAttribute("aria-label", `${snap.name}'s room`);
     const sent = (state.giftsSent || {})[code] === dateKey();
     const st = friendView.study && friendView.study.endsAt > Date.now() ? friendView.study : null, buddy = buddyStreak(snap.bd);
@@ -2503,6 +2514,7 @@
       ${st ? `<div class="coop-on">📚 ${esc(snap.name)} is studying until ${new Date(st.endsAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}${st.members.length ? ` with ${esc(st.members.join(", "))}` : ""} <button class="claim" data-join="${code}">Join</button></div>` : ""}
       <div class="opts"><button class="claim" id="sendGift" ${sent ? "disabled" : ""}>${sent ? "💌 Gift sent today" : `💌 Send a gift (+${FRIEND_GIFT} ⭐ for them)`}</button><button class="chip" id="visitClose">Back home</button></div>`;
     $("visit").hidden = false;
+    if (ap !== "none") placePet($("visitBody").querySelector(".visit-room > svg"), ap, $("visitBody").querySelector(".visit-pet svg"));
   }
   async function sendFriendGift() {
     if (!friendView) return;
@@ -2587,7 +2599,7 @@
       timers: days.reduce((n, r) => n + (r.timers || 0), 0),
       moods: days.filter((r) => r.mood).length,
       owned: SHOP.filter((x) => state.owned[x.id] && x.price > 0).length,
-      pets: SHOP.filter((x) => x.cat === "pet" && state.owned[x.id]).length,
+      pets: SHOP.filter((x) => x.cat === "pet" && x.price > 0 && state.owned[x.id]).length,
       lessons: Object.values(state.lessons).filter((l) => l.passed).length,
     };
   }
@@ -2824,6 +2836,82 @@
     const id = b.dataset.wall;
     state.wallpaper = id === "wpclassic" ? null : id;
     sfx("claim"); save(); render();
+  });
+
+  // ================= One pet at a time, right next to your student =================
+  // Every pet's art is wrapped in its own group inside one pet layer. Only the chosen pet is shown,
+  // and its group is moved and scaled so the pet stands (or flies) beside the student.
+  const PET_IDS = ["cat", ...SHOP.filter((x) => x.cat === "pet" && x.price > 0).map((x) => x.id)];
+  const FLYING_PETS = new Set(["parakeet", "dragon"]);
+  // the pets were drawn at different sizes for different spots in the room: even them out next to the student
+  const PET_SIZE = { cat: 1, goldfish: 1.25, hamster: 1.05, bunny: 1, puppy: 1, snail: 1.45, parakeet: 1.2, turtle: 1.5, owl: 1.3, dragon: 1 };
+  const petBoxes = {};
+  function petEl(root, id) { return root.querySelector(id === "cat" ? '[data-pet="cat"]' : `[data-item="${id}"]`); }
+  function setupPetLayer(root, before) {
+    const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    layer.setAttribute("class", "pet-layer");
+    before.parentNode.insertBefore(layer, before);
+    for (const id of PET_IDS) {
+      const el = petEl(root, id);
+      if (!el) continue;
+      const spot = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      spot.setAttribute("class", "pet-spot");
+      spot.dataset.spot = id;
+      layer.appendChild(spot);
+      spot.appendChild(el);
+    }
+    return layer;
+  }
+  setupPetLayer($("scene"), $("eventBanner"));
+  function activePet() { return state && (state.activePet === "cat" || state.owned[state.activePet] || state.activePet === "none") ? state.activePet : "cat"; }
+  // show only one pet; `ownedItems` decides which item-pets are drawn at all
+  function showOnlyPet(root, id, isOwned) {
+    root.querySelectorAll(".pet-spot").forEach((spot) => {
+      const sid = spot.dataset.spot, on = sid === id && (sid === "cat" || isOwned(sid));
+      spot.style.display = on ? "" : "none";
+      const el = petEl(spot, sid);
+      if (sid !== "cat" && el) el.classList.toggle("on", on);
+    });
+  }
+  // move the pet next to the character element `charEl`, measured on screen
+  function placePet(svg, id, charEl) {
+    const spot = svg.querySelector(`.pet-spot[data-spot="${id}"]`);
+    if (!spot || !charEl) return;
+    const el = petEl(spot, id);
+    if (!petBoxes[id]) {
+      const b = el.getBBox();
+      if (!b.width || !b.height) return;
+      petBoxes[id] = { x: b.x, y: b.y, w: b.width, h: b.height };
+    }
+    const ctm = svg.getScreenCTM(), cr = charEl.getBoundingClientRect(), sr = svg.getBoundingClientRect();
+    if (!ctm || !cr.width || !sr.width) return;
+    const inv = ctm.inverse(), toScene = (x, y) => new DOMPoint(x, y).matrixTransform(inv);
+    // the character art doesn't fill its box: trim the sides and use the feet as the floor line
+    const left = toScene(cr.left + cr.width * 0.16, 0).x, right = toScene(cr.right - cr.width * 0.16, 0).x;
+    const top = toScene(0, cr.top).y, feet = toScene(0, cr.bottom - cr.height * 0.03).y, charH = feet - top;
+    const visL = toScene(sr.left, 0).x + 3, visR = toScene(sr.right, 0).x - 3;
+    const box = petBoxes[id], fly = FLYING_PETS.has(id);
+    const s = Math.max(0.5, Math.min(3, (charH / 110) * (PET_SIZE[id] || 1))), w = box.w * s;
+    let x = right + 1;
+    if (x + w > visR) x = left - 1 - w;   // no room on the right: stand on the left
+    x = Math.max(visL, Math.min(visR - w, x));
+    const bottom = fly ? feet - charH * 0.42 : feet;
+    spot.setAttribute("transform", `translate(${x.toFixed(2)} ${bottom.toFixed(2)}) scale(${s.toFixed(3)}) translate(${(-box.x).toFixed(2)} ${(-(box.y + box.h)).toFixed(2)})`);
+  }
+  function renderPetSpot() {
+    if (!state) return;
+    const id = activePet();
+    showOnlyPet($("scene"), id, (sid) => !!state.owned[sid]);
+    if (id !== "none") placePet($("scene"), id, $("pet"));
+  }
+  addEventListener("resize", () => renderPetSpot());
+  $("shopGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-showpet]");
+    if (!b || !state) return;
+    const id = b.dataset.showpet;
+    state.activePet = activePet() === id ? "none" : id;
+    sfx("claim"); save(); render();
+    if (state.activePet !== "none") { const R = PET_REACT[id]; toast(`${R.icon} The ${R.name.toLowerCase()} is hanging out with ${state.name}!`); }
   });
 
   // ---------- First-run tour ----------

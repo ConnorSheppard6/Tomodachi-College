@@ -210,3 +210,43 @@ test("wallpapers can be bought, switched and are seen by visiting friends", asyn
   await expect(friend.locator("#visit")).toBeVisible();
   expect(await friend.evaluate(() => document.querySelector("#visitBody .wall").style.fill)).toContain("wpG-wpbrick");
 });
+
+test("only one pet shows, right next to the student, and friends see the same pet", async ({ page, browser }) => {
+  await newStudent(page);
+  const shown = () => page.evaluate(() => [...document.querySelectorAll("#scene .pet-spot")].filter((e) => e.style.display !== "none").map((e) => e.dataset.spot));
+  expect(await shown()).toEqual(["cat"]);
+  await setState(page, "s.points = 1000");
+  await page.reload();
+  await page.click('.tab[data-view="shop"]');
+  await page.click('[data-shop="pet"]');
+  await page.click('[data-buy="puppy"]');
+  await page.click('[data-buy="bunny"]');
+  expect(await shown()).toEqual(["bunny"]);
+  await page.click('[data-showpet="puppy"]');
+  expect(await shown()).toEqual(["puppy"]);
+  await expect(page.locator('[data-showpet="puppy"]')).toHaveText("Out with you ✓");
+  // the pet stands beside the student, touching the same floor line
+  await page.click('.tab[data-view="home"]');
+  await page.waitForTimeout(100);
+  const near = await page.evaluate(() => {
+    const p = document.querySelector('#scene .pet-spot[data-spot="puppy"]').getBoundingClientRect(), c = document.getElementById("pet").getBoundingClientRect();
+    return { gap: Math.min(Math.abs(p.left - c.right), Math.abs(c.left - p.right)), floor: Math.abs(p.bottom - c.bottom), h: c.height };
+  });
+  expect(near.gap).toBeLessThan(near.h * 0.25);
+  expect(near.floor).toBeLessThan(near.h * 0.12);
+  // tap again to put the pet away
+  await page.click('.tab[data-view="shop"]');
+  await page.click('[data-showpet="puppy"]');
+  expect(await shown()).toEqual([]);
+  await page.click('[data-showpet="puppy"]');
+
+  await page.click('.tab[data-view="today"]');
+  await page.click("#makeDorm");
+  await expect(page.locator("#friendsCard b.code")).toHaveText(/^[A-Z2-9]{6}$/);
+  const code = (await getState(page)).dorm.code;
+  const friend = await (await browser.newContext()).newPage();
+  await newStudent(friend, "Maya");
+  await friend.goto("/?dorm=" + code);
+  await expect(friend.locator("#visit")).toBeVisible();
+  expect(await friend.evaluate(() => [...document.querySelectorAll("#visitBody .pet-spot")].filter((e) => e.style.display !== "none").map((e) => e.dataset.spot))).toEqual(["puppy"]);
+});
