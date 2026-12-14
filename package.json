@@ -1,0 +1,17 @@
+{
+  "name": "tomodachi-college",
+  "private": true,
+  "type": "module",
+  "description": "A Tamagotchi-style college life game that rewards real study, social and health habits.",
+  "scripts": {
+    "start": "node tests/server.mjs 8788",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test tests/worker.test.mjs",
+    "test:e2e": "playwright test",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "wrangler": "^4.45.0"
+  }
+}

@@ -37,7 +37,10 @@ Typing in something else gives +8, up to 3 times per category a day. Your studen
 - **Daily gift**: a 7-day reward chain, with a mystery box on day 7.
 - **Mood check-in**, three rotating **daily quests**, and a weekly quest.
 - **Quick log** for your most-used actions.
-- **Install** as an app and turn on **reminders**.
+- **🗓️ My week**: add your classes, work shifts and bedtime (offered right after the tour). Your student reminds you before class, asks if you went, adds a "go to your classes" quest and nudges you to wind down before bed.
+- **🎉 Campus events**: a weekly challenge (+50 ⭐) with a banner in the room. Finals Week (Dec 7–20, May 1–15), Welcome Week, Homecoming and Wellness Week on their dates; otherwise Sleep, Kindness, Move and Focus weeks rotate.
+- **👋 Friends**: get a 6-letter dorm code to share. Friends can visit your room (they see your student, room, level and streak; never moods or journal) and send one gift a day (+5 ⭐). Links like `/?dorm=CODE` open the visit directly.
+- **Install** as an app and turn on **reminders**: real push notifications that arrive even when the app is closed (needs getting low, timer done, 15 minutes before class, 30 minutes before bedtime). On iPhone, install the app first.
 - Surprise gifts can drop after feeding, including a rare 😇 Halo. Seasonal items appear in their month (🎅 Santa Hat and snow in December).
 
 ## Learning & wellbeing
@@ -46,10 +49,14 @@ Typing in something else gives +8, up to 3 times per category a day. Your studen
 - **🎯 Weekly focus** (Today): pick one habit to work on this week (+60 ⭐ when done).
 - **📝 Weekly reflection** (Today, Friday–Sunday): three short prompts, saved to your Journal (+25 ⭐).
 - **🔍 Your patterns** (Stats): after 5 mood check-ins, the app shows how your mood relates to sleep, exercise, breaks, people and work-heavy days, plus a 7-day chart.
-- **💛 Help tab**: crisis and support lines (988 in the US, Crisis Text Line, findahelpline.com for other countries), editable links to your campus counseling, health, tutoring, writing, rec, career and involvement offices. After several low mood check-ins (or one very low one), the app gently shows these options once that day.
-- **👥 Class challenge** (Help): an instructor creates a code; students join a shared weekly goal of balanced days. The server only stores each member's weekly totals (balanced days and action count) under a random id and only ever returns class totals.
+- **🎓 Graduation**: when your student finishes senior year, a ceremony opens a yearbook page (days, best streak, balanced days, average mood, favorite habits, lessons). Share it or save it as an image; it stays in Stats.
+- **💛 Help tab**: crisis and support lines for the US, Canada, UK, Ireland and Australia (picked from your time zone, changeable), with findahelpline.com for everywhere else, plus editable links to your campus counseling, health, tutoring, writing, rec, career and involvement offices. After several low mood check-ins (or one very low one), the app gently shows these options once that day.
+- **👥 Class challenge** (Help): an instructor creates a code; students join a shared weekly goal of balanced days. The server only stores each member's weekly totals (balanced days and action count) under a random id and only ever returns class totals. Instructors see a 6-week trend chart and can download the weekly totals as CSV.
 - **🔒 Your data** (Help): plain-language privacy note, export your data as a file, or delete everything (including your cloud save and class entry).
-- **⚙️ Settings** (Stats): dark mode, larger text, color-blind-safe colors, reduce motion, sound, replay the tour.
+- **⚙️ Settings** (Stats): dark mode, larger text, color-blind-safe colors, reduce motion, **lite mode** (turns off heavy effects; switches on by itself on slow phones or Data Saver), sound, replay the tour.
+- **Accessibility**: labeled buttons and meters, keyboard-reachable pets, visible focus rings and screen-reader announcements for toasts.
+- **🕹️ 8-BIT switch** (bottom of the device, or Stats → Settings): turns the whole app retro: pixel font, pixelated room and student, square pixel borders, segmented meters, scanlines, choppy frame-by-frame animation and chiptune sounds. Remembered on this device.
+- An illustrated campus skyline behind the device that follows the time of day (day, sunset, night with lit windows and stars).
 - A short first-run tour, custom icons, idle animations (looking around, yawning when tired) and home upgrades as you level up: dorm room → apartment (level 5) → your own place (level 10).
 
 ## Shop
@@ -88,11 +95,24 @@ Estimates: an engaged player (~15 actions/day, all quests) earns ~130 ⭐ a day,
 All values are constants near the top of the game script (`POINTS_PER_TOKEN`, `QUEST_REWARD`, `WEEK_REWARD`, `BALANCED_POINTS`, `GIFT_REWARDS`, `levelInfo`).
 
 ## Project layout
-- `public/index.html`: the whole game (HTML, CSS and JavaScript in one file)
+- `public/index.html`: the page markup
+- `public/css/app.css`: all styles (including 8-bit and lite modes)
+- `public/js/app.js`: the game logic
 - `public/sw.js`, `public/manifest.webmanifest`, `public/icons/`: installable app (PWA) and offline support
-- `public/fonts/`: bundled Baloo 2 and Nunito fonts (SIL Open Font License)
-- `src/worker.js`: Cloudflare Worker for `/api/save/:code` (cloud save) and `/api/group` (class challenge totals), stored in Workers KV
-- `wrangler.jsonc`: Worker config: serves `public/`, runs the Worker only for `/api/*`, binds the `SAVES` KV namespace
+- `public/fonts/`: bundled Baloo 2, Nunito and Press Start 2P fonts (SIL Open Font License)
+- `src/worker.js`: Cloudflare Worker for `/api/save` (cloud save), `/api/group` (class challenge totals), `/api/dorm` (friends) and `/api/push` (Web Push reminders, sent by a cron trigger every 15 minutes), stored in Workers KV
+- `wrangler.jsonc`: Worker config: serves `public/`, runs the Worker only for `/api/*`, binds the `SAVES` KV namespace (created automatically on first deploy), cron trigger
+- `tests/`: `worker.test.mjs` (API unit tests), `e2e/game.spec.mjs` (browser tests), `server.mjs` (local server with an in-memory KV)
+- `.github/workflows/test.yml`: runs all tests on every push and pull request
+
+## Develop and test
+```
+npm install
+npm start               # http://localhost:8788 with a working local API
+npm run test:unit       # Worker API tests (node --test)
+npx playwright install chromium
+npm run test:e2e        # browser tests
+```
 
 ## Deploy
 If the `tomodachi-college` Worker is connected to this repo (Workers Builds), every push to `main` deploys automatically.
