@@ -27,7 +27,13 @@ Each action has a cooldown so tokens stay tied to real effort.
 - Surprise gifts can drop after feeding, including a rare 😇 Halo. Seasonal items appear in their month (🎅 Santa Hat and snow in December).
 
 ## Shop
-Spend ⭐ on furniture (bean bag, rainbow rug, neon heart, mini fridge, trophy), styles (sunglasses, cat ears, flower crown, royal crown), pets (goldfish, hamster, bunny, puppy) and boosts (streak freeze). Owned furniture and pets can be shown or hidden.
+Spend ⭐ on:
+- **Furniture**: bean bag, rainbow rug, neon heart, mini fridge, trophy, sun catcher, teddy plushie, lava lamp, skateboard, heart blanket, gaming chair, and a limited ⛄ window snowman (Dec–Jan)
+- **Styles**: sunglasses, cat ears, flower crown, royal crown, star clips, party hat, heart shades, bucket hat, wizard hat, 🎅 Santa hat (December), plus premium peach, gold and galaxy device shells
+- **Pets**: goldfish, hamster, bunny, puppy, snail, parakeet, turtle, owl, and the legendary 🐉 baby dragon
+- **Boosts**: streak freeze, mystery box
+
+Owned furniture and pets can be shown or hidden; styles and shells can be worn from the Shop or the Style screen.
 
 ## Stats
 Report card, weekly balance GPA and mood strip, sound on/off, and ☁️ **cloud save**: turn it on to get a 12-character code, then enter that code on another device (or on the welcome screen) to load the same student. Without cloud save, progress lives in one browser.
