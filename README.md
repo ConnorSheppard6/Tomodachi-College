@@ -35,6 +35,8 @@ Spend ⭐ on:
 
 Owned furniture and pets can be shown or hidden; styles and shells can be worn from the Shop or the Style screen.
 
+Tap any pet (including the cat on the bed) to play with it: each one has its own reaction and sound, and gives +1 ⭐ the first time you play with it each day. Tap your student for a giggle.
+
 ## Stats
 Report card, weekly balance GPA and mood strip, sound on/off, and ☁️ **cloud save**: turn it on to get a 12-character code, then enter that code on another device (or on the welcome screen) to load the same student. Without cloud save, progress lives in one browser.
 
@@ -52,6 +54,7 @@ Tokens are small (+5 to +15) and needs drain about 45–60 a day, so a healthy s
 | Daily gift chain (days 1–7) | 5, 8, 10, 12, 15, 20, mystery box | |
 | Mystery box | 30–60, a streak freeze, or the rare Halo | |
 | Surprise gift after feeding (12%) | 5–20 | |
+| Playing with a pet | +1 per pet, once a day | |
 | Level up | 10 + 5 × new level | |
 
 Levels need 80 XP for level 2, then 40 more XP for each level after that.

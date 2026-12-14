@@ -726,6 +726,47 @@
   @keyframes flap { to { transform: scaleY(.55); } }
   .scene .ember { animation: twinkle 1.2s ease-in-out infinite; }
   .scene:not([data-season="winter"]) [data-item="snowman"].on { display: none; }
+
+  /* ================= Interactive pets ================= */
+  #petHolder { pointer-events: none; }
+  #pet .bob { pointer-events: auto; cursor: pointer; }
+  .bubble { pointer-events: none; }
+  .scene * { pointer-events: none; }   /* decorations and lighting layers ignore taps... */
+  .scene .pettable { cursor: pointer; pointer-events: bounding-box; }   /* ...only pets react */
+  .scene .pettable * { pointer-events: visiblePainted; }
+  .pet-pop {
+    position: absolute; z-index: 4; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
+    background: #fff; border-radius: 999px; padding: 2px 8px; font-size: .68rem; font-weight: 900; color: #4a2f42;
+    box-shadow: 0 2px 0 rgba(0,0,0,.12); animation: petpop 1.3s ease-out forwards;
+  }
+  .pet-pop.fx { background: none; box-shadow: none; font-size: 1rem; padding: 0; }
+  @keyframes petpop { 0% { opacity: 0; transform: translate(-50%, -80%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -110%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -190%); } }
+  @keyframes bighop { 0%, 100% { transform: translateY(0); } 40%, 55% { transform: translateY(-9px); } }
+  .poked-me .bob { animation: bighop .35s ease-out 2 !important; }
+  .scene .fire { opacity: 0; transform-box: fill-box; transform-origin: 100% 50%; }
+  .scene .poked .fire { animation: fire .9s ease-out; }
+  @keyframes fire { 0% { opacity: 0; transform: scaleX(.2); } 25% { opacity: 1; transform: scaleX(1.1); } 70% { opacity: .9; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1.2); } }
+  .scene .poked .dragon { animation: bighop .45s ease-out 2; }
+  .scene .poked .puppy { animation: bighop .35s ease-out 3; }
+  .scene .poked .puptail { animation-duration: .09s; }
+  .scene .poked .bunny { animation: bighop .45s ease-out 2; }
+  .scene .poked .bird { animation: bighop .28s ease-out 4; }
+  .scene .fish { transform-box: fill-box; transform-origin: center; }
+  .scene .poked .fish { animation: fishjump .9s ease-out; }
+  @keyframes fishjump { 0%, 100% { transform: translate(0, 0) rotate(0); } 40% { transform: translate(2px, -9px) rotate(-35deg); } 70% { transform: translate(3px, -2px) rotate(20deg); } }
+  .scene .poked .ham-roll { animation: spin .45s linear 3; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .scene [data-item="snail"] { transform-box: fill-box; transform-origin: 50% 100%; }
+  .scene .poked[data-item="snail"] { animation: squish 1.2s ease-in-out; }
+  @keyframes squish { 0%, 100% { transform: scale(1, 1); } 20%, 75% { transform: scale(.75, .85); } }
+  .scene .poked .t-head { animation: retract 1.3s ease-in-out; }
+  @keyframes retract { 0%, 100% { transform: translateX(0); } 15%, 80% { transform: translateX(-6px); } }
+  .scene .poked .owl { animation: owlspin .9s ease-in-out; transform-origin: 50% 60%; }
+  @keyframes owlspin { to { transform: rotate(360deg); } }
+  .scene .cat { transform-box: fill-box; transform-origin: 50% 100%; }
+  .scene .poked.cat { animation: catstretch 1.2s ease-in-out; }
+  .scene .poked .tail { animation-duration: .3s; }
+  @keyframes catstretch { 0%, 100% { transform: scale(1, 1); } 35%, 65% { transform: scale(1.14, .9); } }
 </style>
 </head>
 <body>
@@ -883,6 +924,7 @@
                   <circle cx="242" cy="36" r="5" fill="#7be08f"/><path d="M239.5 32 l-1 -4 2.5 2.5z M243.5 31.5 l.5 -4 1.8 3z" fill="#f3c24f"/>
                   <circle cx="240.5" cy="35.6" r=".9" fill="#2a1d17"/><path d="M237.5 38 q1 .8 2 0" stroke="#2a1d17" stroke-width=".7" fill="none"/>
                   <path class="wing wr" d="M250 38 q4 -12 10 -8 q-4 2 -3 8z" fill="#5cbf7f"/>
+                  <path class="fire" d="M237 38 q-5 -4 -11 -1 q4 1 3 2.5 q-5 -.5 -8 3 q6 1.5 9 0 q-2 2 -1 4 q5 -3 8 -8.5z" fill="#ff7a3d"/>
                   <g class="ember" fill="#ffb347"><circle cx="235" cy="39" r="1"/><circle cx="232.5" cy="40" r=".7"/></g></g></g></g>
                 <!-- shelf -->
                 <rect x="186" y="76" width="72" height="4" rx="1" fill="#a7744f"/>
@@ -921,7 +963,7 @@
                   <circle cx="21" cy="126" r=".7" fill="#2a1d17"/><circle cx="25" cy="126" r=".7" fill="#2a1d17"/><circle cx="23" cy="128.2" r=".7" fill="#2a1d17"/>
                   <path d="M20 132 l3 1.3 3 -1.3 v2.6 l-3 -1.3 -3 1.3z" fill="#f06aa0"/></g>
                 <!-- cat -->
-                <g class="cat">
+                <g class="cat" data-pet="cat">
                   <path class="tail" d="M64 139 q9 -1 9 -10" stroke="#7d7f8c" stroke-width="3" fill="none" stroke-linecap="round"/>
                   <ellipse cx="55" cy="136" rx="11" ry="6" fill="#8e909c"/>
                   <circle cx="46" cy="132" r="5.5" fill="#8e909c"/>
@@ -2339,10 +2381,12 @@
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === "suspended") actx.resume();
       const seq = { feed: [523, 659], earn: [659, 784], buy: [784, 988, 1175], level: [523, 659, 784, 1047],
-                    claim: [659, 880], error: [220, 185], streak: [587, 740, 880] }[kind] || [600];
+                    claim: [659, 880], error: [220, 185], streak: [587, 740, 880],
+                    boop: [880, 1175], woof: [294, 247], tweet: [1568, 1865, 1568], meow: [784, 659], splash: [523, 880, 1319],
+                    squeak: [1319, 1568], hoot: [392, 330], roar: [196, 147] }[kind] || [600];
       seq.forEach((f, i) => {
         const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * 0.09;
-        o.type = kind === "error" ? "square" : "triangle";
+        o.type = kind === "error" || kind === "roar" ? "square" : kind === "woof" || kind === "hoot" ? "sine" : "triangle";
         o.frequency.value = f;
         g.gain.setValueAtTime(0.0001, t0);
         g.gain.exponentialRampToValueAtTime(kind === "error" ? 0.05 : 0.11, t0 + 0.02);
@@ -2597,6 +2641,69 @@
   $("timerBtn").addEventListener("click", () => { if (state && state.alive) startTimer($("sheet").dataset.cat); });
   $("timerCancel").addEventListener("click", cancelTimer);
 
+
+  // ---------- Interactive pets ----------
+  const PET_REACT = {
+    cat:      { name: "Cat",         icon: "🐱", say: ["Mrrp? 😺", "Purrrr…", "*big stretch*"],          fx: ["💕", "💤"], sound: "meow" },
+    goldfish: { name: "Goldfish",    icon: "🐠", say: ["Blub blub!", "*splash!*"],                       fx: ["🫧", "💦"], sound: "splash" },
+    hamster:  { name: "Hamster",     icon: "🐹", say: ["Squeak!", "Wheee!"],                             fx: ["💨", "💛"], sound: "squeak" },
+    bunny:    { name: "Bunny",       icon: "🐰", say: ["*binky!*", "*nose wiggle*"],                     fx: ["💕", "🥕"], sound: "boop" },
+    puppy:    { name: "Puppy",       icon: "🐶", say: ["Woof! 🐶", "Bork bork!", "*happy wiggles*"],      fx: ["💕", "🦴"], sound: "woof" },
+    snail:    { name: "Snail",       icon: "🐌", say: ["…hi… (slowly)", "*hides*"],                      fx: ["🐚", "✨"], sound: "boop" },
+    parakeet: { name: "Parakeet",    icon: "🦜", say: ["Tweet tweet!", "Pretty bird!"],                  fx: ["🎵", "🪶"], sound: "tweet" },
+    turtle:   { name: "Turtle",      icon: "🐢", say: ["*hides in shell*", "Slow and steady!"],          fx: ["💚", "✨"], sound: "boop" },
+    owl:      { name: "Owl",         icon: "🦉", say: ["Hoo hoo!", "Whooo's there?"],                    fx: ["🌙", "✨"], sound: "hoot" },
+    dragon:   { name: "Baby Dragon", icon: "🐉", say: ["Rawr! 🔥", "*tiny fire puff*"],                  fx: ["🔥", "✨"], sound: "roar" },
+  };
+  const POKE_LINES = ["Hehe, that tickles! 😆", "Boop! 😄", "Hi hi! 👋", "You're the best! 💕", "Hey, I'm trying to look cool 😎", "*giggles*"];
+  const PET_BONUS = 1; // +1 ⭐ the first time you play with each pet each day
+
+  function popAt(evt, text, cls) {
+    const stage = document.querySelector(".stage"), r = stage.getBoundingClientRect();
+    const el = document.createElement("div");
+    el.className = "pet-pop " + (cls || "");
+    el.textContent = text;
+    el.style.left = Math.min(r.width - 30, Math.max(30, evt.clientX - r.left)) + "px";
+    el.style.top = Math.max(38, evt.clientY - r.top - 10) + "px"; // keep pops near the top fully visible
+    stage.appendChild(el);
+    setTimeout(() => el.remove(), 1300);
+  }
+  function pokeClass(el, cls, ms) { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); clearTimeout(el._pokeT); el._pokeT = setTimeout(() => el.classList.remove(cls), ms); }
+
+  $("scene").addEventListener("click", (e) => {
+    if (!state || !state.alive) return;
+    const el = e.target.closest("[data-pet], [data-item]");
+    if (!el) return;
+    const id = el.dataset.pet || el.dataset.item;
+    const R = PET_REACT[id];
+    if (!R) return;
+    pokeClass(el, "poked", 1300);
+    popAt(e, pick(R.say));
+    setTimeout(() => popAt({ clientX: e.clientX + 14, clientY: e.clientY - 6 }, pick(R.fx), "fx"), 150);
+    sfx(R.sound);
+    const r = dayRec();
+    r.pets = r.pets || {};
+    if (!r.pets[id]) {
+      r.pets[id] = true;
+      state.points += PET_BONUS;
+      addLog(R.icon, `Played with the ${R.name.toLowerCase()}`, `+${PET_BONUS} ⭐`);
+      toast(`${R.icon} The ${R.name.toLowerCase()} loved that! +${PET_BONUS} ⭐ (once a day per pet)`);
+      if (Math.random() < 0.5) say(`I love our ${R.name.toLowerCase()}! ${R.icon}`, 3000);
+      save(); render();
+    }
+  });
+  // tap the student
+  $("petHolder").addEventListener("click", (e) => {
+    if (!state || !state.alive || !e.target.closest(".bob")) return;
+    if (Date.now() < actingUntil) return;
+    pokeClass($("pet"), "poked-me", 800);
+    say(state.timer ? "Shh, we're on a timer! ⏱️" : pick(POKE_LINES), 2500);
+    popAt(e, pick(["💕", "✨", "😆"]), "fx");
+    sfx("boop");
+  });
+  document.querySelectorAll('#scene [data-pet], #scene [data-item]').forEach((el) => {
+    if (PET_REACT[el.dataset.pet || el.dataset.item]) el.classList.add("pettable");
+  });
 
   // ---------- Fit the egg to the window ----------
   function fitDevice() {
