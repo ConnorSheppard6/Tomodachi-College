@@ -2,7 +2,7 @@
 Digital College student you care for through real world actions.
 
 ## How to play
-- Name your student and pick a major.
+- Name your student and pick a major, then customize their look on the 👕 **Style** screen (skin, hair, hair color, eyes, hoodie, accessory). You can change it anytime.
 - Your student has three needs that drain over real time, even when the page is closed:
   - 📚 **Study/Work**: classes, homework, your job
   - 💬 **Social**: friends, family, community

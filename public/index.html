@@ -84,9 +84,9 @@
   }
   .topbar { display: flex; justify-content: space-between; align-items: center; font-size: .78rem; font-weight: 700; }
   .badge { background: #fff; border-radius: 999px; padding: 2px 9px; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
-  .buttons { display: flex; justify-content: center; gap: 22px; margin-top: 20px; }
+  .buttons { display: flex; justify-content: center; gap: 14px; margin-top: 20px; }
   .btn-round {
-    width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
+    width: 50px; height: 50px; border-radius: 50%; border: none; cursor: pointer;
     background: radial-gradient(circle at 35% 30%, #fff, #ffe9a8 40%, #f3c24f);
     box-shadow: 0 5px 0 #c9952a, 0 8px 12px rgba(0,0,0,.15);
     font-size: 1.25rem; transition: transform .08s, box-shadow .08s;
@@ -165,6 +165,23 @@
   .journal time { color: #6d7b66; white-space: nowrap; }
   .screen h3 { margin: 6px 0 2px; font-size: .9rem; }
 
+  /* ---------- Style view ---------- */
+  .style-head { display: flex; justify-content: space-between; align-items: center; }
+  .style-preview { display: flex; justify-content: center; height: 120px; }
+  .style-preview svg { width: 104px; height: 120px; overflow: visible; }
+  .opt-row { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 6px; margin: 5px 0; }
+  .opt-row > span { font-size: .72rem; font-weight: 800; }
+  .opts { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sw {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; padding: 0;
+    box-shadow: 0 1px 0 rgba(0,0,0,.2);
+  }
+  .sw.sel, .chip.sel { outline: 3px solid #b7708e; outline-offset: 1px; }
+  .chip {
+    font: inherit; font-size: .7rem; font-weight: 800; border: none; border-radius: 999px; padding: 4px 9px;
+    background: #fff; cursor: pointer; color: var(--screen-ink); box-shadow: 0 1px 0 rgba(0,0,0,.12);
+  }
+
   .overlay {
     position: absolute; inset: 0; background: rgba(233,243,223,.96); display: none;
     flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 10px; z-index: 5;
@@ -237,56 +254,7 @@
             </div>
             <div class="stage">
               <div class="bubble" id="bubble">Hi!</div>
-              <svg id="pet" viewBox="0 0 120 140" data-mood="happy" aria-label="Your college student">
-                <ellipse cx="60" cy="134" rx="30" ry="5" fill="rgba(0,0,0,.15)"/>
-                <g class="bob">
-                  <!-- backpack -->
-                  <rect x="28" y="88" width="64" height="38" rx="12" fill="#7a5c4a"/>
-                  <!-- body / hoodie -->
-                  <path d="M34 128 Q32 96 60 92 Q88 96 86 128 Z" fill="#f28b66"/>
-                  <path d="M52 94 Q60 104 68 94" stroke="#d96d4a" stroke-width="3" fill="none"/>
-                  <line x1="56" y1="100" x2="55" y2="112" stroke="#fff" stroke-width="1.5"/>
-                  <line x1="64" y1="100" x2="65" y2="112" stroke="#fff" stroke-width="1.5"/>
-                  <!-- arms -->
-                  <ellipse cx="33" cy="112" rx="7" ry="11" fill="#f28b66"/>
-                  <ellipse cx="87" cy="112" rx="7" ry="11" fill="#f28b66"/>
-                  <circle cx="33" cy="122" r="5" fill="#ffd7b8"/>
-                  <circle cx="87" cy="122" r="5" fill="#ffd7b8"/>
-                  <!-- head -->
-                  <circle cx="60" cy="58" r="34" fill="#ffd7b8"/>
-                  <!-- hair -->
-                  <path d="M26 56 Q24 22 60 20 Q96 22 94 56 Q88 40 74 36 Q70 44 58 42 Q46 44 40 36 Q30 44 26 56 Z" fill="#4a3428"/>
-                  <!-- grad cap -->
-                  <g class="v gradcap">
-                    <polygon points="60,6 98,18 60,30 22,18" fill="#2b2b3a"/>
-                    <rect x="46" y="22" width="28" height="10" fill="#2b2b3a"/>
-                    <line x1="94" y1="18" x2="96" y2="36" stroke="#f3c24f" stroke-width="2"/>
-                    <circle cx="96" cy="37" r="3" fill="#f3c24f"/>
-                  </g>
-                  <!-- brows -->
-                  <g class="v brows-worry" stroke="#4a3428" stroke-width="2.5" stroke-linecap="round">
-                    <line x1="40" y1="47" x2="50" y2="51"/><line x1="80" y1="47" x2="70" y2="51"/>
-                  </g>
-                  <!-- eyes -->
-                  <g class="v eyes-normal" fill="#2f2a2a"><circle cx="46" cy="60" r="4.5"/><circle cx="74" cy="60" r="4.5"/><circle cx="47.5" cy="58.5" r="1.4" fill="#fff"/><circle cx="75.5" cy="58.5" r="1.4" fill="#fff"/></g>
-                  <g class="v eyes-happy" stroke="#2f2a2a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M40 62 Q46 54 52 62"/><path d="M68 62 Q74 54 80 62"/></g>
-                  <g class="v eyes-sad" fill="#2f2a2a"><circle cx="46" cy="62" r="4"/><circle cx="74" cy="62" r="4"/></g>
-                  <g class="v eyes-tired" stroke="#2f2a2a" stroke-width="3" stroke-linecap="round"><line x1="40" y1="62" x2="52" y2="62"/><line x1="68" y1="62" x2="80" y2="62"/></g>
-                  <g class="v eyes-x" stroke="#2f2a2a" stroke-width="3" stroke-linecap="round"><path d="M41 56 L51 66 M51 56 L41 66"/><path d="M69 56 L79 66 M79 56 L69 66"/></g>
-                  <!-- cheeks -->
-                  <g class="v blush" fill="#ff9aa8" opacity=".6"><ellipse cx="38" cy="72" rx="6" ry="3.5"/><ellipse cx="82" cy="72" rx="6" ry="3.5"/></g>
-                  <!-- mouths -->
-                  <path class="v mouth-smile" d="M50 74 Q60 84 70 74" stroke="#2f2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
-                  <path class="v mouth-flat" d="M52 77 L68 77" stroke="#2f2a2a" stroke-width="3" stroke-linecap="round"/>
-                  <path class="v mouth-frown" d="M51 80 Q60 72 69 80" stroke="#2f2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
-                  <path class="v mouth-wavy" d="M50 78 q3 -4 6 0 t6 0 t6 0" stroke="#2f2a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                  <ellipse class="v mouth-open" cx="60" cy="77" rx="7" ry="6" fill="#7a2a2a"/>
-                  <!-- extras -->
-                  <path class="v sweat" d="M92 44 q5 8 0 11 q-5 -3 0 -11z" fill="#7cc4ff"/>
-                  <path class="v tear" d="M44 67 q4 7 0 10 q-4 -3 0 -10z" fill="#7cc4ff"/>
-                  <g class="v zzz" fill="#2f3b2a" font-weight="900" font-family="sans-serif"><text x="90" y="34" font-size="12">z</text><text x="99" y="24" font-size="9">z</text></g>
-                </g>
-              </svg>
+              <div id="petHolder"></div>
             </div>
 
             <div class="meters" id="meters"></div>
@@ -308,6 +276,16 @@
           <section class="view" id="view-journal">
             <h3>📓 Journal</h3>
             <ul class="journal" id="journal"></ul>
+          </section>
+
+          <!-- Style view -->
+          <section class="view" id="view-style">
+            <div class="style-head">
+              <h3>👕 Style</h3>
+              <button class="chip" id="randomLook">🎲 Random</button>
+            </div>
+            <div class="style-preview" id="stylePreview"></div>
+            <div id="styleOptions"></div>
           </section>
 
           <!-- Overlays -->
@@ -333,6 +311,7 @@
           <div><button class="btn-round on" data-view="home" aria-label="Home">🏠</button><span class="btn-label">HOME</span></div>
           <div><button class="btn-round" data-view="stats" aria-label="Stats">📊</button><span class="btn-label">STATS</span></div>
           <div><button class="btn-round" data-view="journal" aria-label="Journal">📓</button><span class="btn-label">JOURNAL</span></div>
+          <div><button class="btn-round" data-view="style" aria-label="Style">👕</button><span class="btn-label">STYLE</span></div>
         </div>
       </div>
     </div>
@@ -419,6 +398,128 @@
     },
   };
 
+  // ---------- Looks ----------
+  const LOOK_OPTS = {
+    skin:    { label: "Skin",   kind: "color", values: ["#ffe0c7", "#f6c9a0", "#e0a878", "#c1865a", "#8d5a3b", "#5e3a25"] },
+    hair:    { label: "Hair",   kind: "chip",  values: ["short", "long", "curly", "bun", "spiky", "buzz"] },
+    hairColor:{ label: "Hair color", kind: "color", values: ["#2a1d17", "#5b3a29", "#a0663a", "#e8c26a", "#c4512f", "#f48fb1", "#6c8cff", "#e9e9f0"] },
+    eyes:    { label: "Eyes",   kind: "color", values: ["#2f2a2a", "#6b4226", "#3d7bd9", "#3a9a5b", "#8a5cc7"] },
+    outfit:  { label: "Hoodie", kind: "color", values: ["#f28b66", "#4f8ff7", "#3fb67a", "#9b6cf0", "#f06aa0", "#f3c24f", "#555a66", "#c23b3b"] },
+    extra:   { label: "Extra",  kind: "chip",  values: ["none", "glasses", "beanie", "headphones", "bow"] },
+  };
+  const CHIP_NAMES = { short: "Short", long: "Long", curly: "Curly", bun: "Bun", spiky: "Spiky", buzz: "Buzz",
+                       none: "None", glasses: "👓 Glasses", beanie: "🧢 Beanie", headphones: "🎧 Phones", bow: "🎀 Bow" };
+  const DEFAULT_LOOK = { skin: "#ffe0c7", hair: "short", hairColor: "#5b3a29", eyes: "#2f2a2a", outfit: "#f28b66", extra: "none" };
+
+  function randomLook() {
+    const l = {};
+    for (const k in LOOK_OPTS) l[k] = pick(LOOK_OPTS[k].values);
+    return l;
+  }
+  function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    const f = (v) => Math.max(0, Math.min(255, Math.round(v * (1 + amt))));
+    return "#" + [n >> 16, (n >> 8) & 255, n & 255].map((v) => f(v).toString(16).padStart(2, "0")).join("");
+  }
+
+  const HAIR_BACK = {
+    long:  (c) => `<path d="M24 56 Q22 20 60 20 Q98 20 96 56 L99 104 Q60 112 21 104 Z" fill="${c}"/>`,
+    bun:   (c) => `<circle cx="60" cy="19" r="12" fill="${c}"/>`,
+  };
+  const HAIR_FRONT = {
+    short: (c) => `<path d="M26 56 Q24 22 60 20 Q96 22 94 56 Q88 40 74 36 Q70 44 58 42 Q46 44 40 36 Q30 44 26 56 Z" fill="${c}"/>`,
+    long:  (c) => `<path d="M26 54 Q28 24 60 22 Q92 24 94 54 Q82 38 66 38 Q60 46 52 40 Q38 40 26 54 Z" fill="${c}"/>`,
+    curly: (c) => `<g fill="${c}"><circle cx="31" cy="50" r="9"/><circle cx="36" cy="37" r="10"/><circle cx="48" cy="28" r="11"/>
+                   <circle cx="62" cy="25" r="11"/><circle cx="76" cy="29" r="11"/><circle cx="86" cy="39" r="10"/><circle cx="89" cy="51" r="9"/>
+                   <circle cx="56" cy="36" r="8"/><circle cx="70" cy="38" r="7"/></g>`,
+    bun:   (c) => `<path d="M26 54 Q26 22 60 22 Q94 22 94 54 Q80 36 60 38 Q40 36 26 54 Z" fill="${c}"/>`,
+    spiky: (c) => `<path d="M26 56 L22 36 L34 40 L34 20 L46 31 L54 12 L62 29 L73 14 L76 31 L89 22 L87 40 L98 37 L94 56 Q80 40 60 42 Q40 40 26 56 Z" fill="${c}"/>`,
+    buzz:  (c) => `<path d="M27 50 Q27 24 60 24 Q93 24 93 50 Q78 34 60 34 Q42 34 27 50 Z" fill="${c}" opacity=".85"/>`,
+  };
+  const EXTRAS = {
+    none: () => "",
+    glasses: () => `<g stroke="#2b2b3a" stroke-width="2.2" fill="rgba(255,255,255,.25)"><circle cx="46" cy="60" r="9"/><circle cx="74" cy="60" r="9"/><path d="M55 60 Q60 56 65 60" fill="none"/><line x1="37" y1="58" x2="27" y2="55"/><line x1="83" y1="58" x2="93" y2="55"/></g>`,
+    beanie: (l) => `<g><path d="M24 48 Q24 12 60 12 Q96 12 96 48 Z" fill="${l.outfit}"/><rect x="22" y="40" width="76" height="11" rx="5" fill="${shade(l.outfit, -0.25)}"/><circle cx="60" cy="11" r="7" fill="#fff"/></g>`,
+    headphones: () => `<g><path d="M23 60 Q22 16 60 16 Q98 16 97 60" stroke="#2b2b3a" stroke-width="5" fill="none"/><rect x="15" y="50" width="12" height="20" rx="5" fill="#2b2b3a"/><rect x="93" y="50" width="12" height="20" rx="5" fill="#2b2b3a"/><rect x="17" y="54" width="8" height="12" rx="3" fill="#f06aa0"/><rect x="95" y="54" width="8" height="12" rx="3" fill="#f06aa0"/></g>`,
+    bow: () => `<g fill="#f06aa0"><path d="M80 26 L68 18 L68 34 Z"/><path d="M80 26 L92 18 L92 34 Z"/><circle cx="80" cy="26" r="4" fill="#d94d86"/></g>`,
+  };
+
+  function petSVG(look, attrs) {
+    const l = Object.assign({}, DEFAULT_LOOK, look);
+    const back = (HAIR_BACK[l.hair] || (() => ""))(l.hairColor);
+    const front = (HAIR_FRONT[l.hair] || HAIR_FRONT.short)(l.hairColor);
+    const dark = shade(l.outfit, -0.18);
+    const hideHairForBeanie = l.extra === "beanie" && l.hair !== "long";
+    return `<svg ${attrs} viewBox="0 0 120 140" aria-label="Your college student">
+      <ellipse cx="60" cy="134" rx="30" ry="5" fill="rgba(0,0,0,.15)"/>
+      <g class="bob">
+        ${back}
+        <rect x="28" y="88" width="64" height="38" rx="12" fill="#7a5c4a"/>
+        <path d="M34 128 Q32 96 60 92 Q88 96 86 128 Z" fill="${l.outfit}"/>
+        <path d="M52 94 Q60 104 68 94" stroke="${dark}" stroke-width="3" fill="none"/>
+        <line x1="56" y1="100" x2="55" y2="112" stroke="#fff" stroke-width="1.5"/>
+        <line x1="64" y1="100" x2="65" y2="112" stroke="#fff" stroke-width="1.5"/>
+        <ellipse cx="33" cy="112" rx="7" ry="11" fill="${l.outfit}"/>
+        <ellipse cx="87" cy="112" rx="7" ry="11" fill="${l.outfit}"/>
+        <circle cx="33" cy="122" r="5" fill="${l.skin}"/>
+        <circle cx="87" cy="122" r="5" fill="${l.skin}"/>
+        <circle cx="60" cy="58" r="34" fill="${l.skin}"/>
+        ${hideHairForBeanie ? "" : front}
+        <g class="v gradcap">
+          <polygon points="60,6 98,18 60,30 22,18" fill="#2b2b3a"/>
+          <rect x="46" y="22" width="28" height="10" fill="#2b2b3a"/>
+          <line x1="94" y1="18" x2="96" y2="36" stroke="#f3c24f" stroke-width="2"/>
+          <circle cx="96" cy="37" r="3" fill="#f3c24f"/>
+        </g>
+        <g class="v brows-worry" stroke="${shade(l.hairColor, -0.2)}" stroke-width="2.5" stroke-linecap="round">
+          <line x1="40" y1="47" x2="50" y2="51"/><line x1="80" y1="47" x2="70" y2="51"/>
+        </g>
+        <g class="v eyes-normal" fill="${l.eyes}"><circle cx="46" cy="60" r="4.5"/><circle cx="74" cy="60" r="4.5"/><circle cx="47.5" cy="58.5" r="1.4" fill="#fff"/><circle cx="75.5" cy="58.5" r="1.4" fill="#fff"/></g>
+        <g class="v eyes-happy" stroke="#2f2a2a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M40 62 Q46 54 52 62"/><path d="M68 62 Q74 54 80 62"/></g>
+        <g class="v eyes-sad" fill="${l.eyes}"><circle cx="46" cy="62" r="4"/><circle cx="74" cy="62" r="4"/></g>
+        <g class="v eyes-tired" stroke="#2f2a2a" stroke-width="3" stroke-linecap="round"><line x1="40" y1="62" x2="52" y2="62"/><line x1="68" y1="62" x2="80" y2="62"/></g>
+        <g class="v eyes-x" stroke="#2f2a2a" stroke-width="3" stroke-linecap="round"><path d="M41 56 L51 66 M51 56 L41 66"/><path d="M69 56 L79 66 M79 56 L69 66"/></g>
+        <g class="v blush" fill="#ff9aa8" opacity=".6"><ellipse cx="38" cy="72" rx="6" ry="3.5"/><ellipse cx="82" cy="72" rx="6" ry="3.5"/></g>
+        <path class="v mouth-smile" d="M50 74 Q60 84 70 74" stroke="#2f2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path class="v mouth-flat" d="M52 77 L68 77" stroke="#2f2a2a" stroke-width="3" stroke-linecap="round"/>
+        <path class="v mouth-frown" d="M51 80 Q60 72 69 80" stroke="#2f2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path class="v mouth-wavy" d="M50 78 q3 -4 6 0 t6 0 t6 0" stroke="#2f2a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse class="v mouth-open" cx="60" cy="77" rx="7" ry="6" fill="#7a2a2a"/>
+        <g class="extra">${(EXTRAS[l.extra] || EXTRAS.none)(l)}</g>
+        <path class="v sweat" d="M92 44 q5 8 0 11 q-5 -3 0 -11z" fill="#7cc4ff"/>
+        <path class="v tear" d="M44 67 q4 7 0 10 q-4 -3 0 -10z" fill="#7cc4ff"/>
+        <g class="v zzz" fill="#2f3b2a" font-weight="900" font-family="sans-serif"><text x="90" y="34" font-size="12">z</text><text x="99" y="24" font-size="9">z</text></g>
+      </g>
+    </svg>`;
+  }
+
+  let drawnLookKey = "";
+  function drawPet() {
+    const key = JSON.stringify(state.look || DEFAULT_LOOK);
+    if (key === drawnLookKey && $("pet")) return;
+    drawnLookKey = key;
+    $("petHolder").innerHTML = petSVG(state.look, 'id="pet" data-mood="happy"');
+    $("stylePreview").innerHTML = petSVG(state.look, 'data-mood="happy"');
+    renderStyleOptions();
+  }
+
+  function renderStyleOptions() {
+    const look = Object.assign({}, DEFAULT_LOOK, state.look);
+    $("styleOptions").innerHTML = Object.entries(LOOK_OPTS).map(([k, o]) => `
+      <div class="opt-row"><span>${o.label}</span><div class="opts">
+        ${o.values.map((v) => o.kind === "color"
+          ? `<button class="sw ${look[k] === v ? "sel" : ""}" style="background:${v}" data-k="${k}" data-v="${v}" aria-label="${o.label} ${v}"></button>`
+          : `<button class="chip ${look[k] === v ? "sel" : ""}" data-k="${k}" data-v="${v}">${CHIP_NAMES[v]}</button>`).join("")}
+      </div></div>`).join("");
+  }
+
+  function setLook(newLook) {
+    state.look = newLook;
+    save();
+    drawPet();
+    render();
+  }
+
   // ---------- State ----------
   let state = load();
 
@@ -432,6 +533,7 @@
       tokens: [], log: [], cooldowns: {},
       stats: { fed: 0, earned: 0, byCat: { study: 0, social: 0, health: 0 } },
       graduated: false,
+      look: randomLook(),
     };
   }
 
@@ -568,6 +670,7 @@
     $("nameBadge").textContent = `${state.name} · ${state.major}`;
     $("yearBadge").textContent = `${year.name} · Day ${days + 1}`;
 
+    drawPet();
     const pet = $("pet");
     const md = mood();
     pet.dataset.mood = md;
@@ -704,11 +807,20 @@
   $("customText").addEventListener("keydown", (e) => { if (e.key === "Enter") $("customBtn").click(); });
 
   document.querySelectorAll(".btn-round").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".btn-round").forEach((b) => b.classList.toggle("on", b === btn));
-      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + btn.dataset.view));
-    });
+    btn.addEventListener("click", () => showView(btn.dataset.view));
   });
+
+  $("styleOptions").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-k]");
+    if (!b || !state) return;
+    setLook(Object.assign({}, DEFAULT_LOOK, state.look, { [b.dataset.k]: b.dataset.v }));
+  });
+  $("randomLook").addEventListener("click", () => { if (state) setLook(randomLook()); });
+
+  function showView(name) {
+    document.querySelectorAll(".btn-round").forEach((b) => b.classList.toggle("on", b.dataset.view === name));
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
+  }
 
   $("startBtn").addEventListener("click", () => {
     const name = $("nameInput").value.trim() || "Tomo";
@@ -717,6 +829,8 @@
     save();
     say(`Hi, I'm ${name}! Help me survive college?`, 5000);
     render();
+    showView("style");
+    toast("👕 Make them yours! Pick a look, then hit HOME.");
   });
   $("nameInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("startBtn").click(); });
 
