@@ -313,6 +313,7 @@ function cleanSnap(s) {
     wk: DAY_RE.test(s.wk || "") ? s.wk : "",
     bw: Math.max(0, Math.min(7, Math.floor(Number(s.bw) || 0))),
     bd: (Array.isArray(s.bd) ? s.bd : []).filter((d) => DAY_RE.test(d)).slice(-60),
+    wp: /^wp[a-z]{2,12}$/.test(s.wp || "") ? s.wp : "",
   };
 }
 async function handleDorm(request, env, url) {

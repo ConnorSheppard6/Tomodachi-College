@@ -184,3 +184,29 @@ test("friends leaderboard, buddy streak and studying together", async ({ page, b
     expect((await getState(pg)).points).toBeGreaterThan(before);
   }
 });
+
+test("wallpapers can be bought, switched and are seen by visiting friends", async ({ page, browser }) => {
+  await newStudent(page);
+  await setState(page, "s.points = 500");
+  await page.reload();
+  await page.click('.tab[data-view="shop"]');
+  await page.click('[data-shop="wallpaper"]');
+  await expect(page.locator('[data-wall="wpclassic"]')).toHaveText("Using ✓");
+  await page.click('[data-buy="wpbrick"]');
+  expect((await getState(page)).wallpaper).toBe("wpbrick");
+  expect(await page.evaluate(() => document.querySelector("#scene .wall").style.fill)).toContain("wpG-wpbrick");
+  await page.click('[data-wall="wpclassic"]');
+  expect((await getState(page)).wallpaper).toBe(null);
+  expect(await page.evaluate(() => document.querySelector("#scene .wall").style.fill)).toBe("");
+  await page.click('[data-wall="wpbrick"]');
+
+  await page.click('.tab[data-view="today"]');
+  await page.click("#makeDorm");
+  await expect(page.locator("#friendsCard b.code")).toHaveText(/^[A-Z2-9]{6}$/);
+  const code = (await getState(page)).dorm.code;
+  const friend = await (await browser.newContext()).newPage();
+  await newStudent(friend, "Maya");
+  await friend.goto("/?dorm=" + code);
+  await expect(friend.locator("#visit")).toBeVisible();
+  expect(await friend.evaluate(() => document.querySelector("#visitBody .wall").style.fill)).toContain("wpG-wpbrick");
+});

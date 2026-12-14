@@ -68,6 +68,7 @@ Spend ⭐ on:
 - **Furniture**: bean bag, rainbow rug, neon heart, mini fridge, trophy, sun catcher, teddy plushie, lava lamp, skateboard, heart blanket, gaming chair, and a limited ⛄ window snowman (Dec–Jan)
 - **Styles**: sunglasses, cat ears, flower crown, royal crown, star clips, party hat, heart shades, bucket hat, wizard hat, 🎅 Santa hat (December), plus premium peach, gold and galaxy device shells
 - **Pets**: goldfish, hamster, bunny, puppy, snail, parakeet, turtle, owl, and the legendary 🐉 baby dragon
+- **🖼️ Walls**: wallpapers for your room: Mint Stripes, Lemon Zest, Lavender Check, Cozy Plaid, Cherry Blossom, Sunset Waves, Pixel Hearts, Cloudy Sky, Brick Loft, Starry Night, and limited ❄️ Snowflakes (Dec–Feb). Switch between the ones you own (or back to the free Classic Dots) any time; friends see your wallpaper when they visit.
 - **Boosts**: streak freeze, mystery box
 
 Owned furniture and pets can be shown or hidden; styles and shells can be worn from the Shop or the Style screen.
