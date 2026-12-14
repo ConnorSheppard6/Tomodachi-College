@@ -1,5 +1,5 @@
 // Service worker: lets Tomodachi College install as an app and open offline.
-const CACHE = "tomodachi-v1";
+const CACHE = "tomodachi-v2";
 const CORE = [
   "./",
   "./index.html",
@@ -12,6 +12,7 @@ const CORE = [
   "./fonts/nunito-latin-700-normal.woff2",
   "./fonts/nunito-latin-800-normal.woff2",
   "./fonts/nunito-latin-900-normal.woff2",
+  "./fonts/press-start-2p-latin-400-normal.woff2",
 ];
 
 self.addEventListener("install", (e) => {

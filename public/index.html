@@ -17,6 +17,7 @@
   @font-face { font-family: "Nunito"; font-weight: 600; font-display: swap; src: url(fonts/nunito-latin-600-normal.woff2) format("woff2"); }
   @font-face { font-family: "Nunito"; font-weight: 700; font-display: swap; src: url(fonts/nunito-latin-700-normal.woff2) format("woff2"); }
   @font-face { font-family: "Nunito"; font-weight: 800; font-display: swap; src: url(fonts/nunito-latin-800-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Press Start 2P"; font-weight: 400; font-display: swap; src: url(fonts/press-start-2p-latin-400-normal.woff2) format("woff2"); }
   @font-face { font-family: "Nunito"; font-weight: 900; font-display: swap; src: url(fonts/nunito-latin-900-normal.woff2) format("woff2"); }
   :root {
     --bg: #fbeff4;
@@ -896,9 +897,124 @@
   body.theme-dark .tab { color: #dfe8da; }
   body.theme-dark .tab.on .tl { color: #fff; }
   .bubble, .pet-pop { color: #3a2c36; }
+
+  /* ================= Polish pass 2 ================= */
+  .screen::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4; border-radius: inherit;
+    background: linear-gradient(125deg, rgba(255,255,255,.16) 0 16%, transparent 32%); }
+  .bar { position: relative; }
+  .bar::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, transparent calc(25% - 1px), rgba(255,255,255,.65) calc(25% - 1px) calc(25% + 1px), transparent calc(25% + 1px) calc(50% - 1px),
+      rgba(255,255,255,.65) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px) calc(75% - 1px), rgba(255,255,255,.65) calc(75% - 1px) calc(75% + 1px), transparent calc(75% + 1px)); }
+  .scene .pettable > g, .scene [data-item="teddy"], .scene [data-item="beanbag"] { filter: url(#plush); }
+  .scene .motes { display: none; }
+  .scene[data-time="day"] .motes { display: inline; }
+  .scene .motes circle { animation: mote 8s ease-in-out infinite; opacity: 0; }
+  @keyframes mote { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(10px, -22px); } }
+  .item-icon { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; font-size: 1.5rem;
+    background: radial-gradient(circle at 35% 28%, #fff 0 30%, #f6eef3 70%); box-shadow: inset 0 -3px 0 rgba(0,0,0,.06), 0 2px 0 rgba(0,0,0,.05); }
+  .item-card:has(.tag.gold) { box-shadow: 0 0 0 2px #f3c24f, 0 0 14px rgba(243,194,79,.55); }
+  .item-card:has(.tag.gold) .item-icon { background: radial-gradient(circle at 35% 28%, #fff 0 25%, #ffe9a8 75%); }
+  .card-title { letter-spacing: .1px; }
+
+  /* the 8-BIT switch on the device */
+  .retro-row { display: flex; justify-content: center; margin-top: 10px; }
+  .retro-switch { display: flex; align-items: center; gap: 7px; border: none; background: rgba(0,0,0,.08); border-radius: 999px; padding: 4px 10px 4px 5px; cursor: pointer;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.18), 0 1px 0 rgba(255,255,255,.5); }
+  .rs-track { width: 30px; height: 16px; border-radius: 999px; background: #d9cfd5; position: relative; box-shadow: inset 0 1px 2px rgba(0,0,0,.25); transition: background .2s; }
+  .rs-knob { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: left .2s; }
+  .retro-switch[aria-pressed="true"] .rs-track { background: #3fb67a; }
+  .retro-switch[aria-pressed="true"] .rs-knob { left: 16px; }
+  .rs-label { font-family: "Press Start 2P", monospace; font-size: .55rem; color: var(--s-ink); letter-spacing: 1px; }
+
+  /* ================= 8-bit mode ================= */
+  html.retro { font-size: 11px; }
+  body.retro, body.retro button, body.retro input, body.retro select, body.retro textarea,
+  body.retro h1, body.retro h2, body.retro h3, body.retro .brand, body.retro .btn-label, body.retro .cta, body.retro .feed-btn {
+    font-family: "Press Start 2P", ui-monospace, monospace !important; letter-spacing: 0 !important; font-weight: 400 !important; }
+  body.retro { -webkit-font-smoothing: none; font-smooth: never;
+    background: repeating-linear-gradient(0deg, rgba(60,30,60,.05) 0 2px, transparent 2px 8px), repeating-linear-gradient(90deg, rgba(60,30,60,.05) 0 2px, transparent 2px 8px), #2a2440; }
+  body.retro .backdrop .blob { display: none; }
+  body.retro .backdrop span { opacity: .22; filter: url(#px8); }
+  body.retro .stat-row, body.retro .meter, body.retro .q-text, body.retro .item-name, body.retro .tl, body.retro .muted { line-height: 1.6; }
+  body.retro .tab .tl { font-size: .45rem; }
+  body.retro .item-name { font-size: .55rem; }
+
+  /* square everything */
+  body.retro :is(.card, .chip, .act, .tab, .tabs, .badge, .bubble, .toast, .panel, .screen, .faceplate, .bar, .fill, .mi, .claim, .feed-btn, .timer-btn,
+    .item-card, .item-icon, .mood, .qopt, .lesson-row, .cloud, .points-pill, .sheet-icon, .sheet-close, .coach-card, .cta, .count, .stage, .pet-pop,
+    .timer-pill, .refl, .q-bar, .q-bar i, .xpbar, .xpbar i, .gift-days span, .tip, .code, .btn-round, .buttons > div::before, .retro-switch, .rs-track, .rs-knob,
+    input, textarea, select, .logo, .opt-row .sw, .tag) { border-radius: 0 !important; }
+
+  /* pixel borders and hard shadows */
+  body.retro :is(.card, .item-card, .bubble, .toast, .panel, .cloud, .coach-card, .tip, .refl) { border: 3px solid #2b2230 !important; box-shadow: 4px 4px 0 rgba(0,0,0,.35) !important; }
+  body.retro :is(.chip, .act, .claim, .feed-btn, .timer-btn, .qopt, .lesson-row, .mood, .badge, .points-pill, .cta, .sheet-close, .tab.on) { border: 2px solid #2b2230 !important; box-shadow: 2px 2px 0 rgba(0,0,0,.35) !important; }
+  body.retro .bubble::after { border-top-color: #2b2230; }
+  body.retro .screen { border-width: 6px; box-shadow: inset 0 0 0 3px rgba(0,0,0,.25); }
+  body.retro .screen::before { background: none; }
+  body.retro .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 6;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 1px, transparent 1px 3px); }
+  body.retro .stage { box-shadow: 0 0 0 3px #2b2230; image-rendering: pixelated; }
+
+  /* pixelate the room, the student and the style preview */
+  body.retro #scene, body.retro #pet, body.retro #stylePreview svg { filter: url(#px8); }
+  body.retro .scene .pettable > g, body.retro .scene [data-item="teddy"], body.retro .scene [data-item="beanbag"] { filter: none; }
+
+  /* segmented meters */
+  body.retro .bar { height: 14px; background: #2b2230; padding: 2px; }
+  body.retro .fill { background: repeating-linear-gradient(90deg, var(--c) 0 7px, transparent 7px 9px) !important; }
+  body.retro .fill::after, body.retro .bar::after { display: none; }
+  body.retro .mi { background: #2b2230 !important; }
+
+  /* device becomes a chunky handheld with stepped pixel corners */
+  body.retro .device {
+    border-radius: 0 !important;
+    clip-path: polygon(8% 0, 92% 0, 92% 1%, 96% 1%, 96% 2%, 98% 2%, 98% 3.5%, 100% 3.5%, 100% 96.5%, 98% 96.5%, 98% 98%, 96% 98%, 96% 99%, 92% 99%, 92% 100%,
+      8% 100%, 8% 99%, 4% 99%, 4% 98%, 2% 98%, 2% 96.5%, 0 96.5%, 0 3.5%, 2% 3.5%, 2% 2%, 4% 2%, 4% 1%, 8% 1%);
+    background: repeating-linear-gradient(0deg, transparent 0 6px, rgba(255,255,255,.08) 6px 8px), var(--s) !important;
+    box-shadow: inset 0 -12px 0 var(--s-rim), inset 0 6px 0 rgba(255,255,255,.35), inset -6px 0 0 rgba(0,0,0,.08) !important;
+    padding-top: 64px; }
+  body.retro .keyring { display: none; }
+  body.retro .faceplate { background: rgba(0,0,0,.12); box-shadow: inset 3px 3px 0 rgba(0,0,0,.18); }
+  body.retro .screw { border-radius: 0; }
+  body.retro .btn-round { box-shadow: 0 5px 0 rgba(0,0,0,.4) !important; background: var(--c-btn, #888) !important; }
+  body.retro .btn-round.study { --c-btn: var(--study); } body.retro .btn-round.social { --c-btn: var(--social); } body.retro .btn-round.health { --c-btn: var(--health); }
+  body.retro .btn-round .bi { filter: none; }
+  body.retro .speaker i { border-radius: 0; }
+  body.retro .led { border-radius: 0; }
+
+  /* retro motion: choppy, frame-by-frame */
+  body.retro *, body.retro *::before, body.retro *::after { animation-timing-function: steps(4, end) !important; transition: none !important; }
 </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- 8-bit: chunky 5px pixels and a reduced color palette -->
+      <filter id="px8" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <!-- keep one pixel from the middle of every 5x5 block, then grow it to fill the block -->
+        <feFlood x="2" y="2" width="1" height="1"/>
+        <feComposite width="5" height="5"/>
+        <feTile result="grid"/>
+        <feComposite in="SourceGraphic" in2="grid" operator="in"/>
+        <feMorphology operator="dilate" radius="2"/>
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0 .2 .4 .6 .8 1"/>
+          <feFuncG type="discrete" tableValues="0 .2 .4 .6 .8 .94"/>
+          <feFuncB type="discrete" tableValues="0 .25 .5 .7 .86"/>
+          <feFuncA type="discrete" tableValues="0 1"/>
+        </feComponentTransfer>
+      </filter>
+      <!-- soft plush shading for pets and plushies -->
+      <filter id="plush" x="-15%" y="-15%" width="130%" height="130%">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="b"/>
+        <feSpecularLighting in="b" surfaceScale="2.2" specularConstant=".5" specularExponent="16" lighting-color="#fff" result="s">
+          <fePointLight x="-60" y="-80" z="90"/>
+        </feSpecularLighting>
+        <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+        <feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k2="1" k3=".55"/>
+      </filter>
+    </defs>
+  </svg>
   <header class="hero">
     <div class="logo">🎓</div>
     <div>
@@ -1010,6 +1126,7 @@
                   <circle cx="63" cy="24" r="1.2" style="animation-delay:-1.2s"/><circle cx="70" cy="24" r="1" style="animation-delay:-3.6s"/><circle cx="22" cy="24" r=".9" style="animation-delay:-4.8s"/><circle cx="60" cy="24" r=".9" style="animation-delay:-2s"/>
                 </g>
                 <rect x="12" y="28" width="62" height="56" rx="5" fill="none" stroke="#fff" stroke-width="4"/>
+                <rect x="14.5" y="30.5" width="57" height="51" rx="3" fill="none" stroke="rgba(60,30,40,.12)" stroke-width="1.6"/>
                 <line x1="43" y1="28" x2="43" y2="84" stroke="#fff" stroke-width="2.5"/>
                 <line x1="12" y1="56" x2="74" y2="56" stroke="#fff" stroke-width="2.5"/>
                 <g data-item="suncatcher"><g class="sway">
@@ -1017,6 +1134,7 @@
                   <polygon points="28,42 32.5,47 28,55 23.5,47" fill="#d6f0ff" stroke="#fff" stroke-width=".8"/><polygon points="28,42 32.5,47 28,47" fill="#ffd1e8"/><polygon points="23.5,47 28,47 28,55" fill="#c9f29a" opacity=".8"/></g>
                   <g class="glints"><circle cx="20" cy="62" r="1.2" fill="#ff8fab"/><circle cx="36" cy="60" r="1.2" fill="#ffd166"/><circle cx="31" cy="70" r="1" fill="#7bdff2"/><circle cx="22" cy="72" r="1" fill="#c3a6ff"/></g></g>
                 <rect x="8" y="84" width="70" height="5" rx="2.5" fill="#fff"/>
+                <rect x="10" y="89" width="66" height="3" rx="1.5" fill="rgba(90,50,30,.12)"/>
                 <!-- shop: goldfish bowl on the sill -->
                 <g data-item="goldfish"><circle cx="27" cy="77" r="7.5" fill="#bfe6ff" opacity=".9" stroke="#fff" stroke-width="1.2"/>
                   <rect x="21" y="68.5" width="12" height="3" rx="1.5" fill="#fff"/><path d="M20 80 q7 4 14 0" stroke="#7cc4ff" stroke-width="1" fill="none"/>
@@ -1028,7 +1146,9 @@
                   <path d="M36 83 Q36 75 43 75 Q50 75 50 83 Z" fill="#3fb67a"/>
                   <path d="M39 83 l1.5 -5 h5 l1.5 5 M43 75.5 v2.5" stroke="#2e8a5c" stroke-width=".8" fill="none"/></g></g>
                 <path d="M5 24 Q16 56 9 90 L2 90 L2 24 Z" fill="#f6a6c4"/>
+                <path d="M6.5 28 Q11 56 6 86" stroke="#e98fb2" stroke-width="1" fill="none"/>
                 <path d="M81 24 Q70 56 77 90 L84 90 L84 24 Z" fill="#f6a6c4"/>
+                <path d="M79.5 28 Q75 56 80 86" stroke="#e98fb2" stroke-width="1" fill="none"/>
                 <rect x="0" y="21" width="86" height="4" rx="2" fill="#b7708e"/>
                 <!-- shop: parakeet on the curtain rod -->
                 <g data-item="parakeet"><g transform="translate(-58 0)"><g class="bird">
@@ -1095,6 +1215,9 @@
                 <polygon class="beam beam-day" points="14,88 74,88 176,215 34,215" fill="url(#beamDay)"/>
                 <polygon class="beam beam-sun" points="14,88 74,88 196,215 54,215" fill="url(#beamSun)"/>
                 <polygon class="beam beam-moon" points="14,88 74,88 166,215 30,215" fill="url(#beamMoon)"/>
+                <g class="motes" fill="#fff">
+                  <circle cx="52" cy="128" r="1" style="animation-delay:-1s"/><circle cx="74" cy="150" r=".8" style="animation-delay:-3s"/><circle cx="96" cy="170" r="1.1" style="animation-delay:-5s"/>
+                  <circle cx="64" cy="112" r=".7" style="animation-delay:-2s"/><circle cx="110" cy="190" r=".9" style="animation-delay:-4s"/><circle cx="84" cy="132" r=".8" style="animation-delay:-6s"/></g>
                 <!-- bed -->
                 <ellipse cx="36" cy="176" rx="50" ry="5" fill="url(#shadowG)"/>
                 <rect x="-6" y="116" width="14" height="52" rx="3" fill="#a7744f"/>
@@ -1342,6 +1465,7 @@
           <div><button class="btn-round health empty" data-cat="health" aria-label="Feed a Health token"><span class="bi" data-icon="health" data-size="30"></span><span class="count">0</span></button><span class="btn-label">HEALTH</span></div>
         </div>
         <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="retro-row"><button class="retro-switch" id="retroBtn" aria-pressed="false" aria-label="8-bit mode"><span class="rs-track"><span class="rs-knob"></span></span><span class="rs-label">8-BIT</span></button></div>
       </div>
     </div>
 
@@ -1641,6 +1765,7 @@
           <path d="M42 131 h14 M64 131 h14" stroke="#fff" stroke-width="1.2" opacity=".75"/></g>
         <path d="M34 128 Q32 96 60 92 Q88 96 86 128 Z" fill="url(#${u}hd)" stroke="${outLine}" stroke-width="1.5" stroke-linejoin="round"/>
         <path d="M48 116 h24 l-2.5 9 h-19 z" fill="${outLo}" opacity=".6"/>
+        <path d="M40 124 q3 -6 1 -13 M80 124 q-3 -6 -1 -13" stroke="${outLo}" stroke-width="1.5" fill="none" opacity=".75" stroke-linecap="round"/>
         <path d="M41 99 q3 10 3 24" stroke="${bagLine}" stroke-width="4" fill="none" stroke-linecap="round"/>
         <path d="M79 99 q-3 10 -3 24" stroke="${bagLine}" stroke-width="4" fill="none" stroke-linecap="round"/>
         <rect x="53" y="85" width="14" height="10" rx="4" fill="${skinLo}"/>
@@ -2683,10 +2808,10 @@
                     squeak: [1319, 1568], hoot: [392, 330], roar: [196, 147] }[kind] || [600];
       seq.forEach((f, i) => {
         const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * 0.09;
-        o.type = kind === "error" || kind === "roar" ? "square" : kind === "woof" || kind === "hoot" ? "sine" : "triangle";
+        o.type = document.body.classList.contains("retro") || kind === "error" || kind === "roar" ? "square" : kind === "woof" || kind === "hoot" ? "sine" : "triangle";
         o.frequency.value = f;
         g.gain.setValueAtTime(0.0001, t0);
-        g.gain.exponentialRampToValueAtTime(kind === "error" ? 0.05 : 0.11, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(kind === "error" || document.body.classList.contains("retro") ? 0.05 : 0.11, t0 + 0.02);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.17);
         o.connect(g).connect(actx.destination);
         o.start(t0); o.stop(t0 + 0.2);
@@ -3430,7 +3555,8 @@
   }
   function renderSettings() {
     $("settingsOpts").innerHTML = SETTINGS.map(([k, label]) => `<button class="chip ${state.settings[k] ? "sel" : ""}" data-set="${k}">${label}${state.settings[k] ? " ✓" : ""}</button>`).join("")
-      + `<button class="chip" id="soundBtn">${state.sound ? "🔊" : "🔇"} Sound: ${state.sound ? "On" : "Off"}</button>`;
+      + `<button class="chip" id="soundBtn">${state.sound ? "🔊" : "🔇"} Sound: ${state.sound ? "On" : "Off"}</button>`
+      + `<button class="chip ${isRetro() ? "sel" : ""}" id="retroChip">🕹️ 8-bit mode${isRetro() ? " ✓" : ""}</button>`;
   }
 
   // ---------- Home upgrades by level ----------
@@ -3516,6 +3642,22 @@
     if (e.target.closest("#tourBtn")) { showView("home"); startTour(); }
   });
 
+
+  // ---------- 8-bit mode ----------
+  const RETRO_KEY = "tomodachi-retro";
+  function isRetro() { return document.body.classList.contains("retro"); }
+  function setRetro(on, announce) {
+    document.body.classList.toggle("retro", on);
+    document.documentElement.classList.toggle("retro", on);
+    $("retroBtn").setAttribute("aria-pressed", String(on));
+    try { localStorage.setItem(RETRO_KEY, on ? "1" : "0"); } catch {}
+    fitDevice();
+    if (announce) { toast(on ? "🕹️ 8-bit mode ON" : "✨ Back to HD"); sfx("level"); }
+    if (state) render();
+  }
+  $("retroBtn").addEventListener("click", () => setRetro(!isRetro(), true));
+  $("view-stats").addEventListener("click", (e) => { if (e.target.closest("#retroChip")) setRetro(!isRetro(), true); });
+  try { if (localStorage.getItem(RETRO_KEY) === "1") setRetro(true, false); } catch {}
 
   // ---------- Fit the egg to the window ----------
   function fitDevice() {

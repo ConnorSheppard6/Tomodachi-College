@@ -50,6 +50,7 @@ Typing in something else gives +8, up to 3 times per category a day. Your studen
 - **👥 Class challenge** (Help): an instructor creates a code; students join a shared weekly goal of balanced days. The server only stores each member's weekly totals (balanced days and action count) under a random id and only ever returns class totals.
 - **🔒 Your data** (Help): plain-language privacy note, export your data as a file, or delete everything (including your cloud save and class entry).
 - **⚙️ Settings** (Stats): dark mode, larger text, color-blind-safe colors, reduce motion, sound, replay the tour.
+- **🕹️ 8-BIT switch** (bottom of the device, or Stats → Settings): turns the whole app retro: pixel font, pixelated room and student, square pixel borders, segmented meters, scanlines, choppy frame-by-frame animation and chiptune sounds. Remembered on this device.
 - A short first-run tour, custom icons, idle animations (looking around, yawning when tired) and home upgrades as you level up: dorm room → apartment (level 5) → your own place (level 10).
 
 ## Shop
@@ -90,7 +91,7 @@ All values are constants near the top of the game script (`POINTS_PER_TOKEN`, `Q
 ## Project layout
 - `public/index.html`: the whole game (HTML, CSS and JavaScript in one file)
 - `public/sw.js`, `public/manifest.webmanifest`, `public/icons/`: installable app (PWA) and offline support
-- `public/fonts/`: bundled Baloo 2 and Nunito fonts (SIL Open Font License)
+- `public/fonts/`: bundled Baloo 2, Nunito and Press Start 2P fonts (SIL Open Font License)
 - `src/worker.js`: Cloudflare Worker for `/api/save/:code` (cloud save) and `/api/group` (class challenge totals), stored in Workers KV
 - `wrangler.jsonc`: Worker config: serves `public/`, runs the Worker only for `/api/*`, binds the `SAVES` KV namespace
 
