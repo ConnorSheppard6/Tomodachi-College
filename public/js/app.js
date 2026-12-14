@@ -19,6 +19,7 @@
     { id: "catears",    cat: "style", name: "Cat Ears",     icon: "🐱", price: 80,  extra: "catears" },
     { id: "flowers",    cat: "style", name: "Flower Crown", icon: "🌸", price: 90,  extra: "flowers" },
     { id: "crown",      cat: "style", name: "Royal Crown",  icon: "👑", price: 200, extra: "crown" },
+    { id: "cat",        cat: "pet", name: "Cat",      icon: "🐱", price: 0 },
     { id: "goldfish",   cat: "pet", name: "Goldfish", icon: "🐠", price: 60 },
     { id: "hamster",    cat: "pet", name: "Hamster",  icon: "🐹", price: 80 },
     { id: "bunny",      cat: "pet", name: "Bunny",    icon: "🐰", price: 110 },
@@ -471,37 +472,48 @@
     render();
   }
 
-  function feed(i) {
-    if (!state.alive) return;
-    const t = state.tokens[i];
-    if (!t) return;
+  // ---------- Log several actions and feed them in one go ----------
+  const sheetSel = new Set(); // actions picked in the open sheet
+  function canEarn(a) {
+    return state.alive && (dayRec().acts[a.id] || 0) < a.max && !((state.cooldowns[a.id] || 0) > Date.now());
+  }
+  function earnQuiet(a) { // like earn(), but no toast or redraw; the token is fed right away, so no 12-token cap
+    state.cooldowns[a.id] = Date.now() + (a.cd * MIN) / SPEED;
+    state.tokens.push({ cat: a.cat, amt: a.amt, label: a.label });
+    state.stats.earned++;
+    addLog(CATS[a.cat].icon, a.label, `+${a.amt} token`);
+    registerAction(a.cat, a.id);
+  }
+  function feedAll(cat) {
+    if (!state.alive) return null;
+    const toks = state.tokens.filter((t) => t.cat === cat);
+    if (!toks.length) return null;
     tick();
-    state.tokens.splice(i, 1);
-    const before = state.meters[t.cat];
-    state.meters[t.cat] = Math.min(100, before + t.amt);
-    const gained = Math.round(state.meters[t.cat] - before);
-    state.stats.fed++;
-    state.stats.byCat[t.cat]++;
-    const earnedPts = Math.max(1, Math.round(t.amt * POINTS_PER_TOKEN));
-    state.points = (state.points || 0) + earnedPts;
-    dayRec().fed++;
+    state.tokens = state.tokens.filter((t) => t.cat !== cat);
+    const total = toks.reduce((n, t) => n + t.amt, 0);
+    const before = state.meters[cat];
+    state.meters[cat] = Math.min(100, before + total);
+    const gained = Math.round(state.meters[cat] - before);
+    const pts = toks.reduce((n, t) => n + Math.max(1, Math.round(t.amt * POINTS_PER_TOKEN)), 0);
+    state.stats.fed += toks.length;
+    state.stats.byCat[cat] += toks.length;
+    state.points = (state.points || 0) + pts;
+    dayRec().fed += toks.length;
     sfx("feed");
-    setTimeout(() => toast(`⭐ +${earnedPts} point${earnedPts === 1 ? "" : "s"} · +${t.amt} XP`), 400);
-    addXP(t.amt);
-    if (Math.random() < GIFT_DROP) setTimeout(() => { if (state && state.alive) { openBox("Surprise gift", true); save(); render(); } }, 4200);
-    addLog("🍽️", `Fed ${CATS[t.cat].label} token`, gained < t.amt ? `+${gained} (full!)` : `+${gained}`);
+    addXP(total);
+    if (Math.random() < 1 - Math.pow(1 - GIFT_DROP, toks.length)) setTimeout(() => { if (state && state.alive) { openBox("Surprise gift", true); save(); render(); } }, 4200);
+    addLog("🍽️", toks.length > 1 ? `Fed ${toks.length} ${CATS[cat].label} tokens` : `Fed ${CATS[cat].label} token`, gained < total ? `+${gained} (full!)` : `+${gained}`);
     save();
-
-    const pet = document.getElementById("pet");
-    playAction(t.cat);
+    playAction(cat);
     const pop = document.createElement("div");
     pop.className = "popup";
-    pop.style.color = CATS[t.cat].color;
-    pop.textContent = gained > 0 ? `+${gained} ${CATS[t.cat].icon}` : "Full! 😮‍💨";
+    pop.style.color = CATS[cat].color;
+    pop.textContent = gained > 0 ? `+${gained} ${CATS[cat].icon}` : "Full! 😮‍💨";
     document.querySelector(".stage").appendChild(pop);
     setTimeout(() => pop.remove(), 1300);
-    burst({ study: ["✨", "⭐", "📖"], social: ["💕", "💖", "✨"], health: ["🌿", "💚", "✨"] }[t.cat]);
+    burst({ study: ["✨", "⭐", "📖"], social: ["💕", "💖", "✨"], health: ["🌿", "💚", "✨"] }[cat]);
     render();
+    return { n: toks.length, pts, xp: total };
   }
 
   function burst(sparks) {
@@ -544,7 +556,7 @@
   const thumbCache = {};
   function sceneThumb(id) {
     if (thumbCache[id]) return thumbCache[id];
-    const src = document.querySelector(`#scene [data-item="${id}"]`), meas = $("thumbMeasure");
+    const src = document.querySelector(id === "cat" ? '#scene [data-pet="cat"]' : `#scene [data-item="${id}"]`), meas = $("thumbMeasure");
     if (!src || !meas) return "";
     meas.innerHTML = `<g>${src.outerHTML}</g>`;
     const bb = meas.firstElementChild.getBBox();
@@ -585,10 +597,11 @@
   let shopCat = "furniture";
   function applyRoom() {
     document.querySelectorAll("#scene [data-item]").forEach((el) => {
+      if (el.closest(".pet-spot")) return; // pets: only the chosen one shows (renderPetSpot)
       const id = el.dataset.item;
       el.classList.toggle("on", !!(state && state.owned[id] && !state.hidden[id]));
     });
-    if (state) paintWall($("scene"), state.wallpaper);
+    if (state) { paintWall($("scene"), state.wallpaper); renderPetSpot(); }
   }
   function renderShop() {
     $("shopPoints").textContent = state.points;
@@ -610,6 +623,8 @@
       if (!owned) {
         const afford = state.points >= x.price;
         action = `<button class="buy ${afford ? "" : "poor"}" data-buy="${x.id}">⭐ ${x.price}</button>`;
+      } else if (x.cat === "pet") {
+        action = activePet() === x.id ? `<button class="own on" data-showpet="${x.id}">Out with you ✓</button>` : `<button class="own" data-showpet="${x.id}">Bring out</button>`;
       } else if (x.cat === "wallpaper") {
         const isOn = (state.wallpaper || "wpclassic") === x.id;
         action = isOn ? `<button class="own on" data-wall="${x.id}">Using ✓</button>` : `<button class="own" data-wall="${x.id}">Use</button>`;
@@ -658,9 +673,10 @@
     if (x.extra) state.look = Object.assign({}, DEFAULT_LOOK, state.look, { extra: x.extra });
     if (x.shell) state.look = Object.assign({}, DEFAULT_LOOK, state.look, { shell: x.shell });
     if (x.cat === "wallpaper") state.wallpaper = x.id;
+    if (x.cat === "pet") state.activePet = x.id;
     save();
     drawPet();
-    const where = x.cat === "style" ? "Wearing it now!" : x.cat === "pet" ? "Say hi in your room!" : x.cat === "wallpaper" ? "Your walls look brand new!" : "Placed in your room!";
+    const where = x.cat === "style" ? "Wearing it now!" : x.cat === "pet" ? "They're right next to you!" : x.cat === "wallpaper" ? "Your walls look brand new!" : "Placed in your room!";
     toast(`${x.icon} Bought ${x.name}! ${where}`);
     say(x.cat === "pet" ? `A ${x.name.toLowerCase()}! I love it! 🥰` : `Ooh, ${x.name.toLowerCase()}! ✨`, 4000);
     render();
@@ -736,10 +752,14 @@
     renderEdu();
     {
       const sc = $("sheet").dataset.cat;
-      const n = state.tokens.filter((t) => t.cat === sc).length;
-      $("feedCount").textContent = n;
-      $("feedBtn").disabled = n === 0 || !state.alive;
-      $("feedBtn").firstChild.textContent = n ? `Feed a ${CATS[sc].label} token ` : "No tokens yet, earn one below ";
+      const held = state.tokens.filter((t) => t.cat === sc), picked = [...sheetSel].map((id) => ACTION_BY_ID[id]);
+      const total = held.reduce((n, t) => n + t.amt, 0) + picked.reduce((n, a) => n + a.amt, 0);
+      const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+      $("feedCount").textContent = total ? `+${total}` : "0";
+      $("feedBtn").disabled = !total || !state.alive;
+      $("feedBtn").firstChild.textContent = picked.length
+        ? `✅ Log & feed ${pl(picked.length, "action")}${held.length ? ` + ${pl(held.length, "token")}` : ""} `
+        : held.length ? `Feed ${held.length > 1 ? `all ${held.length}` : "your"} ${CATS[sc].label} token${held.length > 1 ? "s" : ""} ` : "Tap everything you did below ";
     }
     document.querySelectorAll(".btn-round[data-cat]").forEach((b) => {
       const n = state.tokens.filter((t) => t.cat === b.dataset.cat).length;
@@ -759,7 +779,10 @@
       const until = state.cooldowns[b.dataset.id] || 0;
       const cooling = until > now, done = todayActs[a.id] || 0, full = done >= a.max;
       b.disabled = cooling || full || !state.alive;
-      b.querySelector(".plus").textContent = full ? "✓ today" : cooling ? `⏳ ${fmtWait(until - now)}` : `+${a.amt}`;
+      if (b.disabled) sheetSel.delete(a.id);
+      b.classList.toggle("sel", sheetSel.has(a.id));
+      b.setAttribute("aria-pressed", sheetSel.has(a.id));
+      b.querySelector(".plus").textContent = full ? "✓ today" : cooling ? `⏳ ${fmtWait(until - now)}` : sheetSel.has(a.id) ? `✓ +${a.amt}` : `+${a.amt}`;
       b.querySelector(".count-today").textContent = a.max > 1 && done && !full ? `${done}/${a.max}` : "";
     });
 
@@ -879,7 +902,10 @@
     const b = e.target.closest(".act");
     if (!b) return;
     const a = ACTIONS.find((x) => x.id === b.dataset.id);
-    earn(a.cat, a.label, a.amt, a.id, a.cd);
+    if (!state || !canEarn(a)) return;
+    if (sheetSel.has(a.id)) { sheetSel.delete(a.id); $("sheetTip").hidden = true; }
+    else { sheetSel.add(a.id); showSheetTip(a.id); sfx("earn"); }
+    render();
   });
 
   document.querySelectorAll(".btn-round[data-cat]").forEach((btn) => {
@@ -899,6 +925,7 @@
     $("sheetHint").textContent = info.hint;
     document.querySelectorAll("#cats .cat").forEach((c) => c.classList.toggle("on", c.classList.contains(cat)));
     $("customText").value = "";
+    sheetSel.clear();
     lastFocus = document.activeElement;
     sh.hidden = false;
     render();
@@ -914,13 +941,22 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 
   $("feedBtn").addEventListener("click", () => {
+    if (!state || !state.alive) return;
     const cat = $("sheet").dataset.cat;
-    const i = state.tokens.findIndex((t) => t.cat === cat);
-    if (i < 0) return;
+    const acts = [...sheetSel].map((id) => ACTION_BY_ID[id]).filter((a) => a && a.cat === cat && canEarn(a));
+    sheetSel.clear();
+    acts.forEach(earnQuiet);
+    if (acts.length) { groupPush(false); save(); }
+    if (!state.tokens.some((t) => t.cat === cat)) { render(); return; }
     closeSheet();
     showView("home");
     const btn = document.querySelector(`.btn-round[data-cat="${cat}"]`);
-    flyToken(btn, CATS[cat].icon, () => feed(i));
+    flyToken(btn, CATS[cat].icon, () => {
+      const r = feedAll(cat);
+      if (!r) return;
+      const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+      setTimeout(() => toast(`${CATS[cat].icon} ${acts.length ? `Logged ${pl(acts.length, "action")} · ` : `Fed ${pl(r.n, "token")} · `}⭐ +${pl(r.pts, "point")} · +${r.xp} XP`), 400);
+    });
   });
 
   $("customBtn").addEventListener("click", () => {
@@ -982,6 +1018,7 @@
   function showView(name) {
     document.querySelectorAll(".tab").forEach((b) => { b.classList.toggle("on", b.dataset.view === name); if (b.dataset.view === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
+    if (name === "home") requestAnimationFrame(() => renderPetSpot());
     if (name === "home" && state && !state.tour && tourStep < 0) setTimeout(() => { if (state && !state.tour && tourStep < 0) startTour(); }, 500);
   }
 
@@ -1027,6 +1064,8 @@
     s.owned = s.owned || {};
     s.hidden = s.hidden || {};
     s.owned.wpclassic = true;
+    s.owned.cat = true;
+    s.activePet = s.activePet || "cat";
     s.wallpaper = s.wallpaper || null;
     s.days = s.days || {};
     s.streak = s.streak || 0;
@@ -2271,7 +2310,7 @@
     const moods = days.filter((r) => r.mood).map((r) => r.mood);
     const avgMood = moods.length ? moods.reduce((a, b) => a + b, 0) / moods.length : 0;
     const top = Object.entries(state.actCounts).filter(([id]) => ACTION_BY_ID[id]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => ACTION_BY_ID[id].label);
-    const pets = SHOP.filter((x) => x.cat === "pet" && state.owned[x.id]).length;
+    const pets = SHOP.filter((x) => x.cat === "pet" && x.price > 0 && state.owned[x.id]).length;
     const lessons = Object.values(state.lessons).filter((l) => l.passed).length;
     return { days: gameDays() + 1, best: state.bestStreak, balancedDays, avgMood, top, pets, lessons, level: levelInfo().lvl, fed: state.stats.fed };
   }
@@ -2433,7 +2472,7 @@
     return {
       name: state.name, major: state.major, look: state.look, level: levelInfo().lvl, streak: streakNow(), home: homeTier(), year: yearLabel(),
       items: [...document.querySelectorAll("#scene [data-item].on")].map((el) => el.dataset.item),
-      wk: weekStart(), bw: weekBalanced(), bd: balancedKeys(60), wp: state.wallpaper || "",
+      wk: weekStart(), bw: weekBalanced(), bd: balancedKeys(60), wp: state.wallpaper || "", ap: activePet(),
     };
   }
   function yearLabel() { try { return yearFor(gameDays()).name; } catch { return ""; } }
@@ -2494,6 +2533,9 @@
     room.querySelectorAll("[tabindex]").forEach((el) => { el.removeAttribute("tabindex"); el.removeAttribute("role"); });
     room.setAttribute("data-home", snap.home);
     paintWall(room, snap.wp);
+    // older snapshots have no chosen pet: use the first pet in their room, or the cat
+    const ap = snap.ap || PET_IDS.find((id) => id !== "cat" && snap.items.includes(id)) || "cat";
+    showOnlyPet(room, ap, (sid) => snap.items.includes(sid));
     room.setAttribute("aria-label", `${snap.name}'s room`);
     const sent = (state.giftsSent || {})[code] === dateKey();
     const st = friendView.study && friendView.study.endsAt > Date.now() ? friendView.study : null, buddy = buddyStreak(snap.bd);
@@ -2503,6 +2545,7 @@
       ${st ? `<div class="coop-on">📚 ${esc(snap.name)} is studying until ${new Date(st.endsAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}${st.members.length ? ` with ${esc(st.members.join(", "))}` : ""} <button class="claim" data-join="${code}">Join</button></div>` : ""}
       <div class="opts"><button class="claim" id="sendGift" ${sent ? "disabled" : ""}>${sent ? "💌 Gift sent today" : `💌 Send a gift (+${FRIEND_GIFT} ⭐ for them)`}</button><button class="chip" id="visitClose">Back home</button></div>`;
     $("visit").hidden = false;
+    if (ap !== "none") placePet($("visitBody").querySelector(".visit-room > svg"), ap, $("visitBody").querySelector(".visit-pet svg"));
   }
   async function sendFriendGift() {
     if (!friendView) return;
@@ -2587,7 +2630,7 @@
       timers: days.reduce((n, r) => n + (r.timers || 0), 0),
       moods: days.filter((r) => r.mood).length,
       owned: SHOP.filter((x) => state.owned[x.id] && x.price > 0).length,
-      pets: SHOP.filter((x) => x.cat === "pet" && state.owned[x.id]).length,
+      pets: SHOP.filter((x) => x.cat === "pet" && x.price > 0 && state.owned[x.id]).length,
       lessons: Object.values(state.lessons).filter((l) => l.passed).length,
     };
   }
@@ -2824,6 +2867,82 @@
     const id = b.dataset.wall;
     state.wallpaper = id === "wpclassic" ? null : id;
     sfx("claim"); save(); render();
+  });
+
+  // ================= One pet at a time, right next to your student =================
+  // Every pet's art is wrapped in its own group inside one pet layer. Only the chosen pet is shown,
+  // and its group is moved and scaled so the pet stands (or flies) beside the student.
+  const PET_IDS = ["cat", ...SHOP.filter((x) => x.cat === "pet" && x.price > 0).map((x) => x.id)];
+  const FLYING_PETS = new Set(["parakeet", "dragon"]);
+  // the pets were drawn at different sizes for different spots in the room: even them out next to the student
+  const PET_SIZE = { cat: 1, goldfish: 1.25, hamster: 1.05, bunny: 1, puppy: 1, snail: 1.45, parakeet: 1.2, turtle: 1.5, owl: 1.3, dragon: 1 };
+  const petBoxes = {};
+  function petEl(root, id) { return root.querySelector(id === "cat" ? '[data-pet="cat"]' : `[data-item="${id}"]`); }
+  function setupPetLayer(root, before) {
+    const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    layer.setAttribute("class", "pet-layer");
+    before.parentNode.insertBefore(layer, before);
+    for (const id of PET_IDS) {
+      const el = petEl(root, id);
+      if (!el) continue;
+      const spot = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      spot.setAttribute("class", "pet-spot");
+      spot.dataset.spot = id;
+      layer.appendChild(spot);
+      spot.appendChild(el);
+    }
+    return layer;
+  }
+  setupPetLayer($("scene"), $("eventBanner"));
+  function activePet() { return state && (state.activePet === "cat" || state.owned[state.activePet] || state.activePet === "none") ? state.activePet : "cat"; }
+  // show only one pet; `ownedItems` decides which item-pets are drawn at all
+  function showOnlyPet(root, id, isOwned) {
+    root.querySelectorAll(".pet-spot").forEach((spot) => {
+      const sid = spot.dataset.spot, on = sid === id && (sid === "cat" || isOwned(sid));
+      spot.style.display = on ? "" : "none";
+      const el = petEl(spot, sid);
+      if (sid !== "cat" && el) el.classList.toggle("on", on);
+    });
+  }
+  // move the pet next to the character element `charEl`, measured on screen
+  function placePet(svg, id, charEl) {
+    const spot = svg.querySelector(`.pet-spot[data-spot="${id}"]`);
+    if (!spot || !charEl) return;
+    const el = petEl(spot, id);
+    if (!petBoxes[id]) {
+      const b = el.getBBox();
+      if (!b.width || !b.height) return;
+      petBoxes[id] = { x: b.x, y: b.y, w: b.width, h: b.height };
+    }
+    const ctm = svg.getScreenCTM(), cr = charEl.getBoundingClientRect(), sr = svg.getBoundingClientRect();
+    if (!ctm || !cr.width || !sr.width) return;
+    const inv = ctm.inverse(), toScene = (x, y) => new DOMPoint(x, y).matrixTransform(inv);
+    // the character art doesn't fill its box: trim the sides and use the feet as the floor line
+    const left = toScene(cr.left + cr.width * 0.16, 0).x, right = toScene(cr.right - cr.width * 0.16, 0).x;
+    const top = toScene(0, cr.top).y, feet = toScene(0, cr.bottom - cr.height * 0.03).y, charH = feet - top;
+    const visL = toScene(sr.left, 0).x + 3, visR = toScene(sr.right, 0).x - 3;
+    const box = petBoxes[id], fly = FLYING_PETS.has(id);
+    const s = Math.max(0.5, Math.min(3, (charH / 110) * (PET_SIZE[id] || 1))), w = box.w * s;
+    let x = right + 1;
+    if (x + w > visR) x = left - 1 - w;   // no room on the right: stand on the left
+    x = Math.max(visL, Math.min(visR - w, x));
+    const bottom = fly ? feet - charH * 0.42 : feet;
+    spot.setAttribute("transform", `translate(${x.toFixed(2)} ${bottom.toFixed(2)}) scale(${s.toFixed(3)}) translate(${(-box.x).toFixed(2)} ${(-(box.y + box.h)).toFixed(2)})`);
+  }
+  function renderPetSpot() {
+    if (!state) return;
+    const id = activePet();
+    showOnlyPet($("scene"), id, (sid) => !!state.owned[sid]);
+    if (id !== "none") placePet($("scene"), id, $("pet"));
+  }
+  addEventListener("resize", () => renderPetSpot());
+  $("shopGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-showpet]");
+    if (!b || !state) return;
+    const id = b.dataset.showpet;
+    state.activePet = activePet() === id ? "none" : id;
+    sfx("claim"); save(); render();
+    if (state.activePet !== "none") { const R = PET_REACT[id]; toast(`${R.icon} The ${R.name.toLowerCase()} is hanging out with ${state.name}!`); }
   });
 
   // ---------- First-run tour ----------

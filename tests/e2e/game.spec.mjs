@@ -18,13 +18,13 @@ async function newStudent(page, name = "Connor") {
   return errors;
 }
 
-test("earn a token, feed it and see the meter rise", async ({ page }) => {
+test("log an action and see the meter rise", async ({ page }) => {
   const errors = await newStudent(page);
   await setState(page, "s.meters.health = 40");
   await page.reload();
   await page.click('.btn-round[data-cat="health"]');
   await page.click('.act[data-id="water"]');
-  await expect(page.locator('.btn-round[data-cat="health"] .count')).toHaveText("1");
+  await expect(page.locator("#feedBtn")).toContainText("Log & feed 1 action");
   await page.click("#feedBtn");
   await expect.poll(async () => (await getState(page)).meters.health).toBeGreaterThan(40);
   expect((await getState(page)).points).toBeGreaterThan(50);
@@ -35,7 +35,30 @@ test("daily limits stop repeats of the same action", async ({ page }) => {
   await newStudent(page);
   await page.click('.btn-round[data-cat="study"]');
   await page.click('.act[data-id="plan"]');
+  await page.click("#feedBtn");
+  await page.click('.btn-round[data-cat="study"]');
   await expect(page.locator('.act[data-id="plan"]')).toBeDisabled();
+});
+
+test("several actions are logged and fed with one tap", async ({ page }) => {
+  await newStudent(page);
+  await setState(page, "s.meters.health = 20; s.tokens = [{ cat: 'health', amt: 18, label: 'Workout ✓' }]");
+  await page.reload();
+  await page.click('.btn-round[data-cat="health"]');
+  for (const id of ["water", "outside", "break"]) await page.click(`.act[data-id="${id}"]`);
+  await page.click('.act[data-id="break"]'); // tap again to unselect
+  await expect(page.locator(".act.sel")).toHaveCount(2);
+  await expect(page.locator("#feedBtn")).toContainText("Log & feed 2 actions + 1 token");
+  const amts = await page.evaluate(() => ["water", "outside"].map((id) => Number(document.querySelector(`.act[data-id="${id}"]`).dataset.amt)));
+  await page.click("#feedBtn");
+  await expect.poll(async () => (await getState(page)).tokens.length).toBe(0);
+  const s = await getState(page);
+  expect(Math.round(s.meters.health)).toBe(20 + 18 + amts[0] + amts[1]);
+  const day = Object.values(s.days).pop();
+  expect(day.acts.water).toBe(1);
+  expect(day.acts.outside).toBe(1);
+  expect(day.acts.break || 0).toBe(0);
+  expect(s.stats.fed).toBe(3);
 });
 
 test("schedule adds a class quest and a class nudge", async ({ page }) => {
@@ -209,4 +232,44 @@ test("wallpapers can be bought, switched and are seen by visiting friends", asyn
   await friend.goto("/?dorm=" + code);
   await expect(friend.locator("#visit")).toBeVisible();
   expect(await friend.evaluate(() => document.querySelector("#visitBody .wall").style.fill)).toContain("wpG-wpbrick");
+});
+
+test("only one pet shows, right next to the student, and friends see the same pet", async ({ page, browser }) => {
+  await newStudent(page);
+  const shown = () => page.evaluate(() => [...document.querySelectorAll("#scene .pet-spot")].filter((e) => e.style.display !== "none").map((e) => e.dataset.spot));
+  expect(await shown()).toEqual(["cat"]);
+  await setState(page, "s.points = 1000");
+  await page.reload();
+  await page.click('.tab[data-view="shop"]');
+  await page.click('[data-shop="pet"]');
+  await page.click('[data-buy="puppy"]');
+  await page.click('[data-buy="bunny"]');
+  expect(await shown()).toEqual(["bunny"]);
+  await page.click('[data-showpet="puppy"]');
+  expect(await shown()).toEqual(["puppy"]);
+  await expect(page.locator('[data-showpet="puppy"]')).toHaveText("Out with you ✓");
+  // the pet stands beside the student, touching the same floor line
+  await page.click('.tab[data-view="home"]');
+  await page.waitForTimeout(100);
+  const near = await page.evaluate(() => {
+    const p = document.querySelector('#scene .pet-spot[data-spot="puppy"]').getBoundingClientRect(), c = document.getElementById("pet").getBoundingClientRect();
+    return { gap: Math.min(Math.abs(p.left - c.right), Math.abs(c.left - p.right)), floor: Math.abs(p.bottom - c.bottom), h: c.height };
+  });
+  expect(near.gap).toBeLessThan(near.h * 0.25);
+  expect(near.floor).toBeLessThan(near.h * 0.12);
+  // tap again to put the pet away
+  await page.click('.tab[data-view="shop"]');
+  await page.click('[data-showpet="puppy"]');
+  expect(await shown()).toEqual([]);
+  await page.click('[data-showpet="puppy"]');
+
+  await page.click('.tab[data-view="today"]');
+  await page.click("#makeDorm");
+  await expect(page.locator("#friendsCard b.code")).toHaveText(/^[A-Z2-9]{6}$/);
+  const code = (await getState(page)).dorm.code;
+  const friend = await (await browser.newContext()).newPage();
+  await newStudent(friend, "Maya");
+  await friend.goto("/?dorm=" + code);
+  await expect(friend.locator("#visit")).toBeVisible();
+  expect(await friend.evaluate(() => [...document.querySelectorAll("#visitBody .pet-spot")].filter((e) => e.style.display !== "none").map((e) => e.dataset.spot))).toEqual(["puppy"]);
 });
