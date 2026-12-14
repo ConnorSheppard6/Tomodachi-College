@@ -493,9 +493,10 @@
   body { padding: 0; overflow: hidden; display: block; min-height: 0; }
   .hero { display: none; }
   .layout { position: fixed; inset: 0; display: block; max-width: none; width: auto; }
-  #deviceWrap { position: absolute; left: 50%; top: 50%; width: 400px; padding: 62px 0 26px; transform: translate(-50%, -50%); transform-origin: center; }
-  .device, .device { width: 400px; margin-top: 0; }
-  @media (max-width: 760px) { .device { padding: 44px 26px 26px; } }
+  #deviceWrap { position: absolute; left: 50%; top: 50%; width: 460px; padding: 62px 0 26px; transform: translate(-50%, -50%); transform-origin: center; }
+  /* wider egg with a lower screen so the faceplate sits fully inside the curved shell */
+  .device, .device { width: 460px; margin-top: 0; padding: 80px 56px 34px; border-radius: 50% 50% 46% 46% / 36% 36% 30% 30%; }
+  @media (max-width: 760px) { .device { padding: 80px 56px 34px; } }
   .screen { height: 448px; grid-template-rows: minmax(0, 1fr); }
   .screen > .view.active { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 2px; }
 </style>
