@@ -16,7 +16,21 @@ Digital College student you care for through real world actions.
 - Needs drain at a quarter speed from 11pm to 7am (sleep mode).
 - Survive a week per year: Freshman → Sophomore → Junior → Senior → Graduate (day 28).
 
-Tokens are small (+5 to +15), so keeping your student healthy takes several real actions in every category each day. Each action has a cooldown so tokens stay tied to real effort.
+Tokens are small (+5 to +15), so keeping your student healthy takes several real actions in every category each day. Each action has a cooldown and a daily limit, so a balanced day beats grinding one thing:
+
+| 📚 Study/Work | 💬 Social | 🍎 Health (body, mind, rest) |
+|---|---|---|
+| Went to class +12 (4/day) | Shared a meal with friends +12 (2/day) | Slept 7–9 hours +15 (1/day) |
+| Focused study block +10 (5/day) | Quality time, phones away +12 (1/day) | Exercised or played a sport +12 (1/day) |
+| Finished an assignment +15 (3/day) | Called or visited family +10 (1/day) | Ate a balanced meal +8 (3/day) |
+| Office hours / tutoring +10 (2/day) | Club, team or campus event +15 (1/day) | Drank a glass of water +5 (6/day) |
+| Worked a shift +15 (1/day) | Checked in on a friend +5 (3/day) | Walked or got outside +8 (2/day) |
+| Planned tomorrow +5 (1/day) | Helped someone out +10 (2/day) | Took a real break +5 (3/day) |
+| | | Meditated, journaled or therapy +10 (1/day) |
+| | | Did a hobby just for fun +10 (1/day) |
+| | | Stopped working on time +8 (1/day) |
+
+Typing in something else gives +8, up to 3 times per category a day. Your student also speaks up if a day gets lopsided, like lots of work and no breaks.
 
 ## Daily features (📅 Today tab)
 - **Streak** 🔥: a day counts when you log at least one action in every category. Streak Freezes 🧊 (Shop → Boosts, or mystery gifts) save it if you miss a day.

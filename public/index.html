@@ -767,6 +767,9 @@
   .scene .poked.cat { animation: catstretch 1.2s ease-in-out; }
   .scene .poked .tail { animation-duration: .3s; }
   @keyframes catstretch { 0%, 100% { transform: scale(1, 1); } 35%, 65% { transform: scale(1.14, .9); } }
+
+  .act .count-today { font-size: .66rem; font-weight: 900; color: #8a7383; margin-left: 4px; }
+  .act .count-today:empty { display: none; }
 </style>
 </head>
 <body>
@@ -1182,7 +1185,7 @@
         <input id="customText" maxlength="40" placeholder="Something else you did…">
         <button class="cta" id="customBtn">Log</button>
       </div>
-      <p class="footnote">Each action has a cooldown so tokens stay tied to real effort. Be honest, they can tell. 😉</p>
+      <p class="footnote">Each action has a cooldown and a daily limit, so a balanced day beats grinding one thing. Be honest, they can tell. 😉</p>
     </div>
   </div>
 
@@ -1249,28 +1252,40 @@
   const CATS = {
     study:  { label: "Study/Work", icon: "📚", color: "var(--study)",  decay: 2.5, hint: "classes, homework, your job" },
     social: { label: "Social",     icon: "💬", color: "var(--social)", decay: 2.0, hint: "friends, family, community" },
-    health: { label: "Health",     icon: "🍎", color: "var(--health)", decay: 2.5, hint: "body and mind" },
+    health: { label: "Health",     icon: "🍎", color: "var(--health)", decay: 2.5, hint: "body, mind and rest" },
   };
 
   // cooldown in minutes
+  // Real-life actions, built around a balanced college day.
+  // amt = meter boost, cd = minutes before it can be logged again, max = times per day.
   const ACTIONS = [
-    { id: "class",     cat: "study",  label: "Went to class",          amt: 12, cd: 60 },
-    { id: "study30",   cat: "study",  label: "Studied 30 min",         amt: 10, cd: 30 },
-    { id: "assign",    cat: "study",  label: "Finished an assignment", amt: 15, cd: 60 },
-    { id: "office",    cat: "study",  label: "Office hours / tutoring", amt: 10, cd: 120 },
-    { id: "shift",     cat: "study",  label: "Worked a shift",         amt: 12, cd: 240 },
-    { id: "meal",      cat: "social", label: "Ate with friends",       amt: 12, cd: 120 },
-    { id: "family",    cat: "social", label: "Called family",          amt: 10, cd: 240 },
-    { id: "club",      cat: "social", label: "Club or campus event",   amt: 15, cd: 180 },
-    { id: "text",      cat: "social", label: "Checked in on a friend", amt: 5, cd: 30 },
-    { id: "help",      cat: "social", label: "Helped someone out",     amt: 10, cd: 60 },
-    { id: "exercise",  cat: "health", label: "Exercised",              amt: 12, cd: 180 },
-    { id: "sleep",     cat: "health", label: "Slept 7+ hours",         amt: 15, cd: 720 },
-    { id: "food",      cat: "health", label: "Ate a real meal",        amt: 8, cd: 120 },
-    { id: "water",     cat: "health", label: "Drank water",            amt: 5, cd: 45 },
-    { id: "mind",      cat: "health", label: "Meditated / journaled",  amt: 10, cd: 120 },
-    { id: "outside",   cat: "health", label: "Walk outside",           amt: 8, cd: 60 },
+    // Study / Work: show up, do focused work, then stop
+    { id: "class",    cat: "study",  label: "Went to class",                amt: 12, cd: 60,  max: 4 },
+    { id: "study30",  cat: "study",  label: "Focused study block (30+ min)", amt: 10, cd: 45,  max: 5 },
+    { id: "assign",   cat: "study",  label: "Finished an assignment",       amt: 15, cd: 60,  max: 3 },
+    { id: "office",   cat: "study",  label: "Office hours / tutoring",      amt: 10, cd: 120, max: 2 },
+    { id: "shift",    cat: "study",  label: "Worked a shift",               amt: 15, cd: 240, max: 1 },
+    { id: "plan",     cat: "study",  label: "Planned tomorrow / to-do list", amt: 5, cd: 600, max: 1 },
+    // Social: real connection, not just scrolling
+    { id: "meal",     cat: "social", label: "Shared a meal with friends",   amt: 12, cd: 120, max: 2 },
+    { id: "quality",  cat: "social", label: "Quality time, phones away",    amt: 12, cd: 180, max: 1 },
+    { id: "family",   cat: "social", label: "Called or visited family",     amt: 10, cd: 240, max: 1 },
+    { id: "club",     cat: "social", label: "Club, team or campus event",   amt: 15, cd: 180, max: 1 },
+    { id: "text",     cat: "social", label: "Checked in on a friend",       amt: 5,  cd: 60,  max: 3 },
+    { id: "help",     cat: "social", label: "Helped someone out",           amt: 10, cd: 120, max: 2 },
+    // Health: body and mind, including rest and boundaries
+    { id: "sleep",    cat: "health", label: "Slept 7–9 hours",              amt: 15, cd: 720, max: 1 },
+    { id: "exercise", cat: "health", label: "Exercised or played a sport",  amt: 12, cd: 180, max: 1 },
+    { id: "food",     cat: "health", label: "Ate a balanced meal",          amt: 8,  cd: 180, max: 3 },
+    { id: "water",    cat: "health", label: "Drank a glass of water",       amt: 5,  cd: 60,  max: 6 },
+    { id: "outside",  cat: "health", label: "Walked or got outside",        amt: 8,  cd: 90,  max: 2 },
+    { id: "break",    cat: "health", label: "Took a real break",            amt: 5,  cd: 90,  max: 3 },
+    { id: "mind",     cat: "health", label: "Meditated, journaled or therapy", amt: 10, cd: 180, max: 1 },
+    { id: "hobby",    cat: "health", label: "Did a hobby just for fun",     amt: 10, cd: 240, max: 1 },
+    { id: "logoff",   cat: "health", label: "Stopped working on time",      amt: 8,  cd: 720, max: 1 },
   ];
+  const ACTION_BY_ID = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
+  const CUSTOM_MAX = 3; // custom entries per category per day
   const CUSTOM_AMT = 8, CUSTOM_CD = 30; // token sizes are small on purpose: it takes many real actions a day
 
   const YEARS = [
@@ -1583,12 +1598,15 @@
   function earn(cat, label, amt, cdKey, cdMin) {
     if (!state || !state.alive) return;
     const now = Date.now();
+    const done = dayRec().acts[cdKey] || 0;
+    const max = ACTION_BY_ID[cdKey] ? ACTION_BY_ID[cdKey].max : CUSTOM_MAX;
+    if (done >= max) { toast("That's plenty of that for today. Balance it out with something else! ⚖️"); return; }
+    if (state.tokens.length >= 12) { toast("You're holding 12 tokens! Feed your student first."); return; }
     if (cdKey) {
       const until = state.cooldowns[cdKey] || 0;
       if (until > now) { toast(`Cooldown: try again in ${fmtWait(until - now)}`); return; }
       state.cooldowns[cdKey] = now + (cdMin * MIN) / SPEED;
     }
-    if (state.tokens.length >= 12) { toast("You're holding 12 tokens! Feed your student first."); return; }
     state.tokens.push({ cat, amt, label });
     state.stats.earned++;
     addLog(CATS[cat].icon, label, `+${amt} token`);
@@ -1828,11 +1846,14 @@
 
     // action buttons + cooldowns
     const now = Date.now();
+    const todayActs = dayRec().acts;
     document.querySelectorAll(".act").forEach((b) => {
+      const a = ACTION_BY_ID[b.dataset.id];
       const until = state.cooldowns[b.dataset.id] || 0;
-      const cooling = until > now;
-      b.disabled = cooling || !state.alive;
-      b.querySelector(".plus").textContent = cooling ? `⏳ ${fmtWait(until - now)}` : `+${b.dataset.amt}`;
+      const cooling = until > now, done = todayActs[a.id] || 0, full = done >= a.max;
+      b.disabled = cooling || full || !state.alive;
+      b.querySelector(".plus").textContent = full ? "✓ today" : cooling ? `⏳ ${fmtWait(until - now)}` : `+${a.amt}`;
+      b.querySelector(".count-today").textContent = a.max > 1 && done && !full ? `${done}/${a.max}` : "";
     });
 
     // stats
@@ -1898,7 +1919,7 @@
         <h3>${info.icon} ${info.label} <small>${info.hint}</small></h3>
         <div class="actions">
           ${ACTIONS.filter((a) => a.cat === c).map((a) =>
-            `<button class="act" data-id="${a.id}" data-amt="${a.amt}">${a.label}<span class="plus">+${a.amt}</span></button>`).join("")}
+            `<button class="act" data-id="${a.id}" data-amt="${a.amt}">${a.label}<span class="count-today"></span><span class="plus">+${a.amt}</span></button>`).join("")}
         </div>
       </div>`).join("");
   }
@@ -2177,8 +2198,12 @@
     { id: "q-water",   k: "act", act: "water",   n: 3, text: "Drink water 3 times 💧" },
     { id: "q-walk",    k: "act", act: "outside", n: 1, text: "Take a walk outside 🌳" },
     { id: "q-friends", k: "act", act: "text",    n: 2, text: "Check in on 2 friends 💬" },
-    { id: "q-study30", k: "act", act: "study30", n: 2, text: "Study 30 min, twice 📚" },
-    { id: "q-meals",   k: "act", act: "food",    n: 2, text: "Eat 2 real meals 🍽️" },
+    { id: "q-study30", k: "act", act: "study30", n: 2, text: "Do 2 focused study blocks 📚" },
+    { id: "q-meals",   k: "act", act: "food",    n: 2, text: "Eat 2 balanced meals 🍽️" },
+    { id: "q-break",   k: "act", act: "break",   n: 1, text: "Take a real break ☕" },
+    { id: "q-plan",    k: "act", act: "plan",    n: 1, text: "Plan tomorrow 📝" },
+    { id: "q-logoff",  k: "act", act: "logoff",  n: 1, text: "Stop working on time 🌙" },
+    { id: "q-hobby",   k: "act", act: "hobby",   n: 1, text: "Do something just for fun 🎨" },
     { id: "q-mind",    k: "act", act: "mind",    n: 1, text: "Meditate or journal 🧘" },
     { id: "q-fed",     k: "fed", n: 4, text: "Feed your student 4 tokens" },
     { id: "q-bal",     k: "balanced", n: 1, text: "Log something in every category" },
@@ -2362,6 +2387,10 @@
     if (claimable()) out.push("A quest is ready to claim! 🎯");
     if (!dayRec().mood) out.push("How are you feeling today? Check in with me 💭");
     if (state.timer) out.push("We've got this! Stay focused 💪");
+    const td = dayRec();
+    if (td.study >= 7 && td.study >= (td.social + td.health) * 2) out.push("That's a LOT of work today… maybe take a break? ☕");
+    if (td.study >= 4 && !td.health) out.push("Let's eat something and drink some water too 🍎");
+    if (td.social >= 5 && !td.study) out.push("Fun day! Maybe one study block later? 📚");
     for (const c in CATS) {
       const last = state.lastCat[c];
       if (!last) continue;
@@ -2549,8 +2578,8 @@
     const fav = (Object.keys(state.actCounts).length ? byUse : ["water", "study30", "text", "outside"].map((id) => ACTIONS.find((a) => a.id === id))).slice(0, 4);
     const now = Date.now();
     $("quickLog").innerHTML = fav.map((a) => {
-      const until = state.cooldowns[a.id] || 0;
-      return `<button class="chip ql" data-ql="${a.id}" ${until > now || !state.alive ? "disabled" : ""}>${CATS[a.cat].icon} ${a.label}${until > now ? ` ⏳${fmtWait(until - now)}` : ""}</button>`;
+      const until = state.cooldowns[a.id] || 0, full = (r.acts[a.id] || 0) >= a.max;
+      return `<button class="chip ql" data-ql="${a.id}" ${until > now || full || !state.alive ? "disabled" : ""}>${CATS[a.cat].icon} ${a.label}${full ? " ✓" : until > now ? ` ⏳${fmtWait(until - now)}` : ""}</button>`;
     }).join("");
 
     // app card
