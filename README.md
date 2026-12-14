@@ -8,20 +8,38 @@ Digital College student you care for through real world actions.
   - 💬 **Social**: friends, family, community
   - 🍎 **Health**: physical and mental
 - Press the 📚 Study, 💬 Social or 🍎 Health button on the bottom of the device to open that category.
-  - Log something you really did to earn a token of that kind.
+  - Log something you really did to earn a token of that kind, or start a ⏱️ timer (25-min focus, 15-min workout, 30-min phone-free hangout) that awards a +35 token when it finishes.
   - Press **Feed** to give a token to your student. The badge on each button shows how many you have.
   - After eating, your student acts it out: 📚 reads a book and gets an idea, 💬 waves hello, 🍎 does jumping jacks.
-- Every token you feed also earns ⭐ points (new students start with 50). Spend them in the 🛍️ **Shop** on furniture for the room, new styles (sunglasses, cat ears, flower crown, royal crown) and pets (goldfish, hamster, bunny, puppy). Bought items can be shown or hidden anytime.
-- If any need hits zero, ❤️ Vitality starts dropping. At zero Vitality your student burns out.
+- Feeding earns ⭐ points and XP (new students start with 50 points). Level up for bonus points.
+- If any need hits zero, ❤️ Vitality starts dropping. At zero your student burns out and can recover at the health center: you keep your room, pets and style, but lose your streak and some points.
+- Needs drain at a quarter speed from 11pm to 7am (sleep mode).
 - Survive a week per year: Freshman → Sophomore → Junior → Senior → Graduate (day 28).
 
-Each action has a cooldown so tokens stay tied to real effort. Progress is saved in your browser.
+Each action has a cooldown so tokens stay tied to real effort.
+
+## Daily features (📅 Today tab)
+- **Streak** 🔥: a day counts when you log at least one action in every category. Streak Freezes 🧊 (Shop → Boosts, or mystery gifts) save it if you miss a day.
+- **Daily gift**: a 7-day reward chain, with a mystery box on day 7.
+- **Mood check-in**, three rotating **daily quests**, and a weekly quest.
+- **Quick log** for your most-used actions.
+- **Install** as an app and turn on **reminders**.
+- Surprise gifts can drop after feeding, including a rare 😇 Halo. Seasonal items appear in their month (🎅 Santa Hat and snow in December).
+
+## Shop
+Spend ⭐ on furniture (bean bag, rainbow rug, neon heart, mini fridge, trophy), styles (sunglasses, cat ears, flower crown, royal crown), pets (goldfish, hamster, bunny, puppy) and boosts (streak freeze). Owned furniture and pets can be shown or hidden.
+
+## Stats
+Report card, weekly balance GPA and mood strip, sound on/off, and ☁️ **cloud save**: turn it on to get a 12-character code, then enter that code on another device (or on the welcome screen) to load the same student. Without cloud save, progress lives in one browser.
 
 Add `?debug` to the URL to run time 120x faster for testing.
 
 ## Project layout
 - `public/index.html`: the whole game (HTML, CSS and JavaScript in one file)
-- `wrangler.jsonc`: Cloudflare config that serves `public/` from the `tomodachi-college` Worker
+- `public/sw.js`, `public/manifest.webmanifest`, `public/icons/`: installable app (PWA) and offline support
+- `public/fonts/`: bundled Baloo 2 and Nunito fonts (SIL Open Font License)
+- `src/worker.js`: Cloudflare Worker for `/api/save/:code` (cloud save), stored in Workers KV
+- `wrangler.jsonc`: Worker config: serves `public/`, runs the Worker only for `/api/*`, binds the `SAVES` KV namespace
 
 ## Deploy
 If the `tomodachi-college` Worker is connected to this repo (Workers Builds), every push to `main` deploys automatically.

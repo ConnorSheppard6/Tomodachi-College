@@ -1,9 +1,16 @@
 {
-  // Serves the static game in ./public from the "tomodachi-college" Cloudflare Worker.
+  // The "tomodachi-college" Cloudflare Worker: serves the game in ./public and
+  // runs src/worker.js only for /api/* (cloud save, stored in the KV namespace below).
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tomodachi-college",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    { "binding": "SAVES", "id": "8f3bd72268e74f08b6380c6c9f2d5b51" }
+  ]
 }
