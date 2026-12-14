@@ -564,6 +564,46 @@
   @media (prefers-reduced-motion: reduce) {
     .act-study .bob, .act-social .bob, .act-health .bob, .act-social .arm-r, .act-health .arm-l, .act-health .arm-r, .act-study .page { animation: none; }
   }
+
+  /* ================= Shop ================= */
+  .tab { padding: 6px 0 4px; }
+  .points-pill { background: #fff; border-radius: 999px; padding: 3px 10px; font-weight: 900; font-size: .8rem; box-shadow: 0 1px 0 rgba(0,0,0,.1); }
+  .shop-tabs { display: flex; gap: 5px; margin: 8px 0; flex-wrap: wrap; }
+  .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .item-card {
+    background: #fff; border-radius: 14px; padding: 8px 6px 7px; text-align: center; box-shadow: 0 2px 0 rgba(0,0,0,.07);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .item-card.owned { background: #f6fff1; }
+  .item-icon { font-size: 1.6rem; line-height: 1.1; }
+  .item-name { font-size: .72rem; font-weight: 900; }
+  .item-card button {
+    font: inherit; font-size: .7rem; font-weight: 900; border: none; border-radius: 999px; padding: 4px 10px; cursor: pointer; margin-top: 2px;
+  }
+  .buy { background: #f3c24f; color: #5a3d00; box-shadow: 0 2px 0 #c9952a; }
+  .buy:active { transform: translateY(2px); box-shadow: none; }
+  .buy.poor { background: #eee6ea; color: #a08f98; box-shadow: 0 2px 0 #d8ccd2; }
+  .buy.shake { animation: shake .35s; }
+  .own { background: #eef3ea; color: #4e5b48; }
+  .own.on { background: #3fb67a; color: #fff; }
+  .shop-note { font-size: .7rem; color: #6d7b66; margin: 8px 0 2px; text-align: center; }
+  .chip.locked { opacity: .6; }
+
+  .scene [data-item] { display: none; }
+  .scene [data-item].on { display: inline; }
+  .scene .fish { animation: swim 3s ease-in-out infinite alternate; }
+  @keyframes swim { from { transform: translateX(-2px); } to { transform: translateX(4px); } }
+  .scene .bunny { animation: hop 2.6s ease-in-out infinite; }
+  @keyframes hop { 0%, 60%, 100% { transform: translateY(0); } 70% { transform: translateY(-6px); } 80% { transform: translateY(0); } 88% { transform: translateY(-3px); } }
+  .scene .puptail { transform-box: fill-box; transform-origin: 0% 100%; animation: wag .28s ease-in-out infinite alternate; }
+  @keyframes wag { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+  .scene .puppy { animation: pant 1.6s ease-in-out infinite; }
+  @keyframes pant { 50% { transform: translateY(-1px); } }
+  .scene .hamball { animation: rollx 4.5s ease-in-out infinite alternate; }
+  @keyframes rollx { from { transform: translateX(-8px); } to { transform: translateX(5px); } }
+  .scene .ham-roll { transform-box: fill-box; transform-origin: center; animation: rollr 4.5s ease-in-out infinite alternate; }
+  @keyframes rollr { from { transform: rotate(-170deg); } to { transform: rotate(70deg); } }
+  .scene .neon { filter: drop-shadow(0 0 1.5px #ff5fa2) drop-shadow(0 0 4px #ff5fa2); animation: twinkle 3.5s ease-in-out infinite; }
 </style>
 </head>
 <body>
@@ -600,6 +640,7 @@
             <button class="tab" data-view="stats" aria-label="Stats">📊<span class="tl">Stats</span></button>
             <button class="tab" data-view="journal" aria-label="Journal">📓<span class="tl">Journal</span></button>
             <button class="tab" data-view="style" aria-label="Style">👕<span class="tl">Style</span></button>
+            <button class="tab" data-view="shop" aria-label="Shop">🛍️<span class="tl">Shop</span></button>
           </nav>
 
           <!-- Home view -->
@@ -654,6 +695,10 @@
                 <line x1="43" y1="28" x2="43" y2="84" stroke="#fff" stroke-width="2.5"/>
                 <line x1="12" y1="56" x2="74" y2="56" stroke="#fff" stroke-width="2.5"/>
                 <rect x="8" y="84" width="70" height="5" rx="2.5" fill="#fff"/>
+                <!-- shop: goldfish bowl on the sill -->
+                <g data-item="goldfish"><circle cx="27" cy="77" r="7.5" fill="#bfe6ff" opacity=".9" stroke="#fff" stroke-width="1.2"/>
+                  <rect x="21" y="68.5" width="12" height="3" rx="1.5" fill="#fff"/><path d="M20 80 q7 4 14 0" stroke="#7cc4ff" stroke-width="1" fill="none"/>
+                  <g class="fish"><ellipse cx="26" cy="77" rx="3" ry="2" fill="#ff9f43"/><path d="M23.5 77 l-3 -2 v4z" fill="#ff9f43"/><circle cx="27.5" cy="76.5" r=".6" fill="#2a1d17"/></g></g>
                 <path d="M5 24 Q16 56 9 90 L2 90 L2 24 Z" fill="#f6a6c4"/>
                 <path d="M81 24 Q70 56 77 90 L84 90 L84 24 Z" fill="#f6a6c4"/>
                 <rect x="0" y="21" width="86" height="4" rx="2" fill="#b7708e"/>
@@ -702,11 +747,25 @@
                   <path d="M43 132 q1 1 2 0 M47 132 q1 1 2 0" stroke="#3a3a46" stroke-width=".8" fill="none"/>
                   <g class="cat-z" fill="#7d7f8c" font-weight="900" font-family="sans-serif"><text x="50" y="122" font-size="6">z</text></g>
                 </g>
+                <!-- shop: bean bag -->
+                <g data-item="beanbag"><path d="M0 198 Q-3 171 22 169 Q47 168 50 190 Q51 203 25 204 Q2 204 0 198Z" fill="#9b6cf0"/>
+                  <ellipse cx="23" cy="181" rx="15" ry="6" fill="#b48cf5"/><path d="M8 196 q14 4 34 -2" stroke="#7f55d9" stroke-width="1.4" fill="none"/></g>
                 <!-- slippers -->
                 <g fill="#f6a6c4"><ellipse cx="74" cy="182" rx="5" ry="2.6"/><ellipse cx="84" cy="185" rx="5" ry="2.6"/></g>
                 <!-- rug -->
                 <ellipse cx="130" cy="197" rx="74" ry="13" fill="#f6b8cf"/>
                 <ellipse cx="130" cy="197" rx="62" ry="8.5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".85"/>
+                <!-- shop: rainbow rug -->
+                <g data-item="rainbowrug"><ellipse cx="130" cy="197" rx="74" ry="13" fill="#ff8fab"/><ellipse cx="130" cy="197" rx="63" ry="11" fill="#ffd166"/>
+                  <ellipse cx="130" cy="197" rx="52" ry="9" fill="#b8f2a0"/><ellipse cx="130" cy="197" rx="41" ry="7" fill="#7bdff2"/><ellipse cx="130" cy="197" rx="30" ry="5" fill="#c3a6ff"/></g>
+                <!-- shop: bunny -->
+                <g data-item="bunny"><g class="bunny">
+                  <circle cx="70" cy="199" r="2.2" fill="#fff"/>
+                  <ellipse cx="63" cy="200" rx="8" ry="6" fill="#fff" stroke="#e6dce2" stroke-width=".7"/>
+                  <ellipse cx="54" cy="184" rx="1.9" ry="5.5" fill="#fff" stroke="#e6dce2" stroke-width=".7"/><ellipse cx="58.5" cy="184" rx="1.9" ry="5.5" fill="#fff" stroke="#e6dce2" stroke-width=".7"/>
+                  <ellipse cx="54" cy="184" rx=".8" ry="3.5" fill="#ffc2d4"/><ellipse cx="58.5" cy="184" rx=".8" ry="3.5" fill="#ffc2d4"/>
+                  <circle cx="56" cy="194" r="5.2" fill="#fff" stroke="#e6dce2" stroke-width=".7"/>
+                  <circle cx="54.3" cy="193.4" r=".9" fill="#333"/><circle cx="52" cy="195.6" r=".8" fill="#ff9aa8"/></g></g>
                 <!-- desk -->
                 <rect x="184" y="124" width="80" height="6" rx="2" fill="#a7744f"/>
                 <rect x="190" y="130" width="6" height="28" fill="#8c5f3f"/>
@@ -720,11 +779,36 @@
                 <rect x="244" y="121" width="13" height="3" rx="1.5" fill="#555a66"/>
                 <line x1="250" y1="121" x2="246" y2="104" stroke="#555a66" stroke-width="2.4" stroke-linecap="round"/>
                 <path d="M238 106 L252 98 L256 108 Z" fill="#f3c24f"/>
+                <!-- shop: trophy on shelf -->
+                <g data-item="trophy"><rect x="225" y="73" width="8" height="3" rx="1" fill="#c9982a"/><rect x="228" y="69" width="2" height="4" fill="#e8b93a"/>
+                  <path d="M224 61 h10 v3 a5 5 0 0 1 -10 0z" fill="#f3c24f"/><path d="M224 62 q-3 0 -2 3 q1 2 3 1 M234 62 q3 0 2 3 q-1 2 -3 1" stroke="#f3c24f" stroke-width="1.2" fill="none"/></g>
+                <!-- shop: mini fridge -->
+                <g data-item="fridge" transform="translate(-9 0)"><rect x="232" y="148" width="27" height="32" rx="3" fill="#eef6ff" stroke="#b8c7dc"/><line x1="232" y1="159" x2="259" y2="159" stroke="#b8c7dc"/>
+                  <rect x="235" y="151" width="2" height="5" rx="1" fill="#8d92a0"/><rect x="235" y="162" width="2" height="9" rx="1" fill="#8d92a0"/>
+                  <circle cx="251" cy="153" r="2" fill="#f06aa0"/><rect x="246" y="165" width="8" height="6" rx="1" fill="#ffd166"/><circle cx="244" cy="174" r="1.8" fill="#4f8ff7"/></g>
+                <!-- shop: puppy -->
+                <g data-item="puppy"><g class="puppy">
+                  <path class="puptail" d="M210 191 q7 -3 6 -10" stroke="#c98d52" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="201" cy="193" rx="12" ry="9" fill="#e0a868"/>
+                  <ellipse cx="197" cy="201" rx="4" ry="2.4" fill="#f3cfa0"/><ellipse cx="206" cy="201" rx="4" ry="2.4" fill="#f3cfa0"/>
+                  <circle cx="192" cy="181" r="8.5" fill="#e0a868"/><ellipse cx="192" cy="185" rx="4.5" ry="3.2" fill="#f3cfa0"/>
+                  <ellipse cx="184.5" cy="182" rx="3" ry="6.5" fill="#a0673a" transform="rotate(12 184.5 182)"/><ellipse cx="199.5" cy="182" rx="3" ry="6.5" fill="#a0673a" transform="rotate(-12 199.5 182)"/>
+                  <circle cx="189.3" cy="179.6" r="1.2" fill="#2a1d17"/><circle cx="194.7" cy="179.6" r="1.2" fill="#2a1d17"/>
+                  <ellipse cx="192" cy="183.6" rx="1.7" ry="1.2" fill="#3a2a22"/><path d="M191 186 q1 3.5 2 0z" fill="#ff8fab"/></g></g>
+                <!-- shop: hamster ball -->
+                <g data-item="hamster"><g transform="translate(-16 0)"><g class="hamball">
+                  <ellipse cx="238" cy="209" rx="8" ry="2" fill="rgba(0,0,0,.12)"/>
+                  <ellipse cx="238" cy="203" rx="5.5" ry="4" fill="#e7a35a"/><ellipse cx="236" cy="204" rx="3" ry="2.4" fill="#fff3df"/>
+                  <circle cx="234.5" cy="199.5" r="1.6" fill="#e7a35a"/><circle cx="235" cy="202" r=".8" fill="#2a1d17"/>
+                  <g class="ham-roll"><circle cx="238" cy="200" r="9.5" fill="rgba(200,235,255,.35)" stroke="#9fd8ff" stroke-width="1.4"/>
+                  <path d="M229 200 h19 M238 191 v19" stroke="#9fd8ff" stroke-width=".8" opacity=".7"/></g></g></g></g>
                 <!-- trash bin -->
                 <g><path d="M203 146 h14 l-2 12 h-10 z" fill="#9aa3b5"/><rect x="202" y="144" width="16" height="3" rx="1.5" fill="#7f889b"/><circle cx="208" cy="143" r="2.4" fill="#fff"/></g>
                 <!-- lighting -->
                 <rect class="night-dim" width="260" height="215" fill="#121844"/>
                 <circle class="lamp-glow" cx="248" cy="110" r="32" fill="url(#glowG)"/>
+                <!-- shop: neon heart (drawn above the night dim so it glows) -->
+                <g data-item="neon"><path class="neon" d="M71 112 l-7.5 -7.5 a4.3 4.3 0 0 1 7.5 -5.2 a4.3 4.3 0 0 1 7.5 5.2 z" fill="none" stroke="#ff5fa2" stroke-width="2" stroke-linejoin="round"/></g>
                 <circle class="laptop-glow" cx="212" cy="113" r="22" fill="url(#screenGlow)"/>
                 <g class="bulb-glow"><circle cx="8" cy="13.5" r="7" fill="#ff8fab" opacity=".45"/><circle cx="26" cy="18.0" r="7" fill="#ffd166" opacity=".45"/><circle cx="44" cy="20.7" r="7" fill="#7bdff2" opacity=".45"/><circle cx="62" cy="17.1" r="7" fill="#b8f2a0" opacity=".45"/><circle cx="80" cy="13.5" r="7" fill="#c3a6ff" opacity=".45"/><circle cx="98" cy="15.1" r="7" fill="#ff8fab" opacity=".45"/><circle cx="116" cy="18.7" r="7" fill="#ffd166" opacity=".45"/><circle cx="134" cy="20.7" r="7" fill="#7bdff2" opacity=".45"/><circle cx="152" cy="17.1" r="7" fill="#b8f2a0" opacity=".45"/><circle cx="170" cy="13.5" r="7" fill="#c3a6ff" opacity=".45"/><circle cx="188" cy="15.1" r="7" fill="#ff8fab" opacity=".45"/><circle cx="206" cy="18.7" r="7" fill="#ffd166" opacity=".45"/><circle cx="224" cy="20.5" r="7" fill="#7bdff2" opacity=".45"/><circle cx="242" cy="16.0" r="7" fill="#b8f2a0" opacity=".45"/></g>
                 <path d="M0 8 L40 18 L85 9 L130 18 L175 9 L220 18 L260 8" stroke="#6b5a50" stroke-width="1" fill="none"/>
@@ -753,6 +837,21 @@
           <section class="view" id="view-journal">
             <h3>📓 Journal</h3>
             <ul class="journal" id="journal"></ul>
+          </section>
+
+          <!-- Shop view -->
+          <section class="view" id="view-shop">
+            <div class="style-head">
+              <h3>🛍️ Shop</h3>
+              <span class="points-pill">⭐ <b id="shopPoints">0</b></span>
+            </div>
+            <div class="shop-tabs">
+              <button class="chip" data-shop="furniture">🛋️ Furniture</button>
+              <button class="chip" data-shop="style">👕 Styles</button>
+              <button class="chip" data-shop="pet">🐾 Pets</button>
+            </div>
+            <div class="shop-grid" id="shopGrid"></div>
+            <p class="shop-note">Earn ⭐ points by feeding tokens to your student.</p>
           </section>
 
           <!-- Style view -->
@@ -830,6 +929,25 @@
   const MIN = 60 * 1000;
   const STORAGE_KEY = "tomodachi-college-v1";
 
+  // ---------- Shop catalog ----------
+  const SHOP = [
+    { id: "beanbag",    cat: "furniture", name: "Bean Bag",     icon: "🛋️", price: 60 },
+    { id: "rainbowrug", cat: "furniture", name: "Rainbow Rug",  icon: "🌈", price: 50 },
+    { id: "neon",       cat: "furniture", name: "Neon Heart",   icon: "💗", price: 70 },
+    { id: "fridge",     cat: "furniture", name: "Mini Fridge",  icon: "🧊", price: 80 },
+    { id: "trophy",     cat: "furniture", name: "Trophy",       icon: "🏆", price: 100 },
+    { id: "sunglasses", cat: "style", name: "Sunglasses",   icon: "🕶️", price: 60,  extra: "sunglasses" },
+    { id: "catears",    cat: "style", name: "Cat Ears",     icon: "🐱", price: 80,  extra: "catears" },
+    { id: "flowers",    cat: "style", name: "Flower Crown", icon: "🌸", price: 90,  extra: "flowers" },
+    { id: "crown",      cat: "style", name: "Royal Crown",  icon: "👑", price: 200, extra: "crown" },
+    { id: "goldfish",   cat: "pet", name: "Goldfish", icon: "🐠", price: 60 },
+    { id: "hamster",    cat: "pet", name: "Hamster",  icon: "🐹", price: 80 },
+    { id: "bunny",      cat: "pet", name: "Bunny",    icon: "🐰", price: 110 },
+    { id: "puppy",      cat: "pet", name: "Puppy",    icon: "🐶", price: 150 },
+  ];
+  const SHOP_EXTRA = Object.fromEntries(SHOP.filter((x) => x.extra).map((x) => [x.extra, x.id]));
+  const START_POINTS = 50;
+
   const CATS = {
     study:  { label: "Study/Work", icon: "📚", color: "var(--study)",  decay: 2.5, hint: "classes, homework, your job" },
     social: { label: "Social",     icon: "💬", color: "var(--social)", decay: 2.0, hint: "friends, family, community" },
@@ -886,7 +1004,7 @@
     hairColor:{ label: "Hair color", kind: "color", values: ["#2a1d17", "#5b3a29", "#a0663a", "#e8c26a", "#c4512f", "#f48fb1", "#6c8cff", "#e9e9f0"] },
     eyes:    { label: "Eyes",   kind: "color", values: ["#2f2a2a", "#6b4226", "#3d7bd9", "#3a9a5b", "#8a5cc7"] },
     outfit:  { label: "Hoodie", kind: "color", values: ["#f28b66", "#4f8ff7", "#3fb67a", "#9b6cf0", "#f06aa0", "#f3c24f", "#555a66", "#c23b3b"] },
-    extra:   { label: "Extra",  kind: "chip",  values: ["none", "glasses", "beanie", "headphones", "bow"] },
+    extra:   { label: "Extra",  kind: "chip",  values: ["none", "glasses", "beanie", "headphones", "bow", "sunglasses", "catears", "flowers", "crown"] },
     shell:   { label: "Shell",  kind: "color", values: ["#f6b0cb", "#c7b5f5", "#a9e5c8", "#a9d2fb", "#fde38a", "#3d4166"] },
   };
   // shell color -> [hi, base, lo, rim, bezel, ink]
@@ -905,12 +1023,17 @@
     d.classList.toggle("dark", color === "#3d4166");
   }
   const CHIP_NAMES = { short: "Short", long: "Long", curly: "Curly", bun: "Bun", spiky: "Spiky", buzz: "Buzz",
-                       none: "None", glasses: "👓 Glasses", beanie: "🧢 Beanie", headphones: "🎧 Phones", bow: "🎀 Bow" };
+                       none: "None", glasses: "👓 Glasses", beanie: "🧢 Beanie", headphones: "🎧 Phones", bow: "🎀 Bow",
+                       sunglasses: "🕶️ Shades", catears: "🐱 Cat Ears", flowers: "🌸 Flowers", crown: "👑 Crown" };
   const DEFAULT_LOOK = { skin: "#ffe0c7", hair: "short", hairColor: "#5b3a29", eyes: "#2f2a2a", outfit: "#f28b66", extra: "none", shell: "#f6b0cb" };
 
-  function randomLook() {
+  const extraUnlocked = (v, owned) => !SHOP_EXTRA[v] || !!(owned && owned[SHOP_EXTRA[v]]);
+  function randomLook(owned) {
     const l = {};
-    for (const k in LOOK_OPTS) l[k] = pick(LOOK_OPTS[k].values);
+    for (const k in LOOK_OPTS) {
+      const vals = k === "extra" ? LOOK_OPTS[k].values.filter((v) => extraUnlocked(v, owned)) : LOOK_OPTS[k].values;
+      l[k] = pick(vals);
+    }
     return l;
   }
   function shade(hex, amt) {
@@ -939,6 +1062,15 @@
     beanie: (l) => `<g><path d="M24 48 Q24 12 60 12 Q96 12 96 48 Z" fill="${l.outfit}"/><rect x="22" y="40" width="76" height="11" rx="5" fill="${shade(l.outfit, -0.25)}"/><circle cx="60" cy="11" r="7" fill="#fff"/></g>`,
     headphones: () => `<g><path d="M23 60 Q22 16 60 16 Q98 16 97 60" stroke="#2b2b3a" stroke-width="5" fill="none"/><rect x="15" y="50" width="12" height="20" rx="5" fill="#2b2b3a"/><rect x="93" y="50" width="12" height="20" rx="5" fill="#2b2b3a"/><rect x="17" y="54" width="8" height="12" rx="3" fill="#f06aa0"/><rect x="95" y="54" width="8" height="12" rx="3" fill="#f06aa0"/></g>`,
     bow: () => `<g fill="#f06aa0"><path d="M80 26 L68 18 L68 34 Z"/><path d="M80 26 L92 18 L92 34 Z"/><circle cx="80" cy="26" r="4" fill="#d94d86"/></g>`,
+    sunglasses: () => `<g><rect x="36" y="52" width="19" height="13" rx="5" fill="#1d1f2b"/><rect x="65" y="52" width="19" height="13" rx="5" fill="#1d1f2b"/>
+      <path d="M55 57 h10" stroke="#1d1f2b" stroke-width="2.5"/><line x1="36" y1="56" x2="27" y2="53" stroke="#1d1f2b" stroke-width="2"/><line x1="84" y1="56" x2="93" y2="53" stroke="#1d1f2b" stroke-width="2"/>
+      <path d="M40 55 l5 0 M69 55 l5 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></g>`,
+    catears: (l) => `<g><path d="M29 42 L33 12 L53 28 Z" fill="${l.hairColor}"/><path d="M67 28 L87 12 L91 42 Z" fill="${l.hairColor}"/>
+      <path d="M34 34 L36 19 L46 27 Z" fill="#ff9aa8"/><path d="M74 27 L84 19 L86 34 Z" fill="#ff9aa8"/></g>`,
+    flowers: () => `<g>${[[30,40,"#ff8fab"],[40,29,"#ffd166"],[52,23,"#c3a6ff"],[68,23,"#ff8fab"],[80,29,"#7bdff2"],[90,40,"#ffd166"]]
+      .map(([x, y, c], i) => `<ellipse cx="${x + 5}" cy="${y + 2}" rx="3" ry="1.6" fill="#5cbf7f" transform="rotate(${i * 25 - 60} ${x + 5} ${y + 2})"/><circle cx="${x}" cy="${y}" r="4.2" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.6" fill="#fff6cf"/>`).join("")}</g>`,
+    crown: () => `<g><polygon points="38,30 41,9 51,21 60,5 69,21 79,9 82,30" fill="#f3c24f" stroke="#d9a521" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="38" y="26" width="44" height="6" rx="2" fill="#e8b93a"/><circle cx="60" cy="22" r="3" fill="#f06a6a"/><circle cx="47" cy="25" r="2.2" fill="#4f8ff7"/><circle cx="73" cy="25" r="2.2" fill="#3fb67a"/></g>`,
   };
 
   function petSVG(look, attrs) {
@@ -1016,7 +1148,9 @@
       <div class="opt-row"><span>${o.label}</span><div class="opts">
         ${o.values.map((v) => o.kind === "color"
           ? `<button class="sw ${look[k] === v ? "sel" : ""}" style="background:${v}" data-k="${k}" data-v="${v}" aria-label="${o.label} ${v}"></button>`
-          : `<button class="chip ${look[k] === v ? "sel" : ""}" data-k="${k}" data-v="${v}">${CHIP_NAMES[v]}</button>`).join("")}
+          : (k === "extra" && !extraUnlocked(v, state.owned))
+            ? `<button class="chip locked" data-locked="${SHOP_EXTRA[v]}" title="Buy in the Shop">🔒 ${CHIP_NAMES[v].replace(/^\S+ /, "")}</button>`
+            : `<button class="chip ${look[k] === v ? "sel" : ""}" data-k="${k}" data-v="${v}">${CHIP_NAMES[v]}</button>`).join("")}
       </div></div>`).join("");
   }
 
@@ -1029,6 +1163,11 @@
 
   // ---------- State ----------
   let state = load();
+  if (state) {
+    if (state.points == null) state.points = START_POINTS;
+    state.owned = state.owned || {};
+    state.hidden = state.hidden || {};
+  }
 
   function freshState(name, major) {
     const now = Date.now();
@@ -1041,6 +1180,7 @@
       stats: { fed: 0, earned: 0, byCat: { study: 0, social: 0, health: 0 } },
       graduated: false,
       look: randomLook(),
+      points: START_POINTS, owned: {}, hidden: {},
     };
   }
 
@@ -1137,6 +1277,8 @@
     const gained = Math.round(state.meters[t.cat] - before);
     state.stats.fed++;
     state.stats.byCat[t.cat]++;
+    state.points = (state.points || 0) + t.amt;
+    setTimeout(() => toast(`⭐ +${t.amt} points! Spend them in the Shop 🛍️`), 400);
     addLog("🍽️", `Fed ${CATS[t.cat].label} token`, gained < t.amt ? `+${gained} (full!)` : `+${gained}`);
     save();
 
@@ -1184,6 +1326,57 @@
     health: ["Jumping jacks! 💪", "Feel the burn! 🔥", "Healthy body, happy mind! 🌿"],
   };
 
+  // ---------- Shop ----------
+  let shopCat = "furniture";
+  function applyRoom() {
+    document.querySelectorAll("#scene [data-item]").forEach((el) => {
+      const id = el.dataset.item;
+      el.classList.toggle("on", !!(state && state.owned[id] && !state.hidden[id]));
+    });
+  }
+  function renderShop() {
+    $("shopPoints").textContent = state.points;
+    document.querySelectorAll("[data-shop]").forEach((b) => b.classList.toggle("sel", b.dataset.shop === shopCat));
+    const wearing = Object.assign({}, DEFAULT_LOOK, state.look).extra;
+    $("shopGrid").innerHTML = SHOP.filter((x) => x.cat === shopCat).map((x) => {
+      const owned = !!state.owned[x.id];
+      let action;
+      if (!owned) {
+        const afford = state.points >= x.price;
+        action = `<button class="buy ${afford ? "" : "poor"}" data-buy="${x.id}">⭐ ${x.price}</button>`;
+      } else if (x.cat === "style") {
+        action = wearing === x.extra
+          ? `<button class="own on" data-wear="${x.id}">Wearing ✓</button>`
+          : `<button class="own" data-wear="${x.id}">Wear</button>`;
+      } else {
+        action = state.hidden[x.id]
+          ? `<button class="own" data-toggle="${x.id}">Show</button>`
+          : `<button class="own on" data-toggle="${x.id}">In room ✓</button>`;
+      }
+      return `<div class="item-card ${owned ? "owned" : ""}"><div class="item-icon">${x.icon}</div><div class="item-name">${x.name}</div>${action}</div>`;
+    }).join("");
+  }
+  function buyItem(id) {
+    const x = SHOP.find((i) => i.id === id);
+    if (!x || state.owned[id]) return;
+    if (state.points < x.price) {
+      toast(`Need ${x.price - state.points} more ⭐. Feed tokens to earn points!`);
+      const b = document.querySelector(`[data-buy="${id}"]`);
+      if (b) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
+      return;
+    }
+    state.points -= x.price;
+    state.owned[id] = true;
+    addLog("🛍️", `Bought ${x.name}`, `-${x.price} ⭐`);
+    if (x.extra) state.look = Object.assign({}, DEFAULT_LOOK, state.look, { extra: x.extra });
+    save();
+    drawPet();
+    const where = x.cat === "style" ? "Wearing it now!" : x.cat === "pet" ? "Say hi in your room!" : "Placed in your room!";
+    toast(`${x.icon} Bought ${x.name}! ${where}`);
+    say(x.cat === "pet" ? `A ${x.name.toLowerCase()}! I love it! 🥰` : `Ooh, ${x.name.toLowerCase()}! ✨`, 4000);
+    render();
+  }
+
   function addLog(icon, text, detail) {
     state.log.unshift({ t: Date.now(), icon, text, detail });
     state.log = state.log.slice(0, 80);
@@ -1230,7 +1423,9 @@
     $("meters").innerHTML = rows.join("");
 
     // tray
-    $("trayCount").textContent = `${state.tokens.length}/12`;
+    $("trayCount").textContent = `⭐ ${state.points}`;
+    applyRoom();
+    renderShop();
     $("feedHint").textContent = state.tokens.length ? "Tap a button below to feed ↓" : "Tap a button below to earn ↓";
     {
       const sc = $("sheet").dataset.cat;
@@ -1268,6 +1463,8 @@
       ["Overall wellbeing", Math.round((m.study + m.social + m.health) / 3) + "%"],
       ["Tokens earned", state.stats.earned],
       ["Tokens fed", state.stats.fed],
+      ["⭐ Points", state.points],
+      ["Shop items owned", `${Object.keys(state.owned).length} / ${SHOP.length}`],
       ["📚 / 💬 / 🍎 fed", `${state.stats.byCat.study} / ${state.stats.byCat.social} / ${state.stats.byCat.health}`],
       ["Next milestone", nextMilestone(days)],
     ].map(([k, v]) => `<div class="stat-row"><span>${k}</span><b>${v}</b></div>`).join("");
@@ -1407,11 +1604,26 @@
   });
 
   $("styleOptions").addEventListener("click", (e) => {
+    const lk = e.target.closest("[data-locked]");
+    if (lk) { shopCat = "style"; showView("shop"); render(); toast("🔒 Unlock it in the Shop with ⭐ points!"); return; }
     const b = e.target.closest("[data-k]");
     if (!b || !state) return;
     setLook(Object.assign({}, DEFAULT_LOOK, state.look, { [b.dataset.k]: b.dataset.v }));
   });
-  $("randomLook").addEventListener("click", () => { if (state) setLook(randomLook()); });
+  $("randomLook").addEventListener("click", () => { if (state) setLook(randomLook(state.owned)); });
+
+  document.querySelectorAll("[data-shop]").forEach((b) => b.addEventListener("click", () => { shopCat = b.dataset.shop; render(); }));
+  $("shopGrid").addEventListener("click", (e) => {
+    if (!state) return;
+    const buy = e.target.closest("[data-buy]"), tog = e.target.closest("[data-toggle]"), wear = e.target.closest("[data-wear]");
+    if (buy) buyItem(buy.dataset.buy);
+    if (tog) { const id = tog.dataset.toggle; state.hidden[id] = !state.hidden[id]; save(); render(); }
+    if (wear) {
+      const x = SHOP.find((i) => i.id === wear.dataset.wear);
+      const cur = Object.assign({}, DEFAULT_LOOK, state.look);
+      setLook(Object.assign(cur, { extra: cur.extra === x.extra ? "none" : x.extra }));
+    }
+  });
 
   let flying = false;
   function flyToken(fromEl, icon, done) {
