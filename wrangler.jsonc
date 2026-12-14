@@ -1,0 +1,9 @@
+{
+  // Serves the static game in ./public from the "tomodachi-college" Cloudflare Worker.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tomodachi-college",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public"
+  }
+}

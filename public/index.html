@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tomodachi College</title>
+<meta name="description" content="A digital college student you keep alive through real-world actions.">
+<meta name="theme-color" content="#f6d7e3">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+<style>
+  :root {
+    --bg: #fbeff4;
+    --shell: #f6b8cf;
+    --shell-dark: #e48fb0;
+    --screen: #e9f3df;
+    --screen-ink: #2f3b2a;
+    --ink: #3a2c36;
+    --muted: #8a7383;
+    --study: #4f8ff7;
+    --study-soft: #dbe8ff;
+    --social: #f06aa0;
+    --social-soft: #ffdcea;
+    --health: #3fb67a;
+    --health-soft: #d6f5e4;
+    --vital: #f2a93b;
+    --radius: 18px;
+    --font: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--font);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 15% 10%, #fff6d9 0 120px, transparent 121px),
+      radial-gradient(circle at 90% 30%, #e0f0ff 0 160px, transparent 161px),
+      var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 14px 40px;
+  }
+  h1 {
+    font-size: 1.6rem;
+    margin: 4px 0 2px;
+    letter-spacing: .5px;
+  }
+  .tag { color: var(--muted); margin: 0 0 18px; font-size: .95rem; text-align: center; }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) minmax(300px, 440px);
+    gap: 28px;
+    align-items: start;
+    width: 100%;
+    max-width: 860px;
+    justify-content: center;
+  }
+  .layout > * { min-width: 0; }
+  @media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); max-width: 420px; } .device { padding: 40px 18px 30px; } }
+
+  /* ---------- Device shell ---------- */
+  .device {
+    background: linear-gradient(160deg, #fcd0e0, var(--shell) 55%, var(--shell-dark));
+    border-radius: 48% 48% 44% 44% / 40% 40% 36% 36%;
+    padding: 46px 30px 34px;
+    box-shadow: inset 0 -10px 0 rgba(0,0,0,.08), inset 0 8px 0 rgba(255,255,255,.5), 0 18px 30px rgba(180,90,130,.25);
+    position: relative;
+  }
+  .device .brand {
+    text-align: center; font-weight: 800; font-size: .72rem; letter-spacing: 3px;
+    color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.15); margin-bottom: 10px;
+  }
+  .screen {
+    background: var(--screen);
+    border-radius: 22px;
+    border: 6px solid #b7708e;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,.18);
+    min-height: 360px;
+    padding: 10px 12px;
+    color: var(--screen-ink);
+    position: relative;
+    overflow: hidden;
+  }
+  .topbar { display: flex; justify-content: space-between; align-items: center; font-size: .78rem; font-weight: 700; }
+  .badge { background: #fff; border-radius: 999px; padding: 2px 9px; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+  .buttons { display: flex; justify-content: center; gap: 22px; margin-top: 20px; }
+  .btn-round {
+    width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #fff, #ffe9a8 40%, #f3c24f);
+    box-shadow: 0 5px 0 #c9952a, 0 8px 12px rgba(0,0,0,.15);
+    font-size: 1.25rem; transition: transform .08s, box-shadow .08s;
+  }
+  .btn-round:active, .btn-round.on { transform: translateY(4px); box-shadow: 0 1px 0 #c9952a, 0 3px 6px rgba(0,0,0,.15); }
+  .btn-label { display: block; text-align: center; font-size: .66rem; font-weight: 800; color: #fff; margin-top: 8px; letter-spacing: 1px; }
+
+  /* ---------- Screen views ---------- */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .stage { position: relative; height: 205px; display: flex; justify-content: center; align-items: flex-end; }
+  #pet { width: 170px; height: 195px; overflow: visible; }
+  .bob { animation: bob 2.4s ease-in-out infinite; transform-origin: 60px 130px; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  .eating .bob { animation: chomp .25s ease-in-out 6; }
+  @keyframes chomp { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.05,.95); } }
+  [data-mood="fainted"] .bob { animation: none; transform: rotate(-80deg) translate(-30px, 10px); transition: transform .8s; }
+
+  .v { display: none; }
+  [data-mood="happy"]    .eyes-happy, [data-mood="happy"] .mouth-smile, [data-mood="happy"] .blush { display: inline; }
+  [data-mood="neutral"]  .eyes-normal, [data-mood="neutral"] .mouth-flat { display: inline; }
+  [data-mood="stressed"] .eyes-normal, [data-mood="stressed"] .mouth-wavy, [data-mood="stressed"] .sweat, [data-mood="stressed"] .brows-worry { display: inline; }
+  [data-mood="lonely"]   .eyes-sad, [data-mood="lonely"] .mouth-frown, [data-mood="lonely"] .tear, [data-mood="lonely"] .brows-worry { display: inline; }
+  [data-mood="tired"]    .eyes-tired, [data-mood="tired"] .mouth-flat, [data-mood="tired"] .zzz { display: inline; }
+  [data-mood="fainted"]  .eyes-x, [data-mood="fainted"] .mouth-frown { display: inline; }
+  .eating .mouth-smile, .eating .mouth-flat, .eating .mouth-wavy, .eating .mouth-frown { display: none !important; }
+  .eating .mouth-open { display: inline !important; }
+  .grad .gradcap { display: inline; }
+  .zzz text { animation: float 2s ease-in-out infinite; }
+  @keyframes float { 0% { opacity: 0; transform: translateY(4px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+
+  .bubble {
+    position: absolute; top: 2px; left: 50%; transform: translateX(-50%);
+    background: #fff; border-radius: 14px; padding: 6px 11px; font-size: .8rem; font-weight: 700;
+    max-width: 92%; text-align: center; box-shadow: 0 2px 0 rgba(0,0,0,.08);
+    transition: opacity .3s;
+  }
+  .bubble::after {
+    content: ""; position: absolute; bottom: -7px; left: 50%; margin-left: -7px;
+    border: 7px solid transparent; border-bottom: 0; border-top-color: #fff;
+  }
+  .popup {
+    position: absolute; left: 50%; top: 70px; font-weight: 900; font-size: 1.1rem; pointer-events: none;
+    animation: popup 1.2s ease-out forwards;
+  }
+  @keyframes popup { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -50px); } }
+
+  .meters { display: grid; gap: 6px; margin-top: 6px; }
+  .meter { display: grid; grid-template-columns: 20px 78px 1fr 28px; align-items: center; gap: 6px; font-size: .76rem; font-weight: 800; }
+  .bar { height: 11px; background: rgba(0,0,0,.09); border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 999px; transition: width .6s ease; }
+  .meter.low .fill { animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .tray-label { font-size: .72rem; font-weight: 800; margin: 9px 0 4px; display: flex; justify-content: space-between; }
+  .tray { display: flex; gap: 6px; flex-wrap: wrap; min-height: 38px; }
+  .token {
+    width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; cursor: pointer;
+    font-size: 1rem; display: grid; place-items: center; position: relative;
+    box-shadow: 0 2px 0 rgba(0,0,0,.15); transition: transform .12s;
+  }
+  .token:hover { transform: translateY(-3px) rotate(-6deg); }
+  .token .amt { position: absolute; bottom: -5px; right: -6px; background: #fff; border-radius: 999px; font-size: .55rem; font-weight: 900; padding: 0 4px; color: var(--ink); }
+  .token.study { background: var(--study); }
+  .token.social { background: var(--social); }
+  .token.health { background: var(--health); }
+  .empty-tray { font-size: .72rem; color: #6d7b66; font-style: italic; padding-top: 8px; }
+
+  .stat-list { font-size: .82rem; display: grid; gap: 7px; margin-top: 8px; }
+  .stat-row { display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(0,0,0,.15); padding-bottom: 5px; }
+  .stat-row b { font-variant-numeric: tabular-nums; }
+  .journal { list-style: none; margin: 8px 0 0; padding: 0; font-size: .76rem; max-height: 300px; overflow-y: auto; }
+  .journal li { display: grid; grid-template-columns: 18px 1fr auto; gap: 6px; padding: 5px 0; border-bottom: 1px dashed rgba(0,0,0,.12); }
+  .journal time { color: #6d7b66; white-space: nowrap; }
+  .screen h3 { margin: 6px 0 2px; font-size: .9rem; }
+
+  .overlay {
+    position: absolute; inset: 0; background: rgba(233,243,223,.96); display: none;
+    flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 10px; z-index: 5;
+  }
+  .overlay.show { display: flex; }
+  .overlay h2 { margin: 0; font-size: 1.2rem; }
+  .overlay p { margin: 0; font-size: .85rem; }
+  .overlay input, .overlay select {
+    font: inherit; padding: 8px 10px; border-radius: 10px; border: 2px solid #b7708e; width: 100%; max-width: 230px; background: #fff;
+  }
+  .cta {
+    font: inherit; font-weight: 800; border: none; border-radius: 999px; padding: 9px 18px; cursor: pointer;
+    background: #b7708e; color: #fff; box-shadow: 0 3px 0 #8d4f6a;
+  }
+  .cta:active { transform: translateY(2px); box-shadow: 0 1px 0 #8d4f6a; }
+
+  /* ---------- Earn panel ---------- */
+  .panel {
+    background: #fff; border-radius: var(--radius); padding: 18px;
+    box-shadow: 0 10px 24px rgba(160,90,120,.12);
+  }
+  .panel h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  .panel .sub { margin: 0 0 14px; color: var(--muted); font-size: .86rem; }
+  .cat { border-radius: 14px; padding: 11px 12px 12px; margin-bottom: 12px; }
+  .cat.study { background: var(--study-soft); }
+  .cat.social { background: var(--social-soft); }
+  .cat.health { background: var(--health-soft); }
+  .cat h3 { margin: 0 0 8px; font-size: .95rem; display: flex; align-items: center; gap: 6px; }
+  .cat h3 small { font-weight: 600; color: var(--muted); font-size: .74rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .act {
+    font: inherit; font-size: .8rem; font-weight: 700; border: 2px solid transparent; border-radius: 999px;
+    padding: 6px 11px; cursor: pointer; background: #fff; color: var(--ink); transition: transform .1s;
+  }
+  .act:hover:not(:disabled) { transform: translateY(-2px); }
+  .study .act:hover:not(:disabled) { border-color: var(--study); }
+  .social .act:hover:not(:disabled) { border-color: var(--social); }
+  .health .act:hover:not(:disabled) { border-color: var(--health); }
+  .act:disabled { opacity: .45; cursor: not-allowed; }
+  .act .plus { opacity: .6; font-weight: 800; margin-left: 3px; }
+  .custom { display: flex; gap: 6px; margin-top: 4px; }
+  .custom input, .custom select { font: inherit; font-size: .82rem; padding: 7px 9px; border-radius: 10px; border: 2px solid #eadbe2; min-width: 0; }
+  .custom input { flex: 1; }
+  .footnote { font-size: .74rem; color: var(--muted); margin-top: 10px; line-height: 1.4; }
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(120px);
+    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: .88rem;
+    transition: transform .3s, opacity .3s; z-index: 10; opacity: 0; visibility: hidden; max-width: 92vw; text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
+  .link-btn { background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: .74rem; padding: 0; }
+</style>
+</head>
+<body>
+  <h1>🎓 Tomodachi College</h1>
+  <p class="tag">Keep your student alive by doing real things in real life.</p>
+
+  <div class="layout">
+    <!-- ================= DEVICE ================= -->
+    <div>
+      <div class="device">
+        <div class="brand">TOMODACHI · COLLEGE</div>
+        <div class="screen" id="screen">
+
+          <!-- Home view -->
+          <section class="view active" id="view-home">
+            <div class="topbar">
+              <span class="badge" id="nameBadge">—</span>
+              <span class="badge" id="yearBadge">Freshman · Day 1</span>
+            </div>
+            <div class="stage">
+              <div class="bubble" id="bubble">Hi!</div>
+              <svg id="pet" viewBox="0 0 120 140" data-mood="happy" aria-label="Your college student">
+                <ellipse cx="60" cy="134" rx="30" ry="5" fill="rgba(0,0,0,.15)"/>
+                <g class="bob">
+                  <!-- backpack -->
+                  <rect x="28" y="88" width="64" height="38" rx="12" fill="#7a5c4a"/>
+                  <!-- body / hoodie -->
+                  <path d="M34 128 Q32 96 60 92 Q88 96 86 128 Z" fill="#f28b66"/>
+                  <path d="M52 94 Q60 104 68 94" stroke="#d96d4a" stroke-width="3" fill="none"/>
+                  <line x1="56" y1="100" x2="55" y2="112" stroke="#fff" stroke-width="1.5"/>
+                  <line x1="64" y1="100" x2="65" y2="112" stroke="#fff" stroke-width="1.5"/>
+                  <!-- arms -->
+                  <ellipse cx="33" cy="112" rx="7" ry="11" fill="#f28b66"/>
+                  <ellipse cx="87" cy="112" rx="7" ry="11" fill="#f28b66"/>
+                  <circle cx="33" cy="122" r="5" fill="#ffd7b8"/>
+                  <circle cx="87" cy="122" r="5" fill="#ffd7b8"/>
+                  <!-- head -->
+                  <circle cx="60" cy="58" r="34" fill="#ffd7b8"/>
+                  <!-- hair -->
+                  <path d="M26 56 Q24 22 60 20 Q96 22 94 56 Q88 40 74 36 Q70 44 58 42 Q46 44 40 36 Q30 44 26 56 Z" fill="#4a3428"/>
+                  <!-- grad cap -->
+                  <g class="v gradcap">
+                    <polygon points="60,6 98,18 60,30 22,18" fill="#2b2b3a"/>
+                    <rect x="46" y="22" width="28" height="10" fill="#2b2b3a"/>
+                    <line x1="94" y1="18" x2="96" y2="36" stroke="#f3c24f" stroke-width="2"/>
+                    <circle cx="96" cy="37" r="3" fill="#f3c24f"/>
+                  </g>
+                  <!-- brows -->
+                  <g class="v brows-worry" stroke="#4a3428" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="40" y1="47" x2="50" y2="51"/><line x1="80" y1="47" x2="70" y2="51"/>
+                  </g>
+                  <!-- eyes -->
+                  <g class="v eyes-normal" fill="#2f2a2a"><circle cx="46" cy="60" r="4.5"/><circle cx="74" cy="60" r="4.5"/><circle cx="47.5" cy="58.5" r="1.4" fill="#fff"/><circle cx="75.5" cy="58.5" r="1.4" fill="#fff"/></g>
+                  <g class="v eyes-happy" stroke="#2f2a2a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M40 62 Q46 54 52 62"/><path d="M68 62 Q74 54 80 62"/></g>
+                  <g class="v eyes-sad" fill="#2f2a2a"><circle cx="46" cy="62" r="4"/><circle cx="74" cy="62" r="4"/></g>
+                  <g class="v eyes-tired" stroke="#2f2a2a" stroke-width="3" stroke-linecap="round"><line x1="40" y1="62" x2="52" y2="62"/><line x1="68" y1="62" x2="80" y2="62"/></g>
+                  <g class="v eyes-x" stroke="#2f2a2a" stroke-width="3" stroke-linecap="round"><path d="M41 56 L51 66 M51 56 L41 66"/><path d="M69 56 L79 66 M79 56 L69 66"/></g>
+                  <!-- cheeks -->
+                  <g class="v blush" fill="#ff9aa8" opacity=".6"><ellipse cx="38" cy="72" rx="6" ry="3.5"/><ellipse cx="82" cy="72" rx="6" ry="3.5"/></g>
+                  <!-- mouths -->
+                  <path class="v mouth-smile" d="M50 74 Q60 84 70 74" stroke="#2f2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <path class="v mouth-flat" d="M52 77 L68 77" stroke="#2f2a2a" stroke-width="3" stroke-linecap="round"/>
+                  <path class="v mouth-frown" d="M51 80 Q60 72 69 80" stroke="#2f2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <path class="v mouth-wavy" d="M50 78 q3 -4 6 0 t6 0 t6 0" stroke="#2f2a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                  <ellipse class="v mouth-open" cx="60" cy="77" rx="7" ry="6" fill="#7a2a2a"/>
+                  <!-- extras -->
+                  <path class="v sweat" d="M92 44 q5 8 0 11 q-5 -3 0 -11z" fill="#7cc4ff"/>
+                  <path class="v tear" d="M44 67 q4 7 0 10 q-4 -3 0 -10z" fill="#7cc4ff"/>
+                  <g class="v zzz" fill="#2f3b2a" font-weight="900" font-family="sans-serif"><text x="90" y="34" font-size="12">z</text><text x="99" y="24" font-size="9">z</text></g>
+                </g>
+              </svg>
+            </div>
+
+            <div class="meters" id="meters"></div>
+
+            <div class="tray-label"><span>FEED TOKENS — tap one to feed</span><span id="trayCount">0</span></div>
+            <div class="tray" id="tray"></div>
+          </section>
+
+          <!-- Stats view -->
+          <section class="view" id="view-stats">
+            <h3>📊 Report Card</h3>
+            <div class="stat-list" id="statList"></div>
+            <p style="font-size:.74rem;margin-top:12px;color:#6d7b66">
+              Meters drain over time, even while you're away. If any meter hits zero, Vitality starts dropping. At zero Vitality your student burns out.
+            </p>
+          </section>
+
+          <!-- Journal view -->
+          <section class="view" id="view-journal">
+            <h3>📓 Journal</h3>
+            <ul class="journal" id="journal"></ul>
+          </section>
+
+          <!-- Overlays -->
+          <div class="overlay" id="setup">
+            <h2>New student!</h2>
+            <p>Name your college student and pick a major.</p>
+            <input id="nameInput" maxlength="16" placeholder="Name" autocomplete="off">
+            <select id="majorInput">
+              <option>Undeclared</option><option>Computer Science</option><option>Engineering</option>
+              <option>Nursing</option><option>Business</option><option>Biology</option><option>Psychology</option>
+              <option>English</option><option>Art</option><option>Education</option>
+            </select>
+            <button class="cta" id="startBtn">Move into the dorm 🏠</button>
+          </div>
+          <div class="overlay" id="gameover">
+            <h2>😵 Burnout!</h2>
+            <p id="gameoverText"></p>
+            <button class="cta" id="restartBtn">Start a new semester</button>
+          </div>
+        </div>
+
+        <div class="buttons">
+          <div><button class="btn-round on" data-view="home" aria-label="Home">🏠</button><span class="btn-label">HOME</span></div>
+          <div><button class="btn-round" data-view="stats" aria-label="Stats">📊</button><span class="btn-label">STATS</span></div>
+          <div><button class="btn-round" data-view="journal" aria-label="Journal">📓</button><span class="btn-label">JOURNAL</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= EARN PANEL ================= -->
+    <div class="panel">
+      <h2>Earn feed tokens</h2>
+      <p class="sub">Did something in real life? Log it to earn a token, then feed it to your student. Be honest, they can tell. 😉</p>
+      <div id="cats"></div>
+      <div class="custom">
+        <input id="customText" maxlength="40" placeholder="Something else you did…">
+        <select id="customCat">
+          <option value="study">📚 Study/Work</option>
+          <option value="social">💬 Social</option>
+          <option value="health">🍎 Health</option>
+        </select>
+        <button class="cta" id="customBtn">Log</button>
+      </div>
+      <p class="footnote">
+        Each action has a cooldown so tokens stay tied to real effort. Your student is saved in this browser.
+        <br><button class="link-btn" id="resetBtn">Reset game</button>
+      </p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Config ----------
+  const SPEED = new URLSearchParams(location.search).has("debug") ? 120 : 1; // ?debug speeds time up 120x
+  const HOUR = 3600 * 1000;
+  const MIN = 60 * 1000;
+  const STORAGE_KEY = "tomodachi-college-v1";
+
+  const CATS = {
+    study:  { label: "Study/Work", icon: "📚", color: "var(--study)",  decay: 2.5, hint: "classes, homework, your job" },
+    social: { label: "Social",     icon: "💬", color: "var(--social)", decay: 2.0, hint: "friends, family, community" },
+    health: { label: "Health",     icon: "🍎", color: "var(--health)", decay: 2.5, hint: "body and mind" },
+  };
+
+  // cooldown in minutes
+  const ACTIONS = [
+    { id: "class",     cat: "study",  label: "Went to class",          amt: 25, cd: 60 },
+    { id: "study30",   cat: "study",  label: "Studied 30 min",         amt: 20, cd: 30 },
+    { id: "assign",    cat: "study",  label: "Finished an assignment", amt: 30, cd: 60 },
+    { id: "office",    cat: "study",  label: "Office hours / tutoring", amt: 20, cd: 120 },
+    { id: "shift",     cat: "study",  label: "Worked a shift",         amt: 25, cd: 240 },
+    { id: "meal",      cat: "social", label: "Ate with friends",       amt: 25, cd: 120 },
+    { id: "family",    cat: "social", label: "Called family",          amt: 20, cd: 240 },
+    { id: "club",      cat: "social", label: "Club or campus event",   amt: 30, cd: 180 },
+    { id: "text",      cat: "social", label: "Checked in on a friend", amt: 10, cd: 30 },
+    { id: "help",      cat: "social", label: "Helped someone out",     amt: 20, cd: 60 },
+    { id: "exercise",  cat: "health", label: "Exercised",              amt: 25, cd: 180 },
+    { id: "sleep",     cat: "health", label: "Slept 7+ hours",         amt: 30, cd: 720 },
+    { id: "food",      cat: "health", label: "Ate a real meal",        amt: 15, cd: 120 },
+    { id: "water",     cat: "health", label: "Drank water",            amt: 10, cd: 45 },
+    { id: "mind",      cat: "health", label: "Meditated / journaled",  amt: 20, cd: 120 },
+    { id: "outside",   cat: "health", label: "Walk outside",           amt: 15, cd: 60 },
+  ];
+  const CUSTOM_AMT = 15, CUSTOM_CD = 30;
+
+  const YEARS = [
+    { day: 0,  name: "Freshman" },
+    { day: 7,  name: "Sophomore" },
+    { day: 14, name: "Junior" },
+    { day: 21, name: "Senior" },
+    { day: 28, name: "Graduate 🎓" },
+  ];
+
+  const LINES = {
+    happy:    ["Feeling great!", "Best semester ever!", "I've got this! ✨", "Balance is everything.", "Thanks for taking care of me!"],
+    neutral:  ["Doing okay…", "Could use a token or two.", "Just another day on campus.", "What should we do next?"],
+    stressed: ["I'm so behind on work…", "Is the midterm tomorrow?!", "Need to hit the books 📚", "My GPA is sweating."],
+    lonely:   ["I miss my friends…", "Nobody's texted me today.", "Can we hang out with someone?", "Feeling a little lonely."],
+    tired:    ["So… sleepy…", "I need real food.", "Running on vending machine snacks.", "Can we go for a walk?"],
+    fainted:  ["…"],
+    fed: {
+      study:  ["Productive! 🧠", "Knowledge acquired!", "One step closer to graduating!"],
+      social: ["Friends are the best! 💕", "That was fun!", "I feel connected."],
+      health: ["Ahh, refreshing! 🌿", "My body thanks you!", "Feeling recharged."],
+    },
+  };
+
+  // ---------- State ----------
+  let state = load();
+
+  function freshState(name, major) {
+    const now = Date.now();
+    return {
+      v: 1, name, major,
+      createdAt: now, lastTick: now,
+      meters: { study: 70, social: 70, health: 70 },
+      vitality: 100, alive: true,
+      tokens: [], log: [], cooldowns: {},
+      stats: { fed: 0, earned: 0, byCat: { study: 0, social: 0, health: 0 } },
+      graduated: false,
+    };
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  // ---------- Simulation ----------
+  // Advance the world in small steps so offline time is handled correctly.
+  function tick() {
+    if (!state || !state.alive) return;
+    const now = Date.now();
+    let elapsed = (now - state.lastTick) * SPEED;
+    if (elapsed <= 0) return;
+    const STEP = 10 * MIN;
+    let simNow = state.lastTick;
+    while (elapsed > 0 && state.alive) {
+      const dt = Math.min(STEP, elapsed);
+      const hrs = dt / HOUR;
+      let empties = 0;
+      for (const c in CATS) {
+        state.meters[c] = Math.max(0, state.meters[c] - CATS[c].decay * hrs);
+        if (state.meters[c] <= 0) empties++;
+      }
+      if (empties > 0) state.vitality = Math.max(0, state.vitality - 5 * empties * hrs);
+      else state.vitality = Math.min(100, state.vitality + 2 * hrs);
+      if (state.vitality <= 0) {
+        state.alive = false;
+        state.diedAt = simNow + dt / SPEED;
+        addLog("💀", "Burned out", "");
+      }
+      elapsed -= dt;
+      simNow += dt / SPEED;
+    }
+    state.lastTick = now;
+    save();
+  }
+
+  function gameDays() {
+    const end = state.alive ? Date.now() : (state.diedAt || Date.now());
+    return Math.floor(((end - state.createdAt) * SPEED) / (24 * HOUR));
+  }
+  function yearFor(days) {
+    let y = YEARS[0];
+    for (const yr of YEARS) if (days >= yr.day) y = yr;
+    return y;
+  }
+
+  function mood() {
+    if (!state.alive) return "fainted";
+    const m = state.meters;
+    const min = Math.min(m.study, m.social, m.health);
+    if (min >= 60) return "happy";
+    if (min >= 30) return "neutral";
+    if (min === m.health) return "tired";
+    if (min === m.study) return "stressed";
+    return "lonely";
+  }
+
+  // ---------- Actions ----------
+  function earn(cat, label, amt, cdKey, cdMin) {
+    if (!state || !state.alive) return;
+    const now = Date.now();
+    if (cdKey) {
+      const until = state.cooldowns[cdKey] || 0;
+      if (until > now) { toast(`Cooldown: try again in ${fmtWait(until - now)}`); return; }
+      state.cooldowns[cdKey] = now + (cdMin * MIN) / SPEED;
+    }
+    if (state.tokens.length >= 12) { toast("Token tray is full! Feed your student first."); return; }
+    state.tokens.push({ cat, amt, label });
+    state.stats.earned++;
+    addLog(CATS[cat].icon, label, `+${amt} token`);
+    save();
+    toast(`${CATS[cat].icon} Earned a ${CATS[cat].label} token (+${amt})`);
+    render();
+  }
+
+  function feed(i) {
+    if (!state.alive) return;
+    const t = state.tokens[i];
+    if (!t) return;
+    tick();
+    state.tokens.splice(i, 1);
+    const before = state.meters[t.cat];
+    state.meters[t.cat] = Math.min(100, before + t.amt);
+    const gained = Math.round(state.meters[t.cat] - before);
+    state.stats.fed++;
+    state.stats.byCat[t.cat]++;
+    addLog("🍽️", `Fed ${CATS[t.cat].label} token`, gained < t.amt ? `+${gained} (full!)` : `+${gained}`);
+    save();
+
+    const pet = document.getElementById("pet");
+    pet.classList.add("eating");
+    setTimeout(() => pet.classList.remove("eating"), 1500);
+    const pop = document.createElement("div");
+    pop.className = "popup";
+    pop.style.color = CATS[t.cat].color;
+    pop.textContent = gained > 0 ? `+${gained} ${CATS[t.cat].icon}` : "Full! 😮‍💨";
+    document.querySelector(".stage").appendChild(pop);
+    setTimeout(() => pop.remove(), 1300);
+    say(pick(LINES.fed[t.cat]), 3500);
+    render();
+  }
+
+  function addLog(icon, text, detail) {
+    state.log.unshift({ t: Date.now(), icon, text, detail });
+    state.log = state.log.slice(0, 80);
+  }
+
+  // ---------- Rendering ----------
+  const $ = (id) => document.getElementById(id);
+  let bubbleLock = 0;
+
+  function render() {
+    $("setup").classList.toggle("show", !state);
+    $("gameover").classList.toggle("show", !!state && !state.alive);
+    if (!state) return;
+
+    const days = gameDays();
+    const year = yearFor(days);
+    if (year.day >= 28 && !state.graduated && state.alive) {
+      state.graduated = true;
+      addLog("🎓", "GRADUATED!", `Day ${days}`);
+      save();
+      toast("🎓 Your student graduated! Keep the streak going.");
+    }
+
+    $("nameBadge").textContent = `${state.name} · ${state.major}`;
+    $("yearBadge").textContent = `${year.name} · Day ${days + 1}`;
+
+    const pet = $("pet");
+    const md = mood();
+    pet.dataset.mood = md;
+    pet.classList.toggle("grad", state.graduated);
+
+    if (Date.now() > bubbleLock) $("bubble").textContent = currentLine(md);
+
+    // meters
+    const rows = Object.entries(CATS).map(([c, info]) => meterRow(info.icon, info.label, state.meters[c], info.color));
+    rows.push(meterRow("❤️", "Vitality", state.vitality, "var(--vital)"));
+    $("meters").innerHTML = rows.join("");
+
+    // tray
+    $("trayCount").textContent = `${state.tokens.length}/12`;
+    $("tray").innerHTML = state.tokens.length
+      ? state.tokens.map((t, i) => `<button class="token ${t.cat}" data-i="${i}" title="${esc(t.label)} (+${t.amt})">${CATS[t.cat].icon}<span class="amt">+${t.amt}</span></button>`).join("")
+      : `<div class="empty-tray">No tokens yet. Log a real-life action →</div>`;
+
+    // action buttons + cooldowns
+    const now = Date.now();
+    document.querySelectorAll(".act").forEach((b) => {
+      const until = state.cooldowns[b.dataset.id] || 0;
+      const cooling = until > now;
+      b.disabled = cooling || !state.alive;
+      b.querySelector(".plus").textContent = cooling ? `⏳ ${fmtWait(until - now)}` : `+${b.dataset.amt}`;
+    });
+
+    // stats
+    const m = state.meters;
+    $("statList").innerHTML = [
+      ["Student", `${esc(state.name)} (${esc(state.major)})`],
+      ["Year", year.name],
+      ["Days alive", days + 1],
+      ["Mood", md[0].toUpperCase() + md.slice(1)],
+      ["Overall wellbeing", Math.round((m.study + m.social + m.health) / 3) + "%"],
+      ["Tokens earned", state.stats.earned],
+      ["Tokens fed", state.stats.fed],
+      ["📚 / 💬 / 🍎 fed", `${state.stats.byCat.study} / ${state.stats.byCat.social} / ${state.stats.byCat.health}`],
+      ["Next milestone", nextMilestone(days)],
+    ].map(([k, v]) => `<div class="stat-row"><span>${k}</span><b>${v}</b></div>`).join("");
+
+    // journal
+    $("journal").innerHTML = state.log.length
+      ? state.log.map((e) => `<li><span>${e.icon}</span><span>${esc(e.text)} <small>${esc(e.detail || "")}</small></span><time>${fmtTime(e.t)}</time></li>`).join("")
+      : `<li><span></span><span>Nothing yet. Go live your life!</span><span></span></li>`;
+
+    // game over
+    $("gameover").classList.toggle("show", !state.alive);
+    if (!state.alive) {
+      $("gameoverText").textContent = `${state.name} ran out of energy after ${days + 1} day${days ? "s" : ""} as a ${year.name}. Every meter matters: work, friends, and your health.`;
+    }
+  }
+
+  function meterRow(icon, label, val, color) {
+    const v = Math.round(val);
+    return `<div class="meter ${v < 25 ? "low" : ""}"><span>${icon}</span><span>${label}</span>
+      <div class="bar"><div class="fill" style="width:${v}%;background:${color}"></div></div><span class="num">${v}</span></div>`;
+  }
+
+  function nextMilestone(days) {
+    const next = YEARS.find((y) => y.day > days);
+    return next ? `${next.name} in ${next.day - days} day${next.day - days === 1 ? "" : "s"}` : "You made it! 🎉";
+  }
+
+  let lineCache = { mood: null, text: "", at: 0 };
+  function currentLine(md) {
+    const now = Date.now();
+    if (lineCache.mood !== md || now - lineCache.at > 15000) {
+      lineCache = { mood: md, text: pick(LINES[md]), at: now };
+    }
+    return lineCache.text;
+  }
+  function say(text, ms) {
+    $("bubble").textContent = text;
+    bubbleLock = Date.now() + ms;
+  }
+
+  function buildPanel() {
+    $("cats").innerHTML = Object.entries(CATS).map(([c, info]) => `
+      <div class="cat ${c}">
+        <h3>${info.icon} ${info.label} <small>${info.hint}</small></h3>
+        <div class="actions">
+          ${ACTIONS.filter((a) => a.cat === c).map((a) =>
+            `<button class="act" data-id="${a.id}" data-amt="${a.amt}">${a.label}<span class="plus">+${a.amt}</span></button>`).join("")}
+        </div>
+      </div>`).join("");
+  }
+
+  // ---------- Helpers ----------
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
+  function fmtWait(ms) {
+    const m = Math.ceil(ms / MIN);
+    if (m < 60) return `${m}m`;
+    const h = Math.floor(m / 60), r = m % 60;
+    return r ? `${h}h ${r}m` : `${h}h`;
+  }
+  function fmtTime(t) {
+    const d = new Date(t);
+    const today = new Date().toDateString() === d.toDateString();
+    return today ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+                 : d.toLocaleDateString([], { month: "short", day: "numeric" });
+  }
+  let toastTimer;
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  // ---------- Events ----------
+  buildPanel();
+
+  $("cats").addEventListener("click", (e) => {
+    const b = e.target.closest(".act");
+    if (!b) return;
+    const a = ACTIONS.find((x) => x.id === b.dataset.id);
+    earn(a.cat, a.label, a.amt, a.id, a.cd);
+  });
+
+  $("tray").addEventListener("click", (e) => {
+    const t = e.target.closest(".token");
+    if (t) feed(Number(t.dataset.i));
+  });
+
+  $("customBtn").addEventListener("click", () => {
+    const text = $("customText").value.trim();
+    if (!text) { toast("Describe what you did first ✏️"); return; }
+    earn($("customCat").value, text, CUSTOM_AMT, "custom-" + $("customCat").value, CUSTOM_CD);
+    $("customText").value = "";
+  });
+  $("customText").addEventListener("keydown", (e) => { if (e.key === "Enter") $("customBtn").click(); });
+
+  document.querySelectorAll(".btn-round").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".btn-round").forEach((b) => b.classList.toggle("on", b === btn));
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + btn.dataset.view));
+    });
+  });
+
+  $("startBtn").addEventListener("click", () => {
+    const name = $("nameInput").value.trim() || "Tomo";
+    state = freshState(name, $("majorInput").value);
+    addLog("🏠", `${name} moved into the dorm`, "");
+    save();
+    say(`Hi, I'm ${name}! Help me survive college?`, 5000);
+    render();
+  });
+  $("nameInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("startBtn").click(); });
+
+  $("restartBtn").addEventListener("click", () => { state = null; save(); try { localStorage.removeItem(STORAGE_KEY); } catch {} render(); });
+  let resetArmed = 0;
+  $("resetBtn").addEventListener("click", () => {
+    if (!state) return;
+    if (Date.now() > resetArmed) {
+      resetArmed = Date.now() + 4000;
+      $("resetBtn").textContent = "Tap again to really reset";
+      setTimeout(() => { $("resetBtn").textContent = "Reset game"; }, 4000);
+      return;
+    }
+    $("resetBtn").textContent = "Reset game";
+    state = null;
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    render();
+  });
+
+  // ---------- Loop ----------
+  tick();
+  render();
+  setInterval(() => { tick(); render(); }, SPEED > 1 ? 1000 : 15000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { tick(); render(); } });
+})();
+</script>
+</body>
+</html>
