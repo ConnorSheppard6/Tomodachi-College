@@ -281,10 +281,10 @@
           <path class="page" d="M60 108 L75 104.5 L75 120 L60 124 Z" fill="#fff" stroke="#e3ddd0" stroke-width=".6"/>
           <g stroke="#c9c2b4" stroke-width=".8"><line x1="47" y1="109" x2="57" y2="111"/><line x1="47" y1="113" x2="57" y2="115"/><line x1="47" y1="117" x2="55" y2="118.5"/></g>
         </g>
-        <g><circle cx="26.5" cy="62" r="6" fill="${l.skin}" stroke="${skinLine}" stroke-width="1.3"/><circle cx="26.5" cy="62" r="2.8" fill="${skinLo}"/>
-          <circle cx="93.5" cy="62" r="6" fill="${l.skin}" stroke="${skinLine}" stroke-width="1.3"/><circle cx="93.5" cy="62" r="2.8" fill="${skinLo}"/></g>
-        <circle cx="60" cy="58" r="34" fill="url(#${u}sk)" stroke="${skinLine}" stroke-width="1.5"/>
-        <path d="M31 47 Q60 33 89 47 Q60 41 31 47Z" fill="${skinLo}" opacity=".55"/>
+        <g><ellipse cx="27" cy="62" rx="5.6" ry="6.4" fill="${l.skin}" stroke="${skinLine}" stroke-width="1.3"/><ellipse cx="27.6" cy="62.2" rx="2.4" ry="3.1" fill="${skinLo}"/>
+          <ellipse cx="93" cy="62" rx="5.6" ry="6.4" fill="${l.skin}" stroke="${skinLine}" stroke-width="1.3"/><ellipse cx="92.4" cy="62.2" rx="2.4" ry="3.1" fill="${skinLo}"/></g>
+        <!-- head: rounded top (so every hairstyle and hat fits) with a gently tapered jaw and a soft chin -->
+        <path class="head" d="M26 56 C26 38 41 24 60 24 C79 24 94 38 94 56 C94 67 90.5 76 83.5 83 C77 89.5 68.5 93.5 60 93.5 C51.5 93.5 43 89.5 36.5 83 C29.5 76 26 67 26 56 Z" fill="url(#${u}sk)" stroke="${skinLine}" stroke-width="1.5" stroke-linejoin="round"/>
         ${hideHairForBeanie ? "" : `<g stroke="${hairLine}" stroke-width="1.2" stroke-linejoin="round">${front}</g>
         ${l.hair === "curly" ? "" : `<path d="M41 31 Q52 23.5 66 24.5" stroke="${hairHi}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>`}`}
         <g class="prop headband"><rect x="27" y="38" width="66" height="8" rx="4" fill="#f06a6a"/><rect x="27" y="41" width="66" height="2" fill="#fff" opacity=".85"/></g>
