@@ -1,5 +1,5 @@
 // Service worker: lets Tomodachi College install as an app and open offline.
-const CACHE = "tomodachi-v5";
+const CACHE = "tomodachi-v6";
 const CORE = [
   "./",
   "./index.html",

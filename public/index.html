@@ -14,6 +14,60 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+  <!-- PROJECT HOME (BMIS 235). Shown to first-time visitors, or anyone who opens /?home -->
+  <section id="projectHome" class="project-home" hidden aria-labelledby="phTitle">
+    <div class="ph-wrap">
+      <p class="ph-kicker">BMIS 235 · Final Project</p>
+      <h1 id="phTitle">Tomodachi College</h1>
+
+      <h2 class="ph-h">The problem</h2>
+      <ol class="ph-problem">
+        <li><b>The problem:</b> College students let one part of life take over (all-nighters, skipped meals, no time for friends) until they burn out.</li>
+        <li><b>How I found it:</b> Every week, my friends and I trade sleep and study hours for time hanging out. We've heard all the wellness advice; nobody sticks with it.</li>
+        <li><b>What "fixed" looks like:</b> Students log their day (study, social and health) every day, and slowly improve their balance.</li>
+      </ol>
+
+      <h2 class="ph-h">The solution</h2>
+      <p>A Tamagotchi-style game: your college student stays alive on feed tokens you earn by logging real study, social and health actions. Keep all three balanced to keep your streak going.</p>
+      <div class="ph-actions">
+        <button type="button" id="homePlay" class="ph-btn">▶ Play Tomodachi College</button>
+        <a class="ph-btn ph-ghost" href="presentation.html">🎤 Presentation deck</a>
+      </div>
+
+      <h2 class="ph-h">Did it work?</h2>
+      <dl class="ph-results">
+        <dt>How it was used, and by whom</dt>
+        <!-- EDIT ME: who tested it (e.g. 3 roommates), for how many days, and how -->
+        <dd class="ph-todo">✏️ Who tested it, for how long, and how they used it.</dd>
+        <dt>Did it fix the problem? How I know</dt>
+        <!-- EDIT ME: what you saw, with numbers (days logged, streaks, what testers said) -->
+        <dd class="ph-todo">✏️ What changed for testers, with numbers (days they logged all three categories, streak lengths, what they said).</dd>
+        <dt>What I changed after testing</dt>
+        <!-- EDIT ME: check this list matches what you actually changed after people played it -->
+        <dd><ul>
+          <li>Lowered the points each token gives, over several rounds, so rewards felt earned and logging every category mattered.</li>
+          <li>Let several selected actions submit with one tap instead of one at a time.</li>
+          <li>Made the character's speech bubbles appear less often.</li>
+          <li>Rebuilt the phone layout so the player screen fits.</li>
+        </ul></dd>
+      </dl>
+
+      <footer class="ph-footer">Connor Sheppard</footer>
+    </div>
+  </section>
+  <script>
+    (function () {
+      var q = location.search, el = document.getElementById("projectHome");
+      var saved = null; try { saved = localStorage.getItem("tomodachi-college-v1"); } catch (e) {}
+      if (/[?&]home\b/.test(q) || (!saved && !/[?&]dorm=/.test(q))) {
+        el.hidden = false; document.documentElement.classList.add("ph-open");
+      }
+      document.getElementById("homePlay").addEventListener("click", function () {
+        el.hidden = true; document.documentElement.classList.remove("ph-open");
+        if (/[?&]home\b/.test(q)) history.replaceState(null, "", location.pathname);
+      });
+    })();
+  </script>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       <!-- 8-bit: 3px pixels and a retro color palette -->
@@ -567,6 +621,7 @@
                 <option value="US">United States</option><option value="CA">Canada</option><option value="GB">United Kingdom</option>
                 <option value="IE">Ireland</option><option value="AU">Australia</option><option value="XX">Another country</option></select></label>
             </div>
+            <a class="card presentation-link home-link" href="/?home"><div class="card-title">🏠 Project home</div><small class="muted">The problem, the solution and whether it worked.</small></a>
             <a class="card presentation-link" href="presentation.html"><div class="card-title">🎤 Project presentation</div><small class="muted">BMIS 235 final: the problem, the solution and what I learned.</small></a>
             <div class="card"><div class="card-title">🏫 Campus resources <button class="link-btn" id="editCampus">Edit</button></div><div id="campusList"></div></div>
             <div class="card" id="groupCard"></div>
