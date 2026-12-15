@@ -518,7 +518,7 @@
 
             <div class="meters" id="meters"></div>
 
-            <div class="feed-hint"><span id="feedHint">Press a token button below to feed ↓</span><span id="trayCount">0/12</span></div>
+            <div class="feed-hint"><button class="mini-rings" id="miniRings" aria-label="Daily rings: open Today"></button><span id="feedHint">Press a token button below to feed ↓</span><span id="trayCount">0/12</span></div>
           </section>
 
           <!-- Stats view -->
@@ -578,6 +578,7 @@
               <h3>📅 Today</h3>
               <span class="points-pill" id="streakPill">🔥 0</span>
             </div>
+            <div class="card rings-card" id="ringsCard"></div>
             <div class="card event-card" id="eventCard"></div>
             <div class="card" id="schedCard"></div>
             <div class="card free-box" id="freeBoxCard"></div>
@@ -656,6 +657,14 @@
 
   </div>
 
+  <!-- level up / perfect day -->
+  <div class="celebrate" id="celebrate" hidden role="dialog" aria-modal="true" aria-label="Celebration">
+    <div class="loot-rays" aria-hidden="true"></div>
+    <div class="celeb-inner"><div class="celeb-title" id="celebTitle"></div><div class="celeb-big" id="celebBig"></div>
+      <div class="celeb-sub" id="celebSub"></div><div class="celeb-extra" id="celebExtra"></div><div class="celeb-tap">tap to continue</div></div>
+    <div class="loot-fx" id="celebFx" aria-hidden="true"></div>
+  </div>
+  <div class="pop-banner" id="popBanner" aria-live="polite"></div>
   <!-- mystery box opening -->
   <div class="loot" id="lootbox" hidden role="dialog" aria-modal="true" aria-label="Mystery box">
     <div class="loot-rays" aria-hidden="true"></div>

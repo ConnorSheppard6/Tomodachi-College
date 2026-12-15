@@ -880,6 +880,7 @@
     state.points = (state.points || 0) + pts;
     dayRec().fed += toks.length;
     sfx("feed");
+    bump();
     addXP(total);
     if (Math.random() < 1 - Math.pow(1 - GIFT_DROP, toks.length)) setTimeout(() => { if (state && state.alive) { openBox("Surprise gift", true); save(); render(); } }, 4200);
     addLog("🍽️", toks.length > 1 ? `Fed ${toks.length} ${CATS[cat].label} tokens` : `Fed ${CATS[cat].label} token`, gained < total ? `+${gained} (full!)` : `+${gained}`);
@@ -1128,9 +1129,11 @@
     const rows = Object.entries(CATS).map(([c, info]) => meterRow(ic(c, 15), info.label, state.meters[c], info.color));
     rows.push(meterRow(ic("vitality", 15), "Vitality", state.vitality, "var(--vital)"));
     $("meters").innerHTML = rows.join("");
+    flashMeters();
 
     // tray
-    $("trayCount").textContent = `⭐ ${state.points}`;
+    checkRings();
+    animatePoints();
     applyRoom();
     renderShop();
     if (state.stats.earned === 0) {
@@ -1139,7 +1142,7 @@
       const li = levelInfo(), st = streakNow();
       $("feedHint").innerHTML = `🔥 ${st} · Lv ${li.lvl} <span class="xpbar" title="${li.rest}/${li.need} XP"><i style="width:${Math.round((li.rest / li.need) * 100)}%"></i></span>`;
     }
-    renderToday(); renderEvent(); renderFreeBox();
+    renderToday(); renderEvent(); renderFreeBox(); renderRings();
     if (!editingSched) renderSchedule();
     if (!($("friendsCard").contains(document.activeElement) && document.activeElement.tagName === "INPUT")) renderFriends();
     $("ybCard").hidden = !state.graduated;
@@ -1353,6 +1356,13 @@
     flyToken(btn, CATS[cat].icon, () => {
       const r = feedAll(cat);
       if (!r) return;
+      if (acts.length >= 2) {
+        const bonus = 5 * (acts.length - 1);
+        addXP(bonus);
+        popBanner(`COMBO ×${acts.length}!`, `+${bonus} bonus XP`, "combo");
+        sfx("combo");
+        save();
+      }
       const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
       setTimeout(() => toast(`${CATS[cat].icon} ${acts.length ? `Logged ${pl(acts.length, "action")} · ` : `Fed ${pl(r.n, "token")} · `}⭐ +${pl(r.pts, "point")} · +${r.xp} XP`), 400);
     });
@@ -1568,12 +1578,10 @@
       const bonus = 10 + 5 * after; // level 2: 20 ⭐, level 10: 60 ⭐
       state.points += bonus;
       addLog("⬆️", `Reached level ${after}`, `+${bonus} ⭐`);
-      setTimeout(() => { toast(`⬆️ Level ${after}! +${bonus} ⭐ bonus`); sfx("level"); burst(["⭐", "🎉", "✨"]); say(`Level ${after}! I'm growing up! 🎉`, 4000); }, 900);
-      if (homeTier(before) !== homeTier(after)) {
-        const nm = HOME_NAMES[homeTier(after)];
-        addLog("🏠", `Moved up: ${nm}`, `level ${after}`);
-        setTimeout(() => { toast(`🏠 Moving day! Welcome to your ${nm.toLowerCase()}!`); say(`A new place! I love it! 🏠`, 4000); }, 3200);
-      }
+      const moved = homeTier(before) !== homeTier(after), nm = HOME_NAMES[homeTier(after)];
+      if (moved) addLog("🏠", `Moved up: ${nm}`, `level ${after}`);
+      setTimeout(() => celebrate({ kind: "level", title: "LEVEL UP!", big: String(after), sub: `+${bonus} ⭐ bonus`,
+        extra: moved ? `🏠 Moving day! Welcome to your ${nm.toLowerCase()}!` : "Your student is growing up! 🎉" }), 900);
     }
   }
 
@@ -1811,13 +1819,15 @@
       const seq = { feed: [523, 659], earn: [659, 784], buy: [784, 988, 1175], level: [523, 659, 784, 1047],
                     claim: [659, 880], error: [220, 185], streak: [587, 740, 880],
                     boop: [880, 1175], woof: [294, 247], tweet: [1568, 1865, 1568], meow: [784, 659], splash: [523, 880, 1319],
-                    squeak: [1319, 1568], hoot: [392, 330], roar: [196, 147] }[kind] || [600];
+                    squeak: [1319, 1568], hoot: [392, 330], roar: [196, 147],
+                    coin: [1568, 2093], ring: [784, 988, 1175, 1568], combo: [523, 659, 784, 1047, 1319],
+                    fanfare: [523, 659, 784, 1047, 784, 1047, 1319, 1568], perfect: [523, 659, 784, 1047, 1319, 1568, 2093] }[kind] || [600];
       seq.forEach((f, i) => {
         const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * 0.09;
         o.type = document.body.classList.contains("retro") || kind === "error" || kind === "roar" ? "square" : kind === "woof" || kind === "hoot" ? "sine" : "triangle";
         o.frequency.value = f;
         g.gain.setValueAtTime(0.0001, t0);
-        g.gain.exponentialRampToValueAtTime(kind === "error" || document.body.classList.contains("retro") ? 0.05 : 0.11, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(kind === "coin" ? 0.035 : kind === "error" || document.body.classList.contains("retro") ? 0.05 : 0.11, t0 + 0.02);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.17);
         o.connect(g).connect(actx.destination);
         o.start(t0); o.stop(t0 + 0.2);
@@ -3585,6 +3595,165 @@
     openBox("Free Mystery Box", false);
     save(); render();
   });
+
+  // ================= Juice: rings, combos, celebrations, star rain =================
+  const RING_GOAL = 3; // actions per area for a closed ring
+  const RING_CATS = ["study", "social", "health"];
+  const PERFECT_REWARD = 25, PERFECT_XP = 30;
+
+  // --- pop banner: big text that slams in over the room ---
+  const popQueue = [];
+  let popBusy = false;
+  function popBanner(text, sub, cls = "") {
+    popQueue.push({ text, sub, cls });
+    if (!popBusy) nextPop();
+  }
+  function nextPop() {
+    const p = popQueue.shift();
+    if (!p) { popBusy = false; return; }
+    popBusy = true;
+    const el = $("popBanner");
+    el.className = "pop-banner " + p.cls;
+    el.innerHTML = `<b>${p.text}</b>${p.sub ? `<span>${p.sub}</span>` : ""}`;
+    void el.offsetWidth;
+    el.classList.add("show");
+    setTimeout(() => { el.classList.remove("show"); setTimeout(nextPop, 220); }, 1500);
+  }
+
+  // --- full-screen celebration (level up, perfect day) ---
+  let celebTimer = 0;
+  const celebQueue = [];
+  // celebrations play one at a time, after any banners that are showing
+  function celebrate(c) { celebQueue.push(c); pumpCelebrate(); }
+  function pumpCelebrate() {
+    if (!$("celebrate").hidden || !celebQueue.length) return;
+    if (popBusy || !$("lootbox").hidden) { setTimeout(pumpCelebrate, 300); return; }
+    showCelebrate(celebQueue.shift());
+  }
+  function showCelebrate({ title, big, bigHTML, sub, extra, kind = "level" }) {
+    const ov = $("celebrate");
+    ov.dataset.kind = kind;
+    $("celebTitle").textContent = title;
+    if (bigHTML) $("celebBig").innerHTML = bigHTML; else $("celebBig").textContent = big;
+    $("celebSub").textContent = sub || "";
+    $("celebExtra").textContent = extra || "";
+    const colors = kind === "perfect" ? ["#4f8ff7", "#f06aa0", "#3fb67a", "#ffd166", "#fff"] : ["#ffd84d", "#fff3a6", "#f06aa0", "#9b6cf0", "#fff"];
+    const n = document.body.classList.contains("lite") ? 18 : 60;
+    $("celebFx").innerHTML = Array.from({ length: n }, () => {
+      const a = Math.random() * Math.PI * 2, d = 110 + Math.random() * 240;
+      return `<i style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d - 80).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;--d:${(0.8 + Math.random() * 0.9).toFixed(2)}s;background:${pick(colors)}"></i>`;
+    }).join("");
+    ov.hidden = false;
+    ov.classList.remove("go"); void ov.offsetWidth; ov.classList.add("go");
+    sfx(kind === "perfect" ? "perfect" : "fanfare");
+    try { if (navigator.vibrate) navigator.vibrate([30, 60, 30, 60, 80]); } catch {}
+    clearTimeout(celebTimer);
+    celebTimer = setTimeout(closeCelebrate, 3600);
+  }
+  function closeCelebrate() { clearTimeout(celebTimer); $("celebrate").hidden = true; setTimeout(pumpCelebrate, 250); }
+  $("celebrate").addEventListener("click", closeCelebrate);
+
+  // --- daily rings ---
+  function ringSVG(r, size, stroke) {
+    const radii = [size / 2 - stroke / 2 - 1, size / 2 - stroke * 1.6 - 1, size / 2 - stroke * 2.7 - 1];
+    return `<svg viewBox="0 0 ${size} ${size}" class="rings-svg" aria-hidden="true">${RING_CATS.map((c, i) => {
+      const rad = radii[i], circ = 2 * Math.PI * rad, pct = Math.min(1, (r[c] || 0) / RING_GOAL);
+      return `<circle cx="${size / 2}" cy="${size / 2}" r="${rad.toFixed(2)}" fill="none" stroke="${CATS[c].color}" stroke-opacity=".2" stroke-width="${stroke}"/>
+        <circle class="ring-arc${pct >= 1 ? " full" : ""}" cx="${size / 2}" cy="${size / 2}" r="${rad.toFixed(2)}" fill="none" stroke="${CATS[c].color}" stroke-width="${stroke}" stroke-linecap="round"
+          stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${(circ * (1 - pct)).toFixed(2)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>`;
+    }).join("")}</svg>`;
+  }
+  function renderRings() {
+    const r = dayRec();
+    $("ringsCard").innerHTML = `<div class="rings-wrap">${ringSVG(r, 96, 10)}
+      <div class="rings-legend"><div class="card-title">⭕ Daily rings</div>
+        ${RING_CATS.map((c) => `<div class="ring-row"><i style="background:${CATS[c].color}"></i>${CATS[c].label}<b>${Math.min(RING_GOAL, r[c] || 0)}/${RING_GOAL}</b></div>`).join("")}
+        <small class="muted">Close all three for a <b>Perfect Day</b>: +${PERFECT_REWARD} ⭐</small></div></div>`;
+    $("miniRings").innerHTML = ringSVG(r, 30, 4);
+    $("miniRings").title = RING_CATS.map((c) => `${CATS[c].label} ${Math.min(RING_GOAL, r[c] || 0)}/${RING_GOAL}`).join(" · ");
+  }
+  function checkRings() {
+    if (!state || !state.alive) return;
+    const r = dayRec();
+    r.rings = r.rings || [];
+    let changed = false;
+    for (const c of RING_CATS) {
+      if ((r[c] || 0) >= RING_GOAL && !r.rings.includes(c)) {
+        r.rings.push(c); changed = true;
+        popBanner(`${CATS[c].label} ring closed!`, r.rings.length === 3 ? "⭕ all 3 rings!" : `⭕ ${r.rings.length}/3 rings`, "ring ring-" + c);
+        sfx("ring");
+      }
+    }
+    if (r.rings.length === 3 && !r.perfect) {
+      r.perfect = true; changed = true;
+      state.points += PERFECT_REWARD;
+      addXP(PERFECT_XP);
+      addLog("🌈", "Perfect Day: all rings closed", `+${PERFECT_REWARD} ⭐`);
+      setTimeout(() => celebrate({ kind: "perfect", title: "PERFECT DAY", bigHTML: ringSVG({ study: RING_GOAL, social: RING_GOAL, health: RING_GOAL }, 120, 13), sub: `+${PERFECT_REWARD} ⭐  +${PERFECT_XP} XP`, extra: "Study, social and health: all in balance." }), 1700);
+    }
+    if (changed) save();
+  }
+
+  // --- star rain into the counter, which ticks up ---
+  let shownPoints = null, countRaf = 0;
+  function animatePoints() {
+    const el = $("trayCount");
+    if (!state) return;
+    if (shownPoints === null || state.points <= shownPoints || $("view-home").offsetParent === null) {
+      shownPoints = state.points; el.textContent = `⭐ ${state.points}`; return;
+    }
+    const from = shownPoints, to = state.points, delta = to - from;
+    shownPoints = to;
+    flyStars(Math.min(8, Math.max(1, Math.ceil(delta / 4))));
+    cancelAnimationFrame(countRaf);
+    const t0 = performance.now(), dur = Math.min(1400, 500 + delta * 12);
+    const step = (t) => {
+      const k = Math.min(1, (t - t0 - 350) / dur);
+      el.textContent = `⭐ ${Math.round(from + delta * Math.max(0, 1 - Math.pow(1 - k, 3)))}`;
+      if (k < 1) countRaf = requestAnimationFrame(step);
+      else { el.textContent = `⭐ ${to}`; el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick"); }
+    };
+    countRaf = requestAnimationFrame(step);
+  }
+  function flyStars(n) {
+    if (document.body.classList.contains("reduce-motion")) return;
+    const stage = document.querySelector(".stage"), target = $("trayCount");
+    if (!stage || !target) return;
+    const s = stage.getBoundingClientRect(), t = target.getBoundingClientRect();
+    if (!s.width || !t.width) return;
+    for (let i = 0; i < n; i++) {
+      const star = document.createElement("div");
+      star.className = "fly-star";
+      star.textContent = "⭐";
+      const x0 = s.left + s.width * (0.35 + Math.random() * 0.3), y0 = s.top + s.height * (0.35 + Math.random() * 0.3);
+      star.style.left = x0 + "px"; star.style.top = y0 + "px";
+      star.style.setProperty("--dx", (t.left + 10 - x0).toFixed(0) + "px");
+      star.style.setProperty("--dy", (t.top + t.height / 2 - y0).toFixed(0) + "px");
+      star.style.setProperty("--arc", (-40 - Math.random() * 60).toFixed(0) + "px");
+      star.style.animationDelay = (i * 70) + "ms";
+      document.body.appendChild(star);
+      setTimeout(() => { sfx("coin"); star.remove(); }, 750 + i * 70);
+    }
+  }
+
+  // --- meters flash when they go up ---
+  const lastMeters = {};
+  function flashMeters() {
+    if (!state) return;
+    document.querySelectorAll("#meters .meter").forEach((m, i) => {
+      const k = [...RING_CATS, "vitality"][i], v = k === "vitality" ? state.vitality : state.meters[k];
+      if (lastMeters[k] !== undefined && v > lastMeters[k] + 0.5) { m.classList.remove("gain"); void m.offsetWidth; m.classList.add("gain"); }
+      lastMeters[k] = v;
+    });
+  }
+
+  // --- a little bump of the whole device when feeding ---
+  function bump() {
+    const d = $("device");
+    if (!d || document.body.classList.contains("reduce-motion")) return;
+    d.classList.remove("bump"); void d.offsetWidth; d.classList.add("bump");
+  }
+  $("miniRings").addEventListener("click", () => showView("today"));
 
   // ---------- First-run tour ----------
   const TOUR = [
