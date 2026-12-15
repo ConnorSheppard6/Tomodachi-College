@@ -444,3 +444,26 @@ test("mystery boxes open with an animation, and a free box comes every 2 days", 
   await page.click('.tab[data-view="today"]');
   await expect(page.locator("[data-freebox]").first()).toBeVisible();
 });
+
+test("closing all three daily rings gives a Perfect Day, and combos give bonus XP", async ({ page }) => {
+  await newStudent(page);
+  await setState(page, `s.stats.earned = 3; const d = new Date(), p = (n) => String(n).padStart(2, "0"), k = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    s.days[k] = { study: 3, social: 3, health: 1, acts: {}, fed: 0, timers: 0, mood: null, claimed: [], rings: ["study", "social"] };`);
+  await page.reload();
+  const before = await getState(page);
+  await page.click('.btn-round[data-cat="health"]');
+  await page.click('.act[data-id="water"]');
+  await page.click('.act[data-id="outside"]');
+  await page.click("#feedBtn");
+  await expect(page.locator("#popBanner")).toContainText(/ring closed|COMBO/);
+  await expect(page.locator("#celebrate")).toBeVisible({ timeout: 8000 });
+  await expect(page.locator("#celebTitle")).toHaveText(/PERFECT DAY|LEVEL UP!/);
+  const s = await getState(page);
+  const day = Object.values(s.days).pop();
+  expect(day.perfect).toBe(true);
+  expect(day.rings.sort()).toEqual(["health", "social", "study"]);
+  expect(s.points).toBeGreaterThanOrEqual(before.points + 25);
+  // combo bonus: 2 actions -> +5 XP on top of the tokens and the Perfect Day XP
+  expect(s.xp).toBeGreaterThan(before.xp + 30 + 5);
+  await page.click("#celebrate");
+});

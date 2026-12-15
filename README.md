@@ -76,6 +76,9 @@ Spend ⭐ on:
 - **Face wear** beyond glasses: Bandage, Lollipop, Eye Black, Bubble Gum, Mustache, Eye Patch, Beard.
 - **Dorm decor**: Neon Beer Sign, Dartboard, Dumbbells, Guitar, Game Console, Basketball, Plaid Blanket.
 - **🖼️ Walls**: wallpapers for your room: Mint Stripes, Lemon Zest, Lavender Check, Cozy Plaid, Cherry Blossom, Sunset Waves, Pixel Hearts, Cloudy Sky, Brick Loft, Starry Night, and limited ❄️ Snowflakes (Dec–Feb). Switch between the ones you own (or back to the free Classic Dots) any time; friends see your wallpaper when they visit.
+- **⭕ Daily rings**: Study, Social and Health rings fill as you log actions (3 each). Each closed ring gets a banner; closing all three is a **Perfect Day** (+25 ⭐, +30 XP) with a full-screen celebration. Mini rings sit next to your level on Home.
+- **Combos**: log & feed several actions at once for a **COMBO ×N** (+5 XP per extra action).
+- **Celebrations**: level-ups get a full-screen moment; stars you earn fly into your counter, which ticks up; meters flash as they fill.
 - **🎁 Free Mystery Box every 2 days** (Today tab and Shop → Boosts, with a reminder when it's ready).
 - **Opening a box** plays a reveal: tap the box, it shakes and glows in the prize's rarity color, the lid blasts off and the prize card pops up: Common (stars), Rare (Streak Freeze), Epic (an exclusive item) or LEGENDARY (the Golden Phoenix, a box-only pet).
 - **Boosts**: streak freeze, mystery box. A Mystery Box has a 25% chance (a surprise gift 5%) of a **🎁 box-exclusive** item that the shop never sells: Halo, Unicorn Horn, Devil Horns, Golden Laurel, Propeller Cap, Star Shades, Monocle, Hero Mask, and the Galaxy wallpaper. Find 3 for the "Lucky" achievement.
