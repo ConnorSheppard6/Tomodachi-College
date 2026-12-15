@@ -273,3 +273,23 @@ test("only one pet shows, right next to the student, and friends see the same pe
   await expect(friend.locator("#visit")).toBeVisible();
   expect(await friend.evaluate(() => [...document.querySelectorAll("#visitBody .pet-spot")].filter((e) => e.style.display !== "none").map((e) => e.dataset.spot))).toEqual(["puppy"]);
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test("the screen fills the width and the token buttons stay visible", async ({ page }) => {
+    await newStudent(page);
+    expect(await page.evaluate(() => document.documentElement.classList.contains("phone"))).toBe(true);
+    const r = await page.evaluate(() => {
+      const box = (sel) => document.querySelector(sel).getBoundingClientRect();
+      const f = box(".faceplate"), b = box(".buttons"), brand = box(".brand");
+      return { left: f.left, right: innerWidth - f.right, top: f.top, btnBottom: b.bottom, brandBottom: brand.bottom, h: innerHeight };
+    });
+    expect(r.left).toBeLessThan(20);           // only a sliver of shell at the sides
+    expect(r.right).toBeLessThan(20);
+    expect(r.top).toBeLessThan(20);            // and at the top: the logo and keychain are off screen
+    expect(r.brandBottom).toBeLessThanOrEqual(0);
+    expect(r.btnBottom).toBeLessThanOrEqual(r.h); // the token buttons are on screen
+    await page.click('.btn-round[data-cat="health"]');
+    await expect(page.locator("#sheet")).toBeVisible();
+  });
+});

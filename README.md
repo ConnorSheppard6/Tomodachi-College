@@ -32,6 +32,9 @@ Tokens are small (+5 to +15), so keeping your student healthy takes several real
 
 Typing in something else gives +8, up to 3 times per category a day. Your student also speaks up if a day gets lopsided, like lots of work and no breaks.
 
+### On a phone
+Held upright, the game zooms in on the screen: it fills the width with a thin sliver of shell around it, stretches to the full height (a taller room and roomier meters), and keeps the Study / Social / Health buttons just below. The 8-BIT switch is in Stats → Settings. Desktops and tablets show the whole egg.
+
 ## Daily features (📅 Today tab)
 - **Streak** 🔥: a day counts when you log at least one action in every category. Streak Freezes 🧊 (Shop → Boosts, or mystery gifts) save it if you miss a day.
 - **Daily gift**: a 7-day reward chain, with a mystery box on day 7.

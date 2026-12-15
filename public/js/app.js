@@ -3097,12 +3097,41 @@
   try { if (localStorage.getItem(RETRO_KEY) === "1") setRetro(true, false); } catch {}
 
   // ---------- Fit the egg to the window ----------
+  // Phones (portrait): zoom in so the screen fills the width with a thin sliver of shell around it,
+  // stretch the screen to use the full height, and keep the token buttons just below it.
+  // Everywhere else: show the whole egg, scaled to fit.
+  const isPhoneView = (vw, vh) => vw <= 620 && vh >= vw * 1.15;
   function fitDevice() {
-    const wrap = $("deviceWrap");
+    const wrap = $("deviceWrap"), scr = $("screen");
     const vw = window.visualViewport ? visualViewport.width : innerWidth;
     const vh = window.visualViewport ? visualViewport.height : innerHeight;
-    const k = Math.min((vw - 8) / wrap.offsetWidth, (vh - 8) / wrap.offsetHeight);
-    wrap.style.transform = `translate(-50%, -50%) scale(${k})`;
+    const phone = isPhoneView(vw, vh);
+    document.documentElement.classList.toggle("phone", phone);
+    scr.style.height = "";
+    scr.style.removeProperty("--stage-h"); scr.style.removeProperty("--meter-gap");
+    wrap.style.left = wrap.style.top = wrap.style.transformOrigin = "";
+    if (!phone) {
+      const k = Math.min((vw - 8) / wrap.offsetWidth, (vh - 8) / wrap.offsetHeight);
+      wrap.style.transform = `translate(-50%, -50%) scale(${k})`;
+      return;
+    }
+    wrap.style.transform = "none";
+    const W = wrap.getBoundingClientRect(), F = wrap.querySelector(".faceplate").getBoundingClientRect();
+    const B = wrap.querySelector(".buttons").getBoundingClientRect(), S = scr.getBoundingClientRect();
+    const side = 12, topGap = 12, botGap = 16;
+    const k = vw / (F.width + 2 * side);
+    const rest = B.bottom - F.top - S.height; // faceplate border + gap + token buttons
+    const h = Math.max(380, vh / k - topGap - rest - botGap), extra = Math.max(0, h - S.height);
+    scr.style.height = h + "px";
+    // use the extra height on Home: a taller room first, then roomier meter rows
+    const stageExtra = Math.min(90, extra * 0.6), gapExtra = Math.min(10, (extra - stageExtra) / 5);
+    scr.style.setProperty("--stage-h", 215 + stageExtra + "px");
+    scr.style.setProperty("--meter-gap", 7 + gapExtra + "px");
+    wrap.style.left = wrap.style.top = "0";
+    wrap.style.transformOrigin = "0 0";
+    wrap.style.transform = `scale(${k}) translate(${-(F.left - W.left - side)}px, ${-(F.top - W.top - topGap)}px)`;
+    renderPetSpot();
+    if (typeof placeTrash === "function") placeTrash();
   }
   addEventListener("resize", fitDevice);
   if (window.visualViewport) visualViewport.addEventListener("resize", fitDevice);

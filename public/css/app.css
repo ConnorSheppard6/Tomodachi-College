@@ -1109,3 +1109,10 @@ body.retro .ach, body.retro .lb-row, body.retro .coop-on, body.retro .ach-bar, b
 .sheet .feed-btn::before { content: ""; position: absolute; left: -24px; right: -24px; top: -24px; height: 24px; background: var(--panel-bg, #fff); pointer-events: none; }
 body.theme-dark .sheet .feed-btn::before { background: #2b2530; }
 body.theme-dark .act.sel { color: #fff; }
+
+/* ---------- Phone view: the screen fills the phone, with a sliver of shell around it ---------- */
+.screen > .view.active { overflow-x: hidden; }
+html.phone #deviceWrap { position: absolute; }
+html.phone .stage { height: var(--stage-h, 215px); }
+html.phone .meters { gap: var(--meter-gap, 7px); margin-top: calc(var(--meter-gap, 7px) + 3px); }
+html.phone .feed-hint { margin-top: calc(var(--meter-gap, 7px) + 2px); }
