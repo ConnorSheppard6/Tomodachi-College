@@ -72,6 +72,9 @@ Spend ⭐ on:
 - **Furniture**: bean bag, rainbow rug, neon heart, mini fridge, trophy, sun catcher, teddy plushie, lava lamp, skateboard, heart blanket, gaming chair, and a limited ⛄ window snowman (Dec–Jan)
 - **Styles**: sunglasses, cat ears, flower crown, royal crown, star clips, party hat, heart shades, bucket hat, wizard hat, 🎅 Santa hat (December), plus premium peach, gold and galaxy device shells
 - **Pets**: goldfish, hamster, bunny, puppy, snail, parakeet, turtle, owl, and the legendary 🐉 baby dragon
+- **👕 Clothes**: tops for everyone: Flannel Shirt, Football Jersey, Cable Sweater, Tracksuit, Cardigan, Denim Jacket, Overalls, Sundress, Varsity Jacket, Suit & Tie (the hoodie is free). Jersey, sweater and tracksuit follow your "Top color".
+- **Face wear** beyond glasses: Bandage, Lollipop, Eye Black, Bubble Gum, Mustache, Eye Patch, Beard.
+- **Dorm decor**: Neon Beer Sign, Dartboard, Dumbbells, Guitar, Game Console, Basketball, Plaid Blanket.
 - **🖼️ Walls**: wallpapers for your room: Mint Stripes, Lemon Zest, Lavender Check, Cozy Plaid, Cherry Blossom, Sunset Waves, Pixel Hearts, Cloudy Sky, Brick Loft, Starry Night, and limited ❄️ Snowflakes (Dec–Feb). Switch between the ones you own (or back to the free Classic Dots) any time; friends see your wallpaper when they visit.
 - **Boosts**: streak freeze, mystery box. A Mystery Box has a 25% chance (a surprise gift 5%) of a **🎁 box-exclusive** item that the shop never sells: Halo, Unicorn Horn, Devil Horns, Golden Laurel, Propeller Cap, Star Shades, Monocle, Hero Mask, and the Galaxy wallpaper. Find 3 for the "Lucky" achievement.
 

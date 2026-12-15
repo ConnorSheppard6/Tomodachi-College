@@ -37,6 +37,33 @@
     { id: "wpclouds",  cat: "wallpaper", name: "Cloudy Sky",     icon: "☁️", price: 110 },
     { id: "wpbrick",   cat: "wallpaper", name: "Brick Loft",     icon: "🧱", price: 130 },
     { id: "wpstars",   cat: "wallpaper", name: "Starry Night",   icon: "🌙", price: 150 },
+    // ----- clothes -----
+    { id: "flannel",    cat: "clothes", name: "Flannel Shirt",   icon: "🟥", price: 70,  top: "flannel" },
+    { id: "jersey",     cat: "clothes", name: "Football Jersey", icon: "🏈", price: 80,  top: "jersey" },
+    { id: "sweater",    cat: "clothes", name: "Cable Sweater",   icon: "🧶", price: 80,  top: "sweater" },
+    { id: "tracksuit",  cat: "clothes", name: "Tracksuit",       icon: "🏃", price: 90,  top: "tracksuit" },
+    { id: "cardigan",   cat: "clothes", name: "Cardigan",        icon: "💜", price: 90,  top: "cardigan" },
+    { id: "denim",      cat: "clothes", name: "Denim Jacket",    icon: "👖", price: 110, top: "denim" },
+    { id: "overalls",   cat: "clothes", name: "Overalls",        icon: "🌻", price: 110, top: "overalls" },
+    { id: "dress",      cat: "clothes", name: "Sundress",        icon: "👗", price: 120, top: "dress" },
+    { id: "varsity",    cat: "clothes", name: "Varsity Jacket",  icon: "🧥", price: 150, top: "varsity" },
+    { id: "suit",       cat: "clothes", name: "Suit & Tie",      icon: "👔", price: 180, top: "suit" },
+    // ----- face wear that isn't glasses -----
+    { id: "bandaid",    cat: "style", name: "Bandage",      icon: "🩹", price: 30,  extra: "bandaid" },
+    { id: "lollipop",   cat: "style", name: "Lollipop",     icon: "🍭", price: 40,  extra: "lollipop" },
+    { id: "eyeblack",   cat: "style", name: "Eye Black",    icon: "🏈", price: 50,  extra: "eyeblack" },
+    { id: "bubblegum",  cat: "style", name: "Bubble Gum",   icon: "🫧", price: 50,  extra: "bubblegum" },
+    { id: "mustache",   cat: "style", name: "Mustache",     icon: "🥸", price: 60,  extra: "mustache" },
+    { id: "eyepatch",   cat: "style", name: "Eye Patch",    icon: "🏴‍☠️", price: 70,  extra: "eyepatch" },
+    { id: "beard",      cat: "style", name: "Beard",        icon: "🧔", price: 90,  extra: "beard" },
+    // ----- dorm decor -----
+    { id: "neonbeer",   cat: "furniture", name: "Neon Beer Sign", icon: "🍺", price: 90 },
+    { id: "dartboard",  cat: "furniture", name: "Dartboard",      icon: "🎯", price: 60 },
+    { id: "dumbbells",  cat: "furniture", name: "Dumbbells",      icon: "🏋️", price: 70 },
+    { id: "guitar",     cat: "furniture", name: "Guitar",         icon: "🎸", price: 120 },
+    { id: "console",    cat: "furniture", name: "Game Console",   icon: "🎮", price: 130 },
+    { id: "basketball", cat: "furniture", name: "Basketball",     icon: "🏀", price: 45 },
+    { id: "plaidbed",   cat: "furniture", name: "Plaid Blanket",  icon: "🟩", price: 100 },
     { id: "freeze",     cat: "boost", name: "Streak Freeze", icon: "🧊", price: 100, consumable: true, max: 2 },
     // ----- more furniture -----
     { id: "suncatcher", cat: "furniture", name: "Sun Catcher",   icon: "💎", price: 40 },
@@ -147,10 +174,12 @@
     hair:    { label: "Hair",   kind: "chip",  values: ["short", "long", "curly", "bun", "spiky", "buzz"] },
     hairColor:{ label: "Hair color", kind: "color", values: ["#2a1d17", "#5b3a29", "#a0663a", "#e8c26a", "#c4512f", "#f48fb1", "#6c8cff", "#e9e9f0"] },
     eyes:    { label: "Eyes",   kind: "color", values: ["#2f2a2a", "#6b4226", "#3d7bd9", "#3a9a5b", "#8a5cc7"] },
-    outfit:  { label: "Hoodie", kind: "color", values: ["#f28b66", "#4f8ff7", "#3fb67a", "#9b6cf0", "#f06aa0", "#f3c24f", "#555a66", "#c23b3b"] },
+    top:     { label: "Top",    kind: "chip",  values: ["hoodie", "varsity", "flannel", "jersey", "denim", "sweater", "tracksuit", "suit", "dress", "cardigan", "overalls"] },
+    outfit:  { label: "Top color", kind: "color", values: ["#f28b66", "#4f8ff7", "#3fb67a", "#9b6cf0", "#f06aa0", "#f3c24f", "#555a66", "#c23b3b"] },
     head:    { label: "Head",   kind: "chip",  values: ["none", "beanie", "headphones", "bow", "catears", "flowers", "crown", "santa",
                                                     "starclips", "partyhat", "buckethat", "wizard", "halo", "unicorn", "devilhorns", "laurel", "propeller"] },
-    face:    { label: "Face",   kind: "chip",  values: ["none", "glasses", "sunglasses", "heartshades", "starshades", "monocle", "mask"] },
+    face:    { label: "Face",   kind: "chip",  values: ["none", "glasses", "sunglasses", "heartshades", "starshades", "monocle", "mask",
+                                                    "mustache", "beard", "eyeblack", "eyepatch", "lollipop", "bandaid", "bubblegum"] },
     shell:   { label: "Shell",  kind: "color", values: ["#f6b0cb", "#c7b5f5", "#a9e5c8", "#a9d2fb", "#fde38a", "#3d4166", "#ffbe9c", "#f5cf5b", "#4b3c9e"] },
   };
   // shell color -> [hi, base, lo, rim, bezel, ink]
@@ -177,8 +206,12 @@
                        santa: "🎅 Santa Hat", halo: "😇 Halo", starclips: "⭐ Star Clips", partyhat: "🥳 Party Hat",
                        heartshades: "💖 Heart Shades", buckethat: "👒 Bucket Hat", wizard: "🧙 Wizard Hat",
                        unicorn: "🦄 Unicorn Horn", devilhorns: "😈 Devil Horns", laurel: "🏅 Laurel", propeller: "🧢 Propeller Cap",
-                       starshades: "🌟 Star Shades", monocle: "🧐 Monocle", mask: "🦸 Hero Mask" };
-  const DEFAULT_LOOK = { skin: "#ffe0c7", hair: "short", hairColor: "#5b3a29", eyes: "#2f2a2a", outfit: "#f28b66", head: "none", face: "none", shell: "#f6b0cb" };
+                       starshades: "🌟 Star Shades", monocle: "🧐 Monocle", mask: "🦸 Hero Mask",
+                       mustache: "🥸 Mustache", beard: "🧔 Beard", eyeblack: "🏈 Eye Black", eyepatch: "🏴‍☠️ Eye Patch", lollipop: "🍭 Lollipop",
+                       bandaid: "🩹 Bandage", bubblegum: "🫧 Bubble Gum",
+                       hoodie: "Hoodie", varsity: "🧥 Varsity", flannel: "Flannel", jersey: "🏈 Jersey", denim: "Denim Jacket", sweater: "🧶 Sweater",
+                       tracksuit: "Tracksuit", suit: "👔 Suit & Tie", dress: "👗 Sundress", cardigan: "Cardigan", overalls: "Overalls" };
+  const DEFAULT_LOOK = { skin: "#ffe0c7", hair: "short", hairColor: "#5b3a29", eyes: "#2f2a2a", outfit: "#f28b66", top: "hoodie", head: "none", face: "none", shell: "#f6b0cb" };
   // accessories go in one of two slots: one on the head and one on the face
   const FACE_ITEMS = new Set(LOOK_OPTS.face.values);
   const slotOf = (item) => (FACE_ITEMS.has(item) ? "face" : "head");
@@ -189,14 +222,15 @@
       if (x && x !== "none") { if (!look_has(l, "face") && FACE_ITEMS.has(x)) l.face = x; else if (!look_has(l, "head") && !FACE_ITEMS.has(x)) l.head = x; }
       delete l.extra;
     }
-    l.head = l.head || "none"; l.face = l.face || "none";
+    l.head = l.head || "none"; l.face = l.face || "none"; l.top = l.top || "hoodie";
     return l;
   }
   function look_has(l, k) { return l[k] && l[k] !== "none"; }
 
   const RARE_EXTRA = Object.fromEntries(SHOP.filter((x) => x.exclusive && x.extra).map((x) => [x.extra, x.id]));
   const SHOP_SHELL = Object.fromEntries(SHOP.filter((x) => x.shell).map((x) => [x.shell, x.id]));
-  function lockId(k, v) { return k === "head" || k === "face" ? (SHOP_EXTRA[v] || RARE_EXTRA[v]) : k === "shell" ? SHOP_SHELL[v] : null; }
+  const SHOP_TOP = Object.fromEntries(SHOP.filter((x) => x.top).map((x) => [x.top, x.id]));
+  function lockId(k, v) { return k === "head" || k === "face" ? (SHOP_EXTRA[v] || RARE_EXTRA[v]) : k === "shell" ? SHOP_SHELL[v] : k === "top" ? SHOP_TOP[v] : null; }
   function isUnlocked(k, v, owned) { const id = lockId(k, v); return !id || !!(owned && owned[id]); }
   const extraUnlocked = (v, owned) => isUnlocked(slotOf(v), v, owned);
   function randomLook(owned) {
@@ -433,6 +467,150 @@
       ${shine("M35 54 Q40 50.5 47 51", 1.4, 0.6)}${shine("M73 51 Q80 50.5 85 54", 1.2, 0.4)}</g>`; },
   };
 
+  // ---------- Tops (clothing) ----------
+  // Each top draws the torso (`base`, before the backpack straps and neck), the neckline (`collar`, after the neck),
+  // the sleeve fill/outline and a cuff per arm. `c` = { u, l, hd (url of the top-color gradient), outLo, outLine, skinLo }.
+  const TORSO = "M34 128 Q32 96 60 92 Q88 96 86 128 Z";
+  const cuffPath = (x, color, w = 2.4, dy = 0) => `<path d="M${x - 6} ${118.5 + dy} q6 3 12 0" stroke="${color}" stroke-width="${w}" fill="none"/>`;
+  const teeStrip = (fill = "#fff", line = "#d8d8e0") => `<path d="M55 94.5 L65 94.5 L66 128 L54 128 Z" fill="${fill}" stroke="${line}" stroke-width=".6"/>`;
+  const TOPS = {
+    hoodie: (c) => ({
+      base: `<path d="${TORSO}" fill="${c.hd}" stroke="${c.outLine}" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M48 116 h24 l-2.5 9 h-19 z" fill="${c.outLo}" opacity=".6"/>
+        <path d="M40 124 q3 -6 1 -13 M80 124 q-3 -6 -1 -13" stroke="${c.outLo}" stroke-width="1.5" fill="none" opacity=".75" stroke-linecap="round"/>`,
+      collar: `<path d="M46 95 Q60 108 74 95" stroke="${c.outLo}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <g stroke="#fff" stroke-width="1.5"><line x1="56" y1="100" x2="55" y2="111"/><line x1="64" y1="100" x2="65" y2="111"/></g>
+        <g fill="#fff"><circle cx="55" cy="112" r="1.3"/><circle cx="65" cy="112" r="1.3"/></g>`,
+      sleeve: c.hd, sleeveLine: c.outLine, cuff: (x) => cuffPath(x, c.outLo),
+    }),
+    varsity: (c) => ({
+      defs: `${xlg(c.u + "vb", "#3a56a0", "#1f2f5c")}${xlg(c.u + "vs", "#fffaf0", "#e6d9b8")}`,
+      base: `<path d="${TORSO}" fill="url(#${c.u}vb)" stroke="#142040" stroke-width="1.5" stroke-linejoin="round"/>${teeStrip()}
+        <path d="M55 94.5 L54 128 M65 94.5 L66 128" stroke="#f3c24f" stroke-width="1.4"/>
+        <g fill="#f3e9c9" stroke="#b9a978" stroke-width=".5"><circle cx="52.4" cy="104" r="1.1"/><circle cx="52.2" cy="113" r="1.1"/><circle cx="52" cy="121.5" r="1.1"/></g>
+        <text x="44" y="113" text-anchor="middle" font-size="12" font-weight="900" font-family="Baloo 2, system-ui, sans-serif" fill="#f3c24f" stroke="#fff" stroke-width=".8" paint-order="stroke">C</text>
+        <path d="M35.5 124.5 Q60 128 84.5 124.5" stroke="#f3c24f" stroke-width="2.4" fill="none"/><path d="M35.5 126.6 Q60 130 84.5 126.6" stroke="#142040" stroke-width="1.2" fill="none"/>`,
+      collar: `<path d="M47 94 Q60 101.5 73 94" stroke="#1f2f5c" stroke-width="4.4" fill="none" stroke-linecap="round"/><path d="M47.5 95.2 Q60 102.4 72.5 95.2" stroke="#f3c24f" stroke-width="1" fill="none"/>`,
+      sleeve: `url(#${c.u}vs)`, sleeveLine: "#a8976a", cuff: (x) => cuffPath(x, "#1f2f5c", 2.8) + cuffPath(x, "#f3c24f", 1.1, 1.8),
+    }),
+    flannel: (c) => ({
+      defs: `<pattern id="${c.u}pl" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#c4352f"/><rect width="8" height="3" fill="#1d1d24" opacity=".45"/><rect width="3" height="8" fill="#1d1d24" opacity=".45"/><rect x="5.5" width=".5" height="8" fill="#f3d27a" opacity=".5"/><rect y="5.5" width="8" height=".5" fill="#f3d27a" opacity=".5"/></pattern>`,
+      base: `<path d="${TORSO}" fill="url(#${c.u}pl)" stroke="#6e1a17" stroke-width="1.5" stroke-linejoin="round"/>${teeStrip("#e7e7ee", "#c8c8d2")}
+        <path d="M55 94.5 L54 128 M65 94.5 L66 128" stroke="#6e1a17" stroke-width="1"/>
+        <rect x="41" y="102" width="9" height="8" rx="1" fill="url(#${c.u}pl)" stroke="#6e1a17" stroke-width=".8"/><path d="M41 104.4 h9" stroke="#6e1a17" stroke-width=".7"/>`,
+      collar: `<path d="M54.5 95 Q60 99 65.5 95" stroke="#c8c8d2" stroke-width="1.2" fill="none"/>
+        <path d="M49.5 92.5 L55 95 L52.6 101 Z M70.5 92.5 L65 95 L67.4 101 Z" fill="url(#${c.u}pl)" stroke="#6e1a17" stroke-width=".8" stroke-linejoin="round"/>`,
+      sleeve: `url(#${c.u}pl)`, sleeveLine: "#6e1a17", cuff: (x) => cuffPath(x, "#e05a50", 3.2),
+    }),
+    jersey: (c) => ({
+      base: `<path d="${TORSO}" fill="${c.hd}" stroke="${c.outLine}" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M37.5 106 Q39 99 45 96.5 M82.5 106 Q81 99 75 96.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <text x="60" y="122" text-anchor="middle" font-size="15" font-weight="900" font-family="Baloo 2, system-ui, sans-serif" fill="#fff" stroke="${c.outLine}" stroke-width="1" paint-order="stroke">23</text>`,
+      collar: `<path d="M50.5 93.5 L60 103 L69.5 93.5 Z" fill="${c.skinLo}"/><path d="M50 93.5 L60 103.5 L70 93.5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linejoin="round"/>`,
+      sleeve: c.hd, sleeveLine: c.outLine, cuff: (x) => cuffPath(x, "#fff", 2.2, -3) + cuffPath(x, c.outLo, 2),
+    }),
+    denim: (c) => ({
+      defs: xlg(c.u + "dn", "#7a9ddf", "#3f63a8"),
+      base: `<path d="${TORSO}" fill="url(#${c.u}dn)" stroke="#2a4478" stroke-width="1.5" stroke-linejoin="round"/>${teeStrip()}
+        <path d="M55 94.5 L54 128 M65 94.5 L66 128" stroke="#2a4478" stroke-width="1"/>
+        <g stroke="#f3c24f" stroke-width=".7" stroke-dasharray="1.4 1" fill="none"><path d="M46 104 L45 126 M74 104 L75 126"/><path d="M36 123 Q45 125 53 124.5 M67 124.5 Q75 125 84 123"/></g>
+        <g fill="url(#${c.u}dn)" stroke="#2a4478" stroke-width=".8"><rect x="41.5" y="101" width="10" height="7.5" rx="1"/><rect x="68.5" y="101" width="10" height="7.5" rx="1"/></g>
+        <path d="M41.5 103.6 h10 M68.5 103.6 h10" stroke="#2a4478" stroke-width=".7"/><g fill="#c98e1d"><circle cx="46.5" cy="105.4" r=".9"/><circle cx="73.5" cy="105.4" r=".9"/></g>`,
+      collar: `<path d="M47 92.5 L55 95.5 L52.5 102 Z M73 92.5 L65 95.5 L67.5 102 Z" fill="url(#${c.u}dn)" stroke="#2a4478" stroke-width=".9" stroke-linejoin="round"/>`,
+      sleeve: `url(#${c.u}dn)`, sleeveLine: "#2a4478", cuff: (x) => cuffPath(x, "#3f63a8", 3.2) + `<path d="M${x - 5.6} 119.4 q5.6 2.6 11.2 0" stroke="#f3c24f" stroke-width=".6" stroke-dasharray="1.2 1" fill="none"/>`,
+    }),
+    sweater: (c) => ({
+      base: `<path d="${TORSO}" fill="${c.hd}" stroke="${c.outLine}" stroke-width="1.5" stroke-linejoin="round"/>
+        <g stroke="${c.outLo}" stroke-width="1.3" fill="none" opacity=".85">${[48, 60, 72].map((x) => `<path d="M${x} 99 l2.2 4 -2.2 4 2.2 4 -2.2 4 2.2 4 -2.2 4"/><path d="M${x + 2.2} 99 l-2.2 4 2.2 4 -2.2 4 2.2 4 -2.2 4 2.2 4" opacity=".55"/>`).join("")}</g>
+        <path d="M35.5 124 Q60 127.6 84.5 124" stroke="${c.outLo}" stroke-width="3.4" fill="none"/>
+        <g stroke="${c.outLine}" stroke-width=".5" opacity=".5">${Array.from({ length: 12 }, (_, i) => `<line x1="${38 + i * 4}" y1="122.6" x2="${38 + i * 4}" y2="127"/>`).join("")}</g>`,
+      collar: `<path d="M48 94 Q60 101 72 94" stroke="${c.outLo}" stroke-width="4.2" fill="none" stroke-linecap="round"/>`,
+      sleeve: c.hd, sleeveLine: c.outLine, cuff: (x) => cuffPath(x, c.outLo, 3.4),
+    }),
+    dress: (c) => ({
+      defs: `${xlg(c.u + "dr", "#ffb3cf", "#f27aa6")}<pattern id="${c.u}fl" width="9" height="9" patternUnits="userSpaceOnUse"><g fill="#fff" opacity=".85"><circle cx="3" cy="2.2" r="1"/><circle cx="4.5" cy="3.3" r="1"/><circle cx="3.9" cy="5" r="1"/><circle cx="2.1" cy="5" r="1"/><circle cx="1.5" cy="3.3" r="1"/></g><circle cx="3" cy="3.7" r=".7" fill="#ffd166"/><circle cx="7.5" cy="7.5" r=".6" fill="#fff" opacity=".7"/></pattern>`,
+      base: `<path d="${TORSO}" fill="#fff" stroke="#d9ccd4" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M41.5 113 Q41 100 45 96.5 Q60 100.5 75 96.5 Q79 100 78.5 113 Z" fill="url(#${c.u}dr)" stroke="#c2507e" stroke-width="1"/>
+        <path d="M45 96.5 L47 92.5 M75 96.5 L73 92.5" stroke="#f27aa6" stroke-width="2" stroke-linecap="round"/>
+        <path d="M35 113 Q60 117.5 85 113 L91.5 131 Q60 136.5 28.5 131 Z" fill="url(#${c.u}dr)" stroke="#c2507e" stroke-width="1.1" stroke-linejoin="round"/>
+        <path d="M35 113 Q60 117.5 85 113 L91.5 131 Q60 136.5 28.5 131 Z" fill="url(#${c.u}fl)"/>
+        <path d="M45 98 L46.5 112 M75 98 L73.5 112" stroke="#fff" stroke-width=".8" opacity=".5"/>
+        <path d="M36 113 Q60 117.6 84 113" stroke="#fff" stroke-width="2.2" fill="none"/>
+        <path d="M60 115.6 l-4.4 -2.6 v5.2 z M60 115.6 l4.4 -2.6 v5.2 z" fill="#fff" stroke="#e0b3c6" stroke-width=".5"/><circle cx="60" cy="115.6" r="1.3" fill="#ffd6e5"/>`,
+      collar: `<path d="M50 93.6 Q49.6 99 55 99.4 Q58.6 97.4 60 95.2 Q61.4 97.4 65 99.4 Q70.4 99 70 93.6 Z" fill="#fff" stroke="#d9ccd4" stroke-width=".8" stroke-linejoin="round"/>`,
+      sleeve: "#fff", sleeveLine: "#d9ccd4", cuff: (x) => cuffPath(x, "#f27aa6", 2),
+    }),
+    cardigan: (c) => ({
+      defs: `${xlg(c.u + "cg", "#dcc9ff", "#a98be6")}<pattern id="${c.u}st" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#fff"/><rect width="4" height="1.5" fill="#2b3a67"/></pattern>`,
+      base: `<path d="${TORSO}" fill="url(#${c.u}st)" stroke="#8a7ab8" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M34 128 Q32 96 55 92.8 L56.5 128 Z" fill="url(#${c.u}cg)" stroke="#7d66c2" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M86 128 Q88 96 65 92.8 L63.5 128 Z" fill="url(#${c.u}cg)" stroke="#7d66c2" stroke-width="1.2" stroke-linejoin="round"/>
+        <g fill="#fff" stroke="#9d86d6" stroke-width=".5"><circle cx="54" cy="103" r="1.2"/><circle cx="54.4" cy="111" r="1.2"/><circle cx="54.8" cy="119" r="1.2"/></g>
+        <path d="M35.5 124.4 Q45 126.4 56 126.2 M64 126.2 Q75 126.4 84.5 124.4" stroke="#9d86d6" stroke-width="2.6" fill="none"/>`,
+      collar: `<path d="M55 94 Q60 98.5 65 94" stroke="#2b3a67" stroke-width="1.4" fill="none"/>`,
+      sleeve: `url(#${c.u}cg)`, sleeveLine: "#7d66c2", cuff: (x) => cuffPath(x, "#9d86d6", 3),
+    }),
+    suit: (c) => ({
+      defs: xlg(c.u + "su", "#4a5168", "#262b3a"),
+      base: `<path d="${TORSO}" fill="url(#${c.u}su)" stroke="#161a24" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M51 93 L60 113 L69 93 Z" fill="#fff" stroke="#d8d8e0" stroke-width=".6"/>
+        <path d="M58.6 97.5 L61.4 97.5 L62.8 109 L60 113.5 L57.2 109 Z" fill="#c23b3b" stroke="#8e1a1d" stroke-width=".6" stroke-linejoin="round"/>
+        <path d="M51 93 L60 113 L55 114 L46.5 100.5 Z M69 93 L60 113 L65 114 L73.5 100.5 Z" fill="#363c50" stroke="#161a24" stroke-width=".8" stroke-linejoin="round"/>
+        <g fill="#161a24"><circle cx="60" cy="119" r="1.1"/><circle cx="60" cy="124.4" r="1.1"/></g>
+        <path d="M41 106 l4 -2.6 l1.4 3.2 z" fill="#fff"/><path d="M40 108 h7" stroke="#161a24" stroke-width=".8"/>`,
+      collar: `<path d="M56.8 95 L60 98 L63.2 95 L62 99 L60 98.4 L58 99 Z" fill="#c23b3b" stroke="#8e1a1d" stroke-width=".5"/>
+        <path d="M51 92.6 L57 95.6 L54 99.6 Z M69 92.6 L63 95.6 L66 99.6 Z" fill="#fff" stroke="#c9c9d2" stroke-width=".6" stroke-linejoin="round"/>`,
+      sleeve: `url(#${c.u}su)`, sleeveLine: "#161a24", cuff: (x) => cuffPath(x, "#fff", 2.6, 1.2),
+    }),
+    overalls: (c) => ({
+      defs: `${xlg(c.u + "ov", "#6f93d6", "#3f63a8")}<pattern id="${c.u}ys" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#fff"/><rect width="5" height="2.2" fill="#ffd166"/></pattern>`,
+      base: `<path d="${TORSO}" fill="url(#${c.u}ys)" stroke="#d9a521" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M45.5 104 L74.5 104 L76 128 L44 128 Z" fill="url(#${c.u}ov)" stroke="#2a4478" stroke-width="1.1" stroke-linejoin="round"/>
+        <path d="M47 104.5 L43.6 94.5 M73 104.5 L76.4 94.5" stroke="#3f63a8" stroke-width="3.6" stroke-linecap="round"/>
+        <rect x="53" y="108" width="14" height="9" rx="1.5" fill="none" stroke="#2a4478" stroke-width=".8"/>
+        <path d="M53 108 h14" stroke="#f3c24f" stroke-width=".6" stroke-dasharray="1.2 1"/>
+        <g fill="#f3c24f" stroke="#a8740f" stroke-width=".5"><circle cx="47.4" cy="105.6" r="1.4"/><circle cx="72.6" cy="105.6" r="1.4"/></g>`,
+      collar: `<path d="M53 94 Q60 99 67 94" stroke="#d9a521" stroke-width="1.6" fill="none"/>`,
+      sleeve: `url(#${c.u}ys)`, sleeveLine: "#d9a521", cuff: (x) => cuffPath(x, "#ffd166", 2.8),
+    }),
+    tracksuit: (c) => ({
+      base: `<path d="${TORSO}" fill="${c.hd}" stroke="${c.outLine}" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M60 94 L60 128" stroke="#e8e8ee" stroke-width="1.3"/><rect x="58.6" y="100" width="2.8" height="4.6" rx="1" fill="#e8e8ee" stroke="#9aa0b8" stroke-width=".5"/>
+        <path d="M39.5 99 L36.6 127 M80.5 99 L83.4 127" stroke="#fff" stroke-width="1.7"/><path d="M41.6 99.6 L39 127 M78.4 99.6 L81 127" stroke="#fff" stroke-width="1" opacity=".8"/>
+        <path d="M35.5 124.8 Q60 128.2 84.5 124.8" stroke="${c.outLo}" stroke-width="3" fill="none"/>`,
+      collar: `<path d="M48.5 92.6 Q60 99 71.5 92.6 L71 89.6 Q60 95.6 49 89.6 Z" fill="${c.hd}" stroke="${c.outLine}" stroke-width="1" stroke-linejoin="round"/>`,
+      sleeve: c.hd, sleeveLine: c.outLine, cuff: (x) => cuffPath(x, c.outLo, 3) + `<path d="M${x < 60 ? x - 5.2 : x + 5.2} 104 L${x < 60 ? x - 6.4 : x + 6.4} 116" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`,
+    }),
+  };
+
+  // ---------- More face wear ----------
+  Object.assign(EXTRAS, {
+    mustache: (l) => { const c = shade(l.hairColor, -0.1), hi = shade(l.hairColor, 0.35), dk = shade(l.hairColor, -0.45);
+      return `<g><path d="M60 70.6 C56 67.6 48.5 68.4 45 73.6 C48.5 72.4 51.8 74.2 55 73.6 C57.4 73.2 59 72 60 71.4 C61 72 62.6 73.2 65 73.6 C68.2 74.2 71.5 72.4 75 73.6 C71.5 68.4 64 67.6 60 70.6 Z" fill="${c}" stroke="${dk}" stroke-width=".9" stroke-linejoin="round"/>
+        ${shine("M50.5 70.6 Q54 69.2 57.5 70.2", 1, 0.35)}<path d="M45 73.6 q-1.6 -.4 -2 -2.4 M75 73.6 q1.6 -.4 2 -2.4" stroke="${dk}" stroke-width="1" fill="none" stroke-linecap="round"/></g>`; },
+    beard: (l) => { const c = shade(l.hairColor, -0.05), dk = shade(l.hairColor, -0.4), lo = shade(l.hairColor, -0.25);
+      return `<g><path d="M26.4 62 C27 79 38 93 60 95.6 C82 93 93 79 93.6 62 C91.4 69.6 87 74.6 80.6 76.6 C77.6 85.6 70.4 90 60 90 C49.6 90 42.4 85.6 39.4 76.6 C33 74.6 28.6 69.6 26.4 62 Z" fill="${c}" stroke="${dk}" stroke-width="1.1" stroke-linejoin="round"/>
+        <path d="M60 70.4 C56 67.8 49 68.6 46 73.2 C50 72.6 55 73.6 60 71.6 C65 73.6 70 72.6 74 73.2 C71 68.6 64 67.8 60 70.4 Z" fill="${c}" stroke="${dk}" stroke-width=".8"/>
+        <g stroke="${lo}" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".7"><path d="M34 74 q1.6 4 1 8"/><path d="M86 74 q-1.6 4 -1 8"/><path d="M47 88 q2 2.6 1.4 5"/><path d="M73 88 q-2 2.6 -1.4 5"/><path d="M60 91 v3.4"/></g></g>`; },
+    eyeblack: () => `<g fill="#1d1d24" opacity=".92"><rect x="40.5" y="67" width="11" height="3.2" rx="1.6" transform="rotate(-6 46 68.6)"/><rect x="68.5" y="67" width="11" height="3.2" rx="1.6" transform="rotate(6 74 68.6)"/></g>
+      <g fill="#fff" opacity=".25"><rect x="42" y="67.4" width="5" height=".8" rx=".4" transform="rotate(-6 46 68.6)"/><rect x="70" y="67.4" width="5" height=".8" rx=".4" transform="rotate(6 74 68.6)"/></g>`,
+    eyepatch: (l) => { const u = l._u + "ep"; return `<g><defs>${xlg(u, "#3a3a46", "#0e0e14")}</defs>
+      <path d="M67.6 54 L33 39.5 M81 57 L93.5 62.5" stroke="#1d1d24" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M66.4 55.6 Q74 51.6 81.6 55.6 Q83 63 78 66.6 Q74 68.4 70 66.6 Q65 63 66.4 55.6 Z" fill="url(#${u})" stroke="#000" stroke-width="1" stroke-linejoin="round"/>
+      ${shine("M69 56.4 q3 -2 6.6 -1.6", 1.2, 0.35)}</g>`; },
+    lollipop: (l) => { const u = l._u + "lp"; return `<g><defs>${xrg(u, "#ffd6ec", "#ff5fa2", 0.35, 0.3)}</defs>
+      <path d="M65.5 78 L83 89" stroke="#f4f1ea" stroke-width="2.2" stroke-linecap="round"/><path d="M65.5 78 L83 89" stroke="#d8d2c4" stroke-width=".6" stroke-linecap="round"/>
+      <circle cx="87" cy="91.5" r="7.2" fill="url(#${u})" stroke="#c2387a" stroke-width="1"/>
+      <path d="M87 91.5 m-1 0 a1 1 0 1 1 2 0 a2.4 2.4 0 1 1 -4.4 .6 a3.8 3.8 0 1 1 7.4 -1.4 a5.2 5.2 0 1 1 -10 2.4" stroke="#fff" stroke-width="1.1" fill="none" opacity=".9"/>
+      ${shine("M82.6 88.2 q1.4 -2 3.6 -2.2", 1.2, 0.85)}</g>`; },
+    bandaid: () => `<g transform="rotate(-24 76 70.5)"><rect x="69.5" y="68" width="13" height="5" rx="2.5" fill="#f2c9a5" stroke="#c99a74" stroke-width=".7"/>
+      <rect x="73.6" y="68.4" width="4.8" height="4.2" rx=".6" fill="#f8e0c8" stroke="#d8b08c" stroke-width=".4"/>
+      <g fill="#c99a74" opacity=".7"><circle cx="71.4" cy="69.8" r=".35"/><circle cx="71.4" cy="71.2" r=".35"/><circle cx="80.6" cy="69.8" r=".35"/><circle cx="80.6" cy="71.2" r=".35"/></g></g>`,
+    bubblegum: (l) => { const u = l._u + "bg"; return `<g><defs>${xrg(u, "#ffe0ef", "#ff7ab8", 0.35, 0.3, 0.8)}</defs>
+      <circle cx="60" cy="80" r="9.4" fill="url(#${u})" stroke="#e0559a" stroke-width="1" opacity=".96"/>
+      ${shine("M54.6 75.6 q2.2 -2.8 5.6 -2.8", 1.6, 0.9)}<circle cx="64.4" cy="84.6" r="1" fill="#fff" opacity=".7"/></g>`; },
+  });
+
   let svgUid = 0;
   function petSVG(look, attrs) {
     const l = withSlots(Object.assign({}, DEFAULT_LOOK, look));
@@ -447,6 +625,7 @@
     const hairLine = shade(l.hairColor, -0.35);
     const eyeDark = shade(l.eyes, -0.55);
     const bag = "#7a5c4a", bagLine = "#583f31";
+    const top = (TOPS[l.top] || TOPS.hoodie)({ u, l, hd: `url(#${u}hd)`, outLo, outLine, skinLo });
     const eye = (x, y, big) => `<ellipse cx="${x}" cy="${y}" rx="${big ? 5 : 4.4}" ry="${big ? 5.8 : 5}" fill="${eyeDark}"/>
       <ellipse cx="${x}" cy="${y + 0.9}" rx="${big ? 3.6 : 3.1}" ry="${big ? 4.2 : 3.6}" fill="${l.eyes}"/>
       <circle cx="${x + 1.6}" cy="${y - 2}" r="${big ? 1.9 : 1.5}" fill="#fff"/><circle cx="${x - 1.4}" cy="${y + 2.6}" r=".9" fill="#fff" opacity=".85"/>`;
@@ -463,20 +642,16 @@
         <path d="M33 93 Q60 84 87 93" stroke="${bagLine}" stroke-width="2" fill="none"/>
         <g><ellipse cx="49" cy="129" rx="8" ry="4.2" fill="#3a3a46"/><ellipse cx="71" cy="129" rx="8" ry="4.2" fill="#3a3a46"/>
           <path d="M42 131 h14 M64 131 h14" stroke="#fff" stroke-width="1.2" opacity=".75"/></g>
-        <path d="M34 128 Q32 96 60 92 Q88 96 86 128 Z" fill="url(#${u}hd)" stroke="${outLine}" stroke-width="1.5" stroke-linejoin="round"/>
-        <path d="M48 116 h24 l-2.5 9 h-19 z" fill="${outLo}" opacity=".6"/>
-        <path d="M40 124 q3 -6 1 -13 M80 124 q-3 -6 -1 -13" stroke="${outLo}" stroke-width="1.5" fill="none" opacity=".75" stroke-linecap="round"/>
+        ${top.defs ? `<defs>${top.defs}</defs>` : ""}${top.base}
         <path d="M41 99 q3 10 3 24" stroke="${bagLine}" stroke-width="4" fill="none" stroke-linecap="round"/>
         <path d="M79 99 q-3 10 -3 24" stroke="${bagLine}" stroke-width="4" fill="none" stroke-linecap="round"/>
         <rect x="53" y="85" width="14" height="10" rx="4" fill="${skinLo}"/>
-        <path d="M46 95 Q60 108 74 95" stroke="${outLo}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-        <g stroke="#fff" stroke-width="1.5"><line x1="56" y1="100" x2="55" y2="111"/><line x1="64" y1="100" x2="65" y2="111"/></g>
-        <g fill="#fff"><circle cx="55" cy="112" r="1.3"/><circle cx="65" cy="112" r="1.3"/></g>
-        <g class="arm arm-l"><ellipse cx="33" cy="112" rx="7" ry="11" fill="url(#${u}hd)" stroke="${outLine}" stroke-width="1.3"/>
-          <path d="M27 118.5 q6 3 12 0" stroke="${outLo}" stroke-width="2.4" fill="none"/>
+        ${top.collar}
+        <g class="arm arm-l"><ellipse cx="33" cy="112" rx="7" ry="11" fill="${top.sleeve}" stroke="${top.sleeveLine}" stroke-width="1.3"/>
+          ${top.cuff(33)}
           <circle cx="33" cy="122" r="5" fill="${l.skin}" stroke="${skinLine}" stroke-width=".9"/></g>
-        <g class="arm arm-r"><ellipse cx="87" cy="112" rx="7" ry="11" fill="url(#${u}hd)" stroke="${outLine}" stroke-width="1.3"/>
-          <path d="M81 118.5 q6 3 12 0" stroke="${outLo}" stroke-width="2.4" fill="none"/>
+        <g class="arm arm-r"><ellipse cx="87" cy="112" rx="7" ry="11" fill="${top.sleeve}" stroke="${top.sleeveLine}" stroke-width="1.3"/>
+          ${top.cuff(87)}
           <circle cx="87" cy="122" r="5" fill="${l.skin}" stroke="${skinLine}" stroke-width=".9"/></g>
         <g class="prop book">
           <path d="M42 103 L60 107 L78 103 L78 123 L60 127 L42 123 Z" fill="#2f63bf"/>
@@ -545,8 +720,8 @@
           ? (!isUnlocked(k, v, state.owned)
             ? `<button class="sw locked" style="background:${v}" data-locked="${lockId(k, v)}" aria-label="Locked ${o.label}">🔒</button>`
             : `<button class="sw ${look[k] === v ? "sel" : ""}" style="background:${v}" data-k="${k}" data-v="${v}" aria-label="${o.label} ${v}"></button>`)
-          : ((k === "head" || k === "face") && !extraUnlocked(v, state.owned))
-            ? `<button class="chip locked" data-locked="${SHOP_EXTRA[v] || RARE_EXTRA[v]}" title="Locked">🔒 ${CHIP_NAMES[v].replace(/^\S+ /, "")}${RARE_EXTRA[v] ? " (🎁 box)" : ""}</button>`
+          : ((k === "head" || k === "face" || k === "top") && !isUnlocked(k, v, state.owned))
+            ? `<button class="chip locked" data-locked="${lockId(k, v)}" title="Locked">🔒 ${CHIP_NAMES[v].replace(/^\S+ /, "")}${RARE_EXTRA[v] ? " (🎁 box)" : ""}</button>`
             : `<button class="chip ${look[k] === v ? "sel" : ""}" data-k="${k}" data-v="${v}">${CHIP_NAMES[v]}</button>`).join("")}
       </div></div>`).join("");
   }
@@ -774,6 +949,10 @@
     const look = Object.assign(withSlots(Object.assign({}, DEFAULT_LOOK, state.look)), { head: "none", face: "none" }, { [slotOf(extra)]: extra });
     return petSVG(look, 'class="thumb head-thumb" data-mood="happy"').replace('viewBox="0 0 120 140"', 'viewBox="8 -10 104 100"');
   }
+  function topThumb(top) {
+    const look = Object.assign(withSlots(Object.assign({}, DEFAULT_LOOK, state.look)), { top, head: "none", face: "none" });
+    return petSVG(look, 'class="thumb head-thumb" data-mood="happy"').replace('viewBox="0 0 120 140"', 'viewBox="22 84 76 54"');
+  }
   function shellThumb(color) {
     const t = SHELLS[color] || SHELLS["#f6b0cb"];
     return `<svg class="thumb" viewBox="0 0 40 48" aria-hidden="true"><ellipse cx="20" cy="26" rx="16" ry="20" fill="${t[3]}"/><ellipse cx="20" cy="24.5" rx="16" ry="20" fill="${t[1]}"/>
@@ -793,6 +972,7 @@
     if (x.cat === "wallpaper") return wallThumb(x.id);
     if (x.shell) return shellThumb(x.shell);
     if (x.extra) return headThumb(x.extra);
+    if (x.top) return topThumb(x.top);
     if (BOOST_ART[x.id]) return BOOST_ART[x.id];
     return sceneThumb(x.id) || x.icon;
   }
@@ -834,8 +1014,8 @@
       } else if (x.cat === "wallpaper") {
         const isOn = (state.wallpaper || "wpclassic") === x.id;
         action = isOn ? `<button class="own on" data-wall="${x.id}">Using ✓</button>` : `<button class="own" data-wall="${x.id}">Use</button>`;
-      } else if (x.cat === "style") {
-        const isOn = x.shell ? lookNow.shell === x.shell : lookNow[slotOf(x.extra)] === x.extra;
+      } else if (x.cat === "style" || x.cat === "clothes") {
+        const isOn = x.shell ? lookNow.shell === x.shell : x.top ? lookNow.top === x.top : lookNow[slotOf(x.extra)] === x.extra;
         action = isOn
           ? `<button class="own on" data-wear="${x.id}">Wearing ✓</button>`
           : `<button class="own" data-wear="${x.id}">Wear</button>`;
@@ -878,11 +1058,12 @@
     addLog("🛍️", `Bought ${x.name}`, `-${x.price} ⭐`);
     if (x.extra) state.look = Object.assign(withSlots(Object.assign({}, DEFAULT_LOOK, state.look)), { [slotOf(x.extra)]: x.extra });
     if (x.shell) state.look = Object.assign({}, DEFAULT_LOOK, state.look, { shell: x.shell });
+    if (x.top) state.look = Object.assign(withSlots(Object.assign({}, DEFAULT_LOOK, state.look)), { top: x.top });
     if (x.cat === "wallpaper") state.wallpaper = x.id;
     if (x.cat === "pet") state.activePet = x.id;
     save();
     drawPet();
-    const where = x.cat === "style" ? "Wearing it now!" : x.cat === "pet" ? "They're right next to you!" : x.cat === "wallpaper" ? "Your walls look brand new!" : "Placed in your room!";
+    const where = x.cat === "style" || x.cat === "clothes" ? "Wearing it now!" : x.cat === "pet" ? "They're right next to you!" : x.cat === "wallpaper" ? "Your walls look brand new!" : "Placed in your room!";
     toast(`${x.icon} Bought ${x.name}! ${where}`);
     say(x.cat === "pet" ? `A ${x.name.toLowerCase()}! I love it! 🥰` : `Ooh, ${x.name.toLowerCase()}! ✨`, 4000);
     render();
@@ -1198,6 +1379,7 @@
       const x = SHOP.find((i) => i.id === wear.dataset.wear);
       const cur = Object.assign({}, DEFAULT_LOOK, state.look);
       if (x.shell) setLook(Object.assign(cur, { shell: cur.shell === x.shell ? DEFAULT_LOOK.shell : x.shell }));
+      else if (x.top) { withSlots(cur); setLook(Object.assign(cur, { top: cur.top === x.top ? "hoodie" : x.top })); }
       else { const k = slotOf(x.extra); withSlots(cur); setLook(Object.assign(cur, { [k]: cur[k] === x.extra ? "none" : x.extra })); }
     }
   });

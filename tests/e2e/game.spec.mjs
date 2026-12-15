@@ -392,3 +392,28 @@ test("mystery boxes can give box-exclusive items that the shop doesn't sell", as
   expect(got).toHaveLength(1);
   expect(s.points).toBe(500 - 80);
 });
+
+test("clothes, new face wear and dorm decor can be bought and used", async ({ page }) => {
+  await newStudent(page);
+  await setState(page, "s.points = 2000");
+  await page.reload();
+  await page.click('.tab[data-view="shop"]');
+  await page.click('[data-shop="clothes"]');
+  await page.click('[data-buy="varsity"]');
+  expect((await getState(page)).look.top).toBe("varsity");
+  await page.click('[data-buy="dress"]');
+  expect((await getState(page)).look.top).toBe("dress");
+  await page.click('[data-wear="dress"]'); // take it off: back to the hoodie
+  expect((await getState(page)).look.top).toBe("hoodie");
+  await page.click('[data-shop="style"]');
+  await page.click('[data-buy="beard"]');
+  await page.click('[data-buy="crown"]');
+  expect((await getState(page)).look).toMatchObject({ face: "beard", head: "crown" });
+  await page.click('[data-shop="furniture"]');
+  await page.click('[data-buy="neonbeer"]');
+  await expect(page.locator('#scene [data-item="neonbeer"]')).toHaveClass(/on/);
+  // the Style screen offers owned tops and locks the rest
+  await page.click('.tab[data-view="style"]');
+  await expect(page.locator('#styleOptions [data-k="top"][data-v="varsity"]')).toBeVisible();
+  await expect(page.locator('#styleOptions .chip.locked[data-locked="suit"]')).toBeVisible();
+});
