@@ -1266,3 +1266,7 @@ body.theme-dark .ring-row { color: #f3e9f0; }
 .celeb-big .rings-svg { width: 130px; height: 130px; filter: drop-shadow(0 0 18px rgba(120, 200, 255, .7)); }
 .card.presentation-link { display: block; text-decoration: none; color: inherit; border: 2px solid #f0c9b8; }
 .card.presentation-link:hover { border-color: #ab5432; }
+
+/* site footer with the author's name */
+.site-credit { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 2px 8px 3px; text-align: center; font: 600 11px/1.3 Nunito, system-ui, sans-serif; color: rgba(255, 255, 255, .85); text-shadow: 0 1px 2px rgba(0, 0, 0, .5); pointer-events: none; }
+.site-credit a { color: #fff; pointer-events: auto; }
