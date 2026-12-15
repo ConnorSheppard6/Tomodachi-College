@@ -467,3 +467,17 @@ test("closing all three daily rings gives a Perfect Day, and combos give bonus X
   expect(s.xp).toBeGreaterThan(before.xp + 30 + 5);
   await page.click("#celebrate");
 });
+
+test("the presentation deck: hub slide, takeaways and back, linked from the game", async ({ page }) => {
+  await newStudent(page);
+  await page.click('.tab[data-view="help"]');
+  await expect(page.locator("a.presentation-link")).toHaveAttribute("href", "presentation.html");
+  await page.goto("/presentation.html");
+  await expect(page.locator("#home h1")).toHaveText("Connor Sheppard");
+  await expect(page.locator("#solutionCard")).toHaveAttribute("href", "/");
+  await page.click("#takeawaysCard");
+  await expect(page.locator("#takeaways")).toBeVisible();
+  await expect(page.locator("#home")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#home")).toBeVisible();
+});

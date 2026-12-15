@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connor Sheppard · Tomodachi College · BMIS 235 Final</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1f2024;
+      --muted: #5f6470;
+      --accent: #ab5432;
+      --dark: #2b2c31;
+      --paper: #ffffff;
+      --bg: #ecebe8;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    /* Each slide is a 16:9 page that scales to the window; sizes below are in % of slide width (cqw). */
+    .slide {
+      width: min(100vw, 177.78vh);
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      container-type: inline-size;
+      padding: 6.4cqw 6.6cqw 5cqw;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 1cqw 4cqw rgba(0, 0, 0, .12);
+    }
+    .slide.active { display: flex; }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 3cqw;
+      padding-bottom: 1.6cqw;
+      border-bottom: .2cqw solid var(--ink);
+    }
+    h1 { margin: 0; font-size: 6.6cqw; line-height: 1; font-weight: 800; letter-spacing: -.04em; }
+    .course { font-size: 1.9cqw; font-weight: 600; color: var(--muted); white-space: nowrap; padding-bottom: .5cqw; }
+    .course b { color: var(--ink); font-weight: 600; }
+
+    main.home { flex: 1; display: grid; grid-template-columns: 1fr 37cqw; gap: 5cqw; padding-top: 3.2cqw; min-height: 0; }
+    .points { display: flex; flex-direction: column; justify-content: space-between; gap: 1.6cqw; }
+    .point { border-left: .55cqw solid var(--accent); padding: .5cqw 0 .5cqw 2.3cqw; }
+    .point h2 { margin: 0 0 .5cqw; font-size: 1.65cqw; font-weight: 800; color: var(--accent); }
+    .point p { margin: 0; font-size: 2.15cqw; line-height: 1.32; font-style: italic; color: var(--muted); }
+    .point p strong { color: var(--ink); font-weight: 600; font-style: normal; }
+
+    .cards { display: flex; flex-direction: column; gap: 2cqw; }
+    .card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-radius: 1.7cqw;
+      padding: 2.4cqw 2.6cqw;
+      color: #fff;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .card:hover, .card:focus-visible { transform: translateY(-.3cqw); box-shadow: 0 1.2cqw 2.4cqw rgba(0, 0, 0, .18); outline: none; }
+    .card.solution { background: var(--accent); }
+    .card.takeaways { background: var(--dark); }
+    .card .label { font-size: 1.45cqw; font-weight: 700; opacity: .85; }
+    .card .title { font-size: 3.5cqw; font-weight: 800; letter-spacing: -.02em; margin: .3cqw 0 .6cqw; }
+    .card .title span { display: inline-block; transition: transform .15s ease; }
+    .card:hover .title span { transform: translateX(.6cqw); }
+    .card .desc { font-size: 1.6cqw; line-height: 1.35; opacity: .95; max-width: 24cqw; }
+    .card .app-icon { position: absolute; right: 2cqw; bottom: 2cqw; width: 7.2cqw; height: 7.2cqw; border-radius: 1.6cqw; box-shadow: 0 .6cqw 1.4cqw rgba(0, 0, 0, .25); }
+
+    /* Takeaways */
+    main.takeaways { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6cqw; padding-top: 3.4cqw; min-height: 0; }
+    .take { border-top: .55cqw solid var(--accent); padding-top: 1.6cqw; display: flex; flex-direction: column; }
+    .take .num { font-size: 1.45cqw; font-weight: 800; color: var(--accent); letter-spacing: .08em; }
+    .take h2 { margin: .5cqw 0 1cqw; font-size: 2.2cqw; line-height: 1.2; font-weight: 800; }
+    .take p { margin: 0; font-size: 1.68cqw; line-height: 1.45; color: var(--muted); }
+    .take p strong { color: var(--ink); }
+    .take.dark { background: var(--dark); color: #fff; border-top: 0; border-radius: 1.7cqw; padding: 2.2cqw; }
+    .take.dark .num { color: #f0a27f; }
+    .take.dark p { color: #d9dbe2; }
+    .take.dark p strong { color: #fff; }
+    footer { display: flex; justify-content: space-between; align-items: center; padding-top: 2cqw; font-size: 1.4cqw; color: var(--muted); }
+    .back { color: var(--ink); font-weight: 700; text-decoration: none; border-bottom: .15cqw solid var(--accent); }
+    .back:hover { color: var(--accent); }
+    .hint { opacity: .7; }
+    kbd { font-family: inherit; font-weight: 700; border: .1cqw solid #c9c9cf; border-bottom-width: .25cqw; border-radius: .4cqw; padding: 0 .5cqw; }
+
+    @media (prefers-reduced-motion: reduce) { .card, .card .title span { transition: none; } }
+    @media print { body { display: block; background: #fff; } .slide { display: flex !important; page-break-after: always; box-shadow: none; } }
+  </style>
+</head>
+<body>
+
+  <!-- Slide 1: the hub -->
+  <section class="slide active" id="home" aria-label="Landing slide">
+    <header>
+      <h1>Connor Sheppard</h1>
+      <div class="course"><b>BMIS 235</b> · Final Project</div>
+    </header>
+    <main class="home">
+      <div class="points">
+        <div class="point">
+          <h2>The problem</h2>
+          <p>College students let one part of life take over (all-nighters, skipped meals, no time for friends) until they <strong>burn out</strong>.</p>
+        </div>
+        <div class="point">
+          <h2>How I found it</h2>
+          <p>Every finals week, my friends and I trade sleep and people for study hours. The advice exists; <strong>nobody sticks with it</strong>.</p>
+        </div>
+        <div class="point">
+          <h2>What "fixed" looks like</h2>
+          <p>Students log a <strong>balanced day</strong> (study, social and health) most days of the week, and come back on their own.</p>
+        </div>
+      </div>
+      <nav class="cards" aria-label="Presentation">
+        <a class="card solution" href="/" target="_blank" rel="noopener" id="solutionCard">
+          <div class="label">Card 1</div>
+          <div class="title">The solution <span>→</span></div>
+          <div class="desc">Tomodachi College: a virtual student who stays alive on your real study, social and health habits.</div>
+          <img class="app-icon" src="icons/icon-192.png" alt="">
+        </a>
+        <a class="card takeaways" href="#takeaways" id="takeawaysCard">
+          <div class="label">Card 2</div>
+          <div class="title">Takeaways <span>→</span></div>
+          <div class="desc">What I learned, and what was hardest.</div>
+        </a>
+      </nav>
+    </main>
+  </section>
+
+  <!-- Slide 2: takeaways -->
+  <section class="slide" id="takeaways" aria-label="Takeaways">
+    <header>
+      <h1>Takeaways</h1>
+      <div class="course">Connor Sheppard · <b>BMIS 235</b></div>
+    </header>
+    <main class="takeaways">
+      <div class="take">
+        <div class="num">01 · WHAT IT MADE ME THINK</div>
+        <h2>Games are great at what wellness advice is bad at.</h2>
+        <p>A tip tells you what to do once. A game gets you to <strong>come back tomorrow</strong>. Small, visible rewards (a meter filling, a streak, a ring closing) did more than any lecture would.</p>
+      </div>
+      <div class="take">
+        <div class="num">02 · BIGGEST LESSON</div>
+        <h2>Ship something small on day one, then improve in short loops.</h2>
+        <p>One change at a time, check it on a real phone, repeat. And be <strong>specific</strong> with the AI: "make tokens give less" worked better than "make it better."</p>
+      </div>
+      <div class="take dark">
+        <div class="num">03 · HARDEST PART</div>
+        <h2>Getting it live, and making the rewards feel fair.</h2>
+        <p>My Cloudflare deploy kept failing with <strong>"KV namespace not found."</strong> I read the build log line by line, found the setup pointed at storage the build account couldn't see, and let Cloudflare create it automatically. Balancing points took five rounds of play-testing.</p>
+      </div>
+    </main>
+    <footer>
+      <a class="back" href="#home" id="backHome">← Back to home</a>
+      <span class="hint">Live: <b id="host">tomodachi-college</b> · <kbd>Esc</kbd> back</span>
+    </footer>
+  </section>
+
+  <script>
+    // Show the slide named in the address (#home or #takeaways); keys: → takeaways, ← / Esc home.
+    (() => {
+      const show = () => {
+        const id = location.hash === "#takeaways" ? "takeaways" : "home";
+        document.querySelectorAll(".slide").forEach((s) => s.classList.toggle("active", s.id === id));
+        document.title = (id === "takeaways" ? "Takeaways · " : "") + "Connor Sheppard · Tomodachi College · BMIS 235 Final";
+      };
+      if (location.host) document.getElementById("host").textContent = location.host;
+      addEventListener("hashchange", show);
+      show();
+      addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "PageDown") location.hash = "#takeaways";
+        if (e.key === "ArrowLeft" || e.key === "PageUp" || e.key === "Escape") location.hash = "#home";
+      });
+    })();
+  </script>
+</body>
+</html>

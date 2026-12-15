@@ -112,6 +112,9 @@ Levels need 80 XP for level 2, then 40 more XP for each level after that.
 Estimates: an engaged player (~15 actions/day, all quests) earns ~130 ⭐ a day, reaches level ~8 in a week and could buy the whole Shop in about 3 weeks. A casual player (~8 actions/day) earns ~65 ⭐ a day and takes about 6 weeks.
 All values are constants near the top of the game script (`POINTS_PER_TOKEN`, `QUEST_REWARD`, `WEEK_REWARD`, `BALANCED_POINTS`, `GIFT_REWARDS`, `levelInfo`).
 
+## Presentation
+The BMIS 235 final presentation is at `/presentation.html` (linked from the game's Help tab). It's a one-page hub: the problem statement on the left, a **Solution** card that opens the live game in a new tab, and a **Takeaways** card that opens the second slide. Keys: → takeaways, ← or Esc back home.
+
 ## Project layout
 - `public/index.html`: the page markup
 - `public/css/app.css`: all styles (including 8-bit and lite modes)

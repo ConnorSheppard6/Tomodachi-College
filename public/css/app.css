@@ -1264,3 +1264,5 @@ body.reduce-motion .scene .ph-aura, body.lite .scene .ph-aura { animation: none;
 body.reduce-motion .pop-banner.show { animation-duration: .6s; }
 body.theme-dark .ring-row { color: #f3e9f0; }
 .celeb-big .rings-svg { width: 130px; height: 130px; filter: drop-shadow(0 0 18px rgba(120, 200, 255, .7)); }
+.card.presentation-link { display: block; text-decoration: none; color: inherit; border: 2px solid #f0c9b8; }
+.card.presentation-link:hover { border-color: #ab5432; }
