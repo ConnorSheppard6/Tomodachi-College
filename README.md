@@ -73,7 +73,7 @@ Spend ⭐ on:
 - **Styles**: sunglasses, cat ears, flower crown, royal crown, star clips, party hat, heart shades, bucket hat, wizard hat, 🎅 Santa hat (December), plus premium peach, gold and galaxy device shells
 - **Pets**: goldfish, hamster, bunny, puppy, snail, parakeet, turtle, owl, and the legendary 🐉 baby dragon
 - **🖼️ Walls**: wallpapers for your room: Mint Stripes, Lemon Zest, Lavender Check, Cozy Plaid, Cherry Blossom, Sunset Waves, Pixel Hearts, Cloudy Sky, Brick Loft, Starry Night, and limited ❄️ Snowflakes (Dec–Feb). Switch between the ones you own (or back to the free Classic Dots) any time; friends see your wallpaper when they visit.
-- **Boosts**: streak freeze, mystery box
+- **Boosts**: streak freeze, mystery box. A Mystery Box has a 25% chance (a surprise gift 5%) of a **🎁 box-exclusive** item that the shop never sells: Halo, Unicorn Horn, Devil Horns, Golden Laurel, Propeller Cap, Star Shades, Monocle, Hero Mask, and the Galaxy wallpaper. Find 3 for the "Lucky" achievement.
 
 Owned furniture can be shown or hidden; styles and shells can be worn from the Shop or the Style screen. Accessories have two slots, so you can wear **one head item** (hats, crowns, ears, bows, headphones…) **and one face item** (glasses, sunglasses, heart shades) at the same time.
 **One pet at a time:** the cat is your free starter pet. Pick which pet is out with **Bring out** in Shop → Pets; it stands right next to your student (the parakeet and baby dragon fly at shoulder height). Tap **Out with you ✓** again to put it away. Friends see the pet you chose when they visit.

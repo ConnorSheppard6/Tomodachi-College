@@ -62,7 +62,17 @@
     { id: "owl",        cat: "pet", name: "Owl",         icon: "🦉", price: 180 },
     { id: "dragon",     cat: "pet", name: "Baby Dragon", icon: "🐉", price: 400, tag: "🌟 Legendary" },
     // ----- more boosts -----
-    { id: "mystery",    cat: "boost", name: "Mystery Box", icon: "🎁", price: 80, instant: true, note: "Points, a streak freeze, or the rare Halo" },
+    { id: "mystery",    cat: "boost", name: "Mystery Box", icon: "🎁", price: 80, instant: true, note: "Points, a streak freeze, or a box-exclusive item" },
+    // box exclusives: only from Mystery Boxes and surprise gifts, never sold
+    { id: "halo",       cat: "style", name: "Halo",          icon: "😇", price: 0, extra: "halo",       exclusive: true },
+    { id: "unicorn",    cat: "style", name: "Unicorn Horn",  icon: "🦄", price: 0, extra: "unicorn",    exclusive: true },
+    { id: "devilhorns", cat: "style", name: "Devil Horns",   icon: "😈", price: 0, extra: "devilhorns", exclusive: true },
+    { id: "laurel",     cat: "style", name: "Golden Laurel", icon: "🏅", price: 0, extra: "laurel",     exclusive: true },
+    { id: "propeller",  cat: "style", name: "Propeller Cap", icon: "🧢", price: 0, extra: "propeller",  exclusive: true },
+    { id: "starshades", cat: "style", name: "Star Shades",   icon: "🌟", price: 0, extra: "starshades", exclusive: true },
+    { id: "monocle",    cat: "style", name: "Monocle",       icon: "🧐", price: 0, extra: "monocle",    exclusive: true },
+    { id: "mask",       cat: "style", name: "Hero Mask",     icon: "🦸", price: 0, extra: "mask",       exclusive: true },
+    { id: "wpgalaxy",   cat: "wallpaper", name: "Galaxy",    icon: "🌌", price: 0, exclusive: true },
   ];
   const SHOP_EXTRA = Object.fromEntries(SHOP.filter((x) => x.extra).map((x) => [x.extra, x.id]));
   const START_POINTS = 50;
@@ -139,8 +149,8 @@
     eyes:    { label: "Eyes",   kind: "color", values: ["#2f2a2a", "#6b4226", "#3d7bd9", "#3a9a5b", "#8a5cc7"] },
     outfit:  { label: "Hoodie", kind: "color", values: ["#f28b66", "#4f8ff7", "#3fb67a", "#9b6cf0", "#f06aa0", "#f3c24f", "#555a66", "#c23b3b"] },
     head:    { label: "Head",   kind: "chip",  values: ["none", "beanie", "headphones", "bow", "catears", "flowers", "crown", "santa",
-                                                    "starclips", "partyhat", "buckethat", "wizard", "halo"] },
-    face:    { label: "Face",   kind: "chip",  values: ["none", "glasses", "sunglasses", "heartshades"] },
+                                                    "starclips", "partyhat", "buckethat", "wizard", "halo", "unicorn", "devilhorns", "laurel", "propeller"] },
+    face:    { label: "Face",   kind: "chip",  values: ["none", "glasses", "sunglasses", "heartshades", "starshades", "monocle", "mask"] },
     shell:   { label: "Shell",  kind: "color", values: ["#f6b0cb", "#c7b5f5", "#a9e5c8", "#a9d2fb", "#fde38a", "#3d4166", "#ffbe9c", "#f5cf5b", "#4b3c9e"] },
   };
   // shell color -> [hi, base, lo, rim, bezel, ink]
@@ -165,7 +175,9 @@
                        none: "None", glasses: "👓 Glasses", beanie: "🧢 Beanie", headphones: "🎧 Phones", bow: "🎀 Bow",
                        sunglasses: "🕶️ Shades", catears: "🐱 Cat Ears", flowers: "🌸 Flowers", crown: "👑 Crown",
                        santa: "🎅 Santa Hat", halo: "😇 Halo", starclips: "⭐ Star Clips", partyhat: "🥳 Party Hat",
-                       heartshades: "💖 Heart Shades", buckethat: "👒 Bucket Hat", wizard: "🧙 Wizard Hat" };
+                       heartshades: "💖 Heart Shades", buckethat: "👒 Bucket Hat", wizard: "🧙 Wizard Hat",
+                       unicorn: "🦄 Unicorn Horn", devilhorns: "😈 Devil Horns", laurel: "🏅 Laurel", propeller: "🧢 Propeller Cap",
+                       starshades: "🌟 Star Shades", monocle: "🧐 Monocle", mask: "🦸 Hero Mask" };
   const DEFAULT_LOOK = { skin: "#ffe0c7", hair: "short", hairColor: "#5b3a29", eyes: "#2f2a2a", outfit: "#f28b66", head: "none", face: "none", shell: "#f6b0cb" };
   // accessories go in one of two slots: one on the head and one on the face
   const FACE_ITEMS = new Set(LOOK_OPTS.face.values);
@@ -182,7 +194,7 @@
   }
   function look_has(l, k) { return l[k] && l[k] !== "none"; }
 
-  const RARE_EXTRA = { halo: "halo" };
+  const RARE_EXTRA = Object.fromEntries(SHOP.filter((x) => x.exclusive && x.extra).map((x) => [x.extra, x.id]));
   const SHOP_SHELL = Object.fromEntries(SHOP.filter((x) => x.shell).map((x) => [x.shell, x.id]));
   function lockId(k, v) { return k === "head" || k === "face" ? (SHOP_EXTRA[v] || RARE_EXTRA[v]) : k === "shell" ? SHOP_SHELL[v] : null; }
   function isUnlocked(k, v, owned) { const id = lockId(k, v); return !id || !!(owned && owned[id]); }
@@ -376,6 +388,49 @@
       ${shine("M40 27.6 H80", 1, 0.55)}
       ${gem(60, 21.5, 3.1, "#f06a6a")}${gem(47, 29.2, 1.9, "#4f8ff7")}${gem(73, 29.2, 1.9, "#3fb67a")}${gem(60, 29.2, 1.5, "#c3a6ff")}
       <g fill="#fff6c8">${[[40.5, 8.6], [60, 4], [79.5, 8.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" stroke="#a8740f" stroke-width=".6"/>`).join("")}</g></g>`; },
+    unicorn: (l) => { const u = l._u + "un", cols = ["#ff8fc7", "#ffd166", "#7be0b0", "#7bc8ff", "#c3a6ff"];
+      return `<g><defs>${xlg(u, "#ffffff", "#f3dcff", 1, 0.3)}</defs>
+      <ellipse cx="60" cy="25.5" rx="8" ry="2.6" fill="#2a1a12" opacity=".15"/>
+      <path d="M53.5 25 Q60 27.5 66.5 25 L61 -3 Q60 -5 59 -3 Z" fill="url(#${u})" stroke="#b79ad6" stroke-width="1.1" stroke-linejoin="round"/>
+      ${cols.map((c, i) => { const y = 21 - i * 5.2, w = (6.4 * (y + 3)) / 28; return `<path d="M${(60 - w).toFixed(2)} ${(y + 1.4).toFixed(2)} L${(60 + w).toFixed(2)} ${(y - 1.4).toFixed(2)}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`; }).join("")}
+      ${shine("M57.4 20 L59.6 1", 1.2, 0.8)}
+      <ellipse cx="60" cy="25" rx="7.2" ry="2.2" fill="#ffd166" stroke="#c9901a" stroke-width=".8"/>
+      <g fill="#fff6b8"><path d="M71 6 l.8 2 2 .8 -2 .8 -.8 2 -.8 -2 -2 -.8 2 -.8z"/><path d="M47 11 l.6 1.5 1.5 .6 -1.5 .6 -.6 1.5 -.6 -1.5 -1.5 -.6 1.5 -.6z"/></g></g>`; },
+    devilhorns: (l) => { const u = l._u + "dv"; return `<g><defs>${xlg(u, "#ff7b7b", "#a3121b", 0.6, 1)}</defs>
+      <ellipse cx="41" cy="29" rx="6" ry="1.8" fill="#2a1a12" opacity=".15"/><ellipse cx="79" cy="29" rx="6" ry="1.8" fill="#2a1a12" opacity=".15"/>
+      <path d="M36 30 Q31 19 35.5 8 Q38 18 46.5 24.5 Q42 29.5 36 30 Z" fill="url(#${u})" stroke="#6e0b12" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M84 30 Q89 19 84.5 8 Q82 18 73.5 24.5 Q78 29.5 84 30 Z" fill="url(#${u})" stroke="#6e0b12" stroke-width="1.2" stroke-linejoin="round"/>
+      ${shine("M35.6 25 Q34 18 35.8 12", 1.2, 0.6)}${shine("M84.6 13 Q86 18 84.4 24", 1, 0.35)}</g>`; },
+    laurel: (l) => { const u = l._u + "lr";
+      const branch = (side) => { const pts = []; for (let i = 0; i < 7; i++) { const t = i / 6, x = side * ((1 - t) ** 2 * -26 + 2 * (1 - t) * t * -22 + t * t * -5), y = (1 - t) ** 2 * 50 + 2 * (1 - t) * t * 26 + t * t * 22; pts.push([60 + x, y, t]); }
+        return `<path d="M${60 - side * 26} 50 Q${60 - side * 22} 26 ${60 - side * 5} 22" stroke="#b5871b" stroke-width="1.4" fill="none" stroke-linecap="round"/>` +
+          pts.map(([x, y, t], i) => [-1, 1].map((k) => `<ellipse cx="${(x + k * 3.2).toFixed(2)}" cy="${(y - 1.2).toFixed(2)}" rx="3.6" ry="1.6" fill="url(#${u})" stroke="#a8740f" stroke-width=".6" transform="rotate(${(side * (-40 - t * 70) + k * 35).toFixed(1)} ${(x + k * 3.2).toFixed(2)} ${(y - 1.2).toFixed(2)})"/>`).join("")).join(""); };
+      return `<g><defs>${xlg(u, "#fff1a6", "#d99a1c", 0.3, 1)}</defs>${branch(1)}${branch(-1)}<circle cx="60" cy="21.5" r="2.2" fill="#f06a6a" stroke="#a8343b" stroke-width=".6"/></g>`; },
+    propeller: (l) => { const u = l._u + "pp"; return `<g><defs>${xlg(u, "#ff7b7b", "#c42d36")}</defs>
+      ${capShadow(39.5, 31)}
+      <path d="M29 40 Q29 17 60 17 Q91 17 91 40 Q60 35 29 40 Z" fill="url(#${u})" stroke="#7e1820" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M60 17 Q47 21 44 37.2 L52 36.2 Q54 22 60 17 Z" fill="#ffd166" stroke="#c9901a" stroke-width=".7"/>
+      <path d="M60 17 Q73 21 76 37.2 L68 36.2 Q66 22 60 17 Z" fill="#4f8ff7" stroke="#2f5fb7" stroke-width=".7"/>
+      ${shine("M36 29 Q41 21 50 19", 2, 0.45)}
+      <rect x="59" y="8" width="2" height="10" rx="1" fill="#9aa0b8" stroke="#5c6175" stroke-width=".5"/>
+      <g class="propel"><ellipse cx="51.5" cy="8" rx="8.5" ry="2.2" fill="#3fb67a" stroke="#257a4f" stroke-width=".7"/><ellipse cx="68.5" cy="8" rx="8.5" ry="2.2" fill="#f06aa0" stroke="#a8345f" stroke-width=".7"/></g>
+      <circle cx="60" cy="8" r="2" fill="#ffd166" stroke="#c9901a" stroke-width=".7"/><circle cx="60" cy="17.6" r="1.8" fill="#ffd166" stroke="#c9901a" stroke-width=".6"/></g>`; },
+    starshades: (l) => { const u = l._u + "ss"; return `<g><defs>${xlg(u, "#ffe58a", "#ff7a3d", 0.3, 1)}</defs>
+      <path d="M37 58 L27 54.5 M83 58 L93 54.5" stroke="#8a3d12" stroke-width="2" stroke-linecap="round"/>
+      <polygon points="${star5(46, 60.5, 10.5, 5)}" fill="url(#${u})" stroke="#8a3d12" stroke-width="1.2" stroke-linejoin="round"/>
+      <polygon points="${star5(74, 60.5, 10.5, 5)}" fill="url(#${u})" stroke="#8a3d12" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M54.5 58 Q60 55.5 65.5 58" stroke="#8a3d12" stroke-width="2.2" fill="none"/>
+      ${shine("M43 56.5 l2 -3", 1.4, 0.9)}${shine("M71 56.5 l2 -3", 1.4, 0.9)}</g>`; },
+    monocle: (l) => { const u = l._u + "mo"; return `<g><defs>${xlg(u, "rgba(255,255,255,.5)", "rgba(190,220,255,.25)", 0.4, 1)}${xlg(u + "r", "#fff1a6", "#c98e1d")}</defs>
+      <path d="M82.5 64 Q90 76 88 88 Q87 95 92 100" stroke="#d9a521" stroke-width="1.1" fill="none" stroke-dasharray="1.6 1.2"/>
+      <circle cx="74" cy="60" r="9.6" fill="url(#${u})"/>
+      <circle cx="74" cy="60" r="9.6" fill="none" stroke="#a8740f" stroke-width="3.4"/><circle cx="74" cy="60" r="9.6" fill="none" stroke="url(#${u}r)" stroke-width="2.2"/>
+      ${shine("M68 56 q2.6 -3.5 6.6 -3.5", 1.6, 0.85)}<circle cx="79.8" cy="64.6" r=".9" fill="#fff" opacity=".7"/></g>`; },
+    mask: (l) => { const u = l._u + "mk"; return `<g><defs>${xlg(u, "#ff5a5a", "#a3121b", 0.2, 1)}</defs>
+      <path d="M31 58 L22 55 M31 60 L23 64 M89 58 L98 55 M89 60 L97 64" stroke="#a3121b" stroke-width="2" stroke-linecap="round"/>
+      <path fill-rule="evenodd" d="M30 56 Q34 48 46 50 Q54 51 60 54 Q66 51 74 50 Q86 48 90 56 Q91 66 80 68 Q70 69 64 63 Q60 60.5 56 63 Q50 69 40 68 Q29 66 30 56 Z
+        M40.4 60 a5.6 4.8 0 1 0 11.2 0 a5.6 4.8 0 1 0 -11.2 0 Z M68.4 60 a5.6 4.8 0 1 0 11.2 0 a5.6 4.8 0 1 0 -11.2 0 Z" fill="url(#${u})" stroke="#6e0b12" stroke-width="1.1" stroke-linejoin="round"/>
+      ${shine("M35 54 Q40 50.5 47 51", 1.4, 0.6)}${shine("M73 51 Q80 50.5 85 54", 1.2, 0.4)}</g>`; },
   };
 
   let svgUid = 0;
@@ -491,7 +546,7 @@
             ? `<button class="sw locked" style="background:${v}" data-locked="${lockId(k, v)}" aria-label="Locked ${o.label}">🔒</button>`
             : `<button class="sw ${look[k] === v ? "sel" : ""}" style="background:${v}" data-k="${k}" data-v="${v}" aria-label="${o.label} ${v}"></button>`)
           : ((k === "head" || k === "face") && !extraUnlocked(v, state.owned))
-            ? `<button class="chip locked" data-locked="${SHOP_EXTRA[v] || RARE_EXTRA[v]}" title="Locked">🔒 ${CHIP_NAMES[v].replace(/^\S+ /, "")}${RARE_EXTRA[v] ? " (rare)" : ""}</button>`
+            ? `<button class="chip locked" data-locked="${SHOP_EXTRA[v] || RARE_EXTRA[v]}" title="Locked">🔒 ${CHIP_NAMES[v].replace(/^\S+ /, "")}${RARE_EXTRA[v] ? " (🎁 box)" : ""}</button>`
             : `<button class="chip ${look[k] === v ? "sel" : ""}" data-k="${k}" data-v="${v}">${CHIP_NAMES[v]}</button>`).join("")}
       </div></div>`).join("");
   }
@@ -769,7 +824,9 @@
           : `<button class="buy ${state.points >= x.price ? "" : "poor"}" data-buy="${x.id}">⭐ ${x.price}</button><small class="have">Have ${state.freezes}/${x.max}</small>`;
         return `<div class="item-card"><div class="item-icon">${itemArt(x)}</div><div class="item-name">${x.name}</div>${action}<small class="have">Saves your streak if you miss a day</small></div>`;
       }
-      if (!owned) {
+      if (!owned && x.exclusive) {
+        action = `<button class="buy box-only" disabled title="Only from Mystery Boxes and surprise gifts">🎁 Box only</button>`;
+      } else if (!owned) {
         const afford = state.points >= x.price;
         action = `<button class="buy ${afford ? "" : "poor"}" data-buy="${x.id}">⭐ ${x.price}</button>`;
       } else if (x.cat === "pet") {
@@ -787,12 +844,12 @@
           ? `<button class="own" data-toggle="${x.id}">Show</button>`
           : `<button class="own on" data-toggle="${x.id}">In room ✓</button>`;
       }
-      return `<div class="item-card ${owned ? "owned" : ""}">${x.months ? '<span class="tag">❄️ Limited</span>' : x.tag ? `<span class="tag gold">${x.tag}</span>` : ""}<div class="item-icon">${itemArt(x)}</div><div class="item-name">${x.name}</div>${action}</div>`;
+      return `<div class="item-card ${owned ? "owned" : ""}">${x.exclusive ? '<span class="tag gold">🎁 Exclusive</span>' : x.months ? '<span class="tag">❄️ Limited</span>' : x.tag ? `<span class="tag gold">${x.tag}</span>` : ""}<div class="item-icon">${itemArt(x)}</div><div class="item-name">${x.name}</div>${action}</div>`;
     }).join("");
   }
   function buyItem(id) {
     const x = SHOP.find((i) => i.id === id);
-    if (!x || (state.owned[id] && !x.consumable)) return;
+    if (!x || x.exclusive || (state.owned[id] && !x.consumable)) return;
     if (x.consumable && state.freezes >= x.max) return;
     if (x.instant && state.points >= x.price) {
       state.points -= x.price;
@@ -1123,7 +1180,7 @@
 
   $("styleOptions").addEventListener("click", (e) => {
     const lk = e.target.closest("[data-locked]");
-    if (lk && RARE_EXTRA[lk.dataset.locked]) { toast("😇 Rare! It can turn up in mystery gifts 🎁"); return; }
+    if (lk && SHOP.some((x) => x.id === lk.dataset.locked && x.exclusive)) { toast("🎁 Box exclusive! It can turn up in Mystery Boxes and surprise gifts."); return; }
     if (lk) { shopCat = "style"; showView("shop"); render(); toast("🔒 Unlock it in the Shop with ⭐ points!"); return; }
     const b = e.target.closest("[data-k]");
     if (!b || !state) return;
@@ -1413,10 +1470,13 @@
   function openBox(src, small) {
     const roll = Math.random();
     let msg;
-    if (roll < (small ? 0.03 : 0.15) && !state.owned.halo) {
-      state.owned.halo = true;
-      msg = "RARE golden Halo! Wear it in Style 😇";
-    } else if (roll < (small ? 0.12 : 0.4) && state.freezes < 2) {
+    const pool = SHOP.filter((x) => x.exclusive && !state.owned[x.id]);
+    if (pool.length && roll < (small ? 0.05 : 0.25)) {
+      const x = pick(pool);
+      state.owned[x.id] = true;
+      msg = `EXCLUSIVE ${x.name}! ${x.icon} ${x.cat === "wallpaper" ? "Use it from Shop → Walls" : "Wear it in Style"}`;
+      burst([x.icon, "🌟", "✨"]);
+    } else if (roll < (small ? 0.14 : 0.45) && state.freezes < 2) {
       state.freezes++;
       msg = "a Streak Freeze 🧊";
     } else {
@@ -2824,6 +2884,7 @@
     { id: "pets3", icon: "🐾", name: "Pet parent", desc: "Adopt 3 pets", tier: "silver", goal: 3, cur: (d) => d.pets },
     { id: "collector", icon: "🛍️", name: "Decorator", desc: "Own 15 shop items", tier: "silver", goal: 15, cur: (d) => d.owned },
     { id: "tidy25", icon: "🧹", name: "Neat freak", desc: "Clean up 25 piles of trash", tier: "silver", goal: 25, cur: () => state.stats.cleaned || 0 },
+    { id: "lucky3", icon: "🍀", name: "Lucky", desc: "Find 3 box-exclusive items", tier: "gold", goal: 3, cur: () => SHOP.filter((x) => x.exclusive && state.owned[x.id]).length },
     { id: "walls3", icon: "🖼️", name: "Interior designer", desc: "Buy 3 wallpapers", tier: "bronze", goal: 3, cur: () => SHOP.filter((x) => x.cat === "wallpaper" && x.price > 0 && state.owned[x.id]).length },
     { id: "lvl10", icon: "⭐", name: "Level 10", desc: "Reach level 10", tier: "silver", goal: 10, cur: () => levelInfo().lvl },
     { id: "lvl20", icon: "🌟", name: "Level 20", desc: "Reach level 20", tier: "gold", goal: 20, cur: () => levelInfo().lvl },
@@ -3004,6 +3065,11 @@
       pat: `<g fill="#d48a6c" opacity=".55"><rect x=".6" y=".6" width="10.8" height="4.8" rx=".7"/><rect x="12.6" y=".6" width="10.8" height="4.8" rx=".7"/>
         <rect x="-5.4" y="6.6" width="10.8" height="4.8" rx=".7"/><rect x="6.6" y="6.6" width="10.8" height="4.8" rx=".7"/><rect x="18.6" y="6.6" width="10.8" height="4.8" rx=".7"/></g>
         <g fill="#fff" opacity=".18"><rect x="1.4" y="1.2" width="6" height=".8"/><rect x="7.4" y="7.2" width="6" height=".8"/></g>` },
+    wpgalaxy: { top: "#1a1440", bot: "#3b1d5e", band: "#29174a", w: 40, h: 40,
+      pat: `<circle cx="10" cy="12" r="9" fill="#ff6fd8" opacity=".14"/><circle cx="30" cy="28" r="11" fill="#5ab8ff" opacity=".13"/><circle cx="24" cy="10" r="6" fill="#b48bff" opacity=".14"/>
+        <g fill="#fff6d8"><circle cx="6" cy="30" r=".7"/><circle cx="18" cy="22" r=".5"/><circle cx="35" cy="6" r=".8"/><circle cx="28" cy="16" r=".4"/><circle cx="14" cy="36" r=".6"/><circle cx="38" cy="36" r=".5"/></g>
+        <path d="M22 31 l.6 1.6 1.6 .6 -1.6 .6 -.6 1.6 -.6 -1.6 -1.6 -.6 1.6 -.6z M8 6 l.5 1.2 1.2 .5 -1.2 .5 -.5 1.2 -.5 -1.2 -1.2 -.5 1.2 -.5z" fill="#fff"/>
+        <circle cx="33" cy="21" r="2.4" fill="#ffb86b"/><ellipse cx="33" cy="21" rx="4.2" ry="1" fill="none" stroke="#ffe0b0" stroke-width=".5"/>` },
     wpstars: { top: "#2b2e5c", bot: "#3e3a74", band: "#2a2850", w: 32, h: 32,
       pat: `<g fill="#fff6c2"><circle cx="4" cy="6" r=".8"/><circle cx="21" cy="3" r=".6"/><circle cx="13" cy="15" r=".7"/><circle cx="28" cy="20" r=".8"/><circle cx="7" cy="27" r=".6"/><circle cx="24" cy="29" r=".5"/>
         <path d="M17 24 l.7 1.8 1.8 .7 -1.8 .7 -.7 1.8 -.7 -1.8 -1.8 -.7 1.8 -.7z"/><path d="M28 7 l.5 1.3 1.3 .5 -1.3 .5 -.5 1.3 -.5 -1.3 -1.3 -.5 1.3 -.5z"/></g>
@@ -3031,7 +3097,7 @@
     wall.style.fill = w ? `url(#wpG-${id})` : "";
     paper.style.fill = w ? `url(#wpP-${id})` : "";
     band.style.fill = w ? w.band : "";
-    root.classList.toggle("dark-wall", id === "wpstars");
+    root.classList.toggle("dark-wall", id === "wpstars" || id === "wpgalaxy");
   }
   // the scene keeps one copy of every wallpaper's gradient and pattern
   $("scene").querySelector("defs").insertAdjacentHTML("beforeend", Object.keys(WALLPAPERS).map((id) => wallDefs(id, "wp")).join(""));
@@ -3084,7 +3150,11 @@
     if (!spot || !charEl) return;
     const el = petEl(spot, id);
     if (!petBoxes[id]) {
+      // measure the pet itself: effects like the dragon's fire are hidden until petted
+      const fx = [...el.querySelectorAll(".fire, .ember")];
+      fx.forEach((f) => (f.style.display = "none"));
       const b = el.getBBox();
+      fx.forEach((f) => (f.style.display = ""));
       if (!b.width || !b.height) return;
       petBoxes[id] = { x: b.x, y: b.y, w: b.width, h: b.height };
     }

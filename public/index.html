@@ -235,15 +235,47 @@
                   <path d="M222 16.6 l-1 1.6 h2z" fill="#f3a05a"/><path d="M219.5 25.3 v1 M224.5 25.3 v1" stroke="#f3a05a" stroke-width="1.1"/></g></g>
                 </g>
                 <!-- shop: baby dragon -->
-                <g data-item="dragon"><g transform="translate(-12 2)"><g class="dragon">
-                  <path class="wing wl" d="M246 38 q-6 -11 4 -14 q-1 6 4 8z" fill="#5cbf7f"/>
-                  <path d="M253 46 q7 2 5 -6 q-1 4 -4 3" stroke="#7be08f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-                  <ellipse cx="248" cy="43" rx="7" ry="6" fill="#7be08f"/><ellipse cx="247" cy="45" rx="4" ry="3.6" fill="#d9f7c9"/>
-                  <circle cx="242" cy="36" r="5" fill="#7be08f"/><path d="M239.5 32 l-1 -4 2.5 2.5z M243.5 31.5 l.5 -4 1.8 3z" fill="#f3c24f"/>
-                  <circle cx="240.5" cy="35.6" r=".9" fill="#2a1d17"/><path d="M237.5 38 q1 .8 2 0" stroke="#2a1d17" stroke-width=".7" fill="none"/>
-                  <path class="wing wr" d="M250 38 q4 -12 10 -8 q-4 2 -3 8z" fill="#5cbf7f"/>
-                  <path class="fire" d="M237 38 q-5 -4 -11 -1 q4 1 3 2.5 q-5 -.5 -8 3 q6 1.5 9 0 q-2 2 -1 4 q5 -3 8 -8.5z" fill="#ff7a3d"/>
-                  <g class="ember" fill="#ffb347"><circle cx="235" cy="39" r="1"/><circle cx="232.5" cy="40" r=".7"/></g></g></g></g>
+                <g data-item="dragon"><g transform="translate(212 20)"><g class="dragon">
+                  <defs>
+                    <linearGradient id="dgBody" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#9a86ff"/><stop offset="1" stop-color="#4a33b8"/></linearGradient>
+                    <linearGradient id="dgWing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b62f0"/><stop offset="1" stop-color="#2f1f86"/></linearGradient>
+                    <linearGradient id="dgMem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7b8ff"/><stop offset="1" stop-color="#7d64e8"/></linearGradient>
+                    <linearGradient id="dgGold" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff0a6"/><stop offset="1" stop-color="#e0a020"/></linearGradient>
+                    <linearGradient id="dgFire" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff3a0"/><stop offset=".45" stop-color="#ffab3d"/><stop offset="1" stop-color="#ff4a2a"/></linearGradient>
+                  </defs>
+                  <!-- tail with a spade tip -->
+                  <path d="M29 26 Q37 31 40 23 Q41.5 18.5 38.5 16.5" stroke="#2f1f86" stroke-width="4.4" fill="none" stroke-linecap="round"/>
+                  <path d="M29 26 Q37 31 40 23 Q41.5 18.5 38.5 16.5" stroke="url(#dgBody)" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <path d="M38.5 17.5 l-3.2 -3.4 l3.9 .2 l1.2 -3.8 l1.6 4.2 z" fill="url(#dgGold)" stroke="#a8740f" stroke-width=".6" stroke-linejoin="round"/>
+                  <!-- back wing -->
+                  <path class="wing wr" d="M25 16 Q29 1 43 2 Q39 5.5 41 9 Q36 8.6 37.5 13 Q32.5 11.8 32 17 Z" fill="url(#dgWing)" stroke="#1e1360" stroke-width=".8" stroke-linejoin="round"/>
+                  <!-- body, belly plates, back spikes, feet -->
+                  <path d="M17.5 15.5 l1.2 -3.4 1.6 3 1.8 -3.2 1.6 3.2 1.9 -2.8 1.3 3.4 1.6 -2.2 .8 3.4z" fill="url(#dgGold)" stroke="#a8740f" stroke-width=".5" stroke-linejoin="round"/>
+                  <ellipse cx="23" cy="23" rx="9" ry="8" fill="url(#dgBody)" stroke="#2a1a78" stroke-width="1"/>
+                  <path d="M16.5 20 Q20 31.5 27 29 Q24 25 23.5 18.5 Q20 17.5 16.5 20 Z" fill="url(#dgGold)" stroke="#a8740f" stroke-width=".6"/>
+                  <path d="M18 22.5 q3 .6 5.6 -.4 M19 25.3 q3 .6 5.4 -.4 M20.6 28 q2.6 .4 4.6 -.4" stroke="#c98e1d" stroke-width=".6" fill="none"/>
+                  <g fill="url(#dgBody)" stroke="#2a1a78" stroke-width=".8"><ellipse cx="19.5" cy="30.4" rx="2.8" ry="1.9"/><ellipse cx="27" cy="30.4" rx="2.8" ry="1.9"/></g>
+                  <path d="M17.5 31.8 v-1 M19.5 32.1 v-1 M25 31.8 v-1 M27 32.1 v-1" stroke="#fff4d0" stroke-width=".7" stroke-linecap="round"/>
+                  <path d="M27.5 17.5 Q31 19.5 31.5 24" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" opacity=".35"/>
+                  <!-- head: horns, frill, snout, a sharp eye -->
+                  <path d="M13 8.5 Q15.5 2 21.5 0.5 Q18.5 4 18.2 8.5 Z" fill="url(#dgGold)" stroke="#a8740f" stroke-width=".7" stroke-linejoin="round"/>
+                  <path d="M9.5 8.5 Q10.5 4 14 2.4 Q12.5 5.4 12.6 8.6 Z" fill="url(#dgGold)" stroke="#a8740f" stroke-width=".6" stroke-linejoin="round"/>
+                  <path d="M17.5 11 l3.6 -1.2 -1.4 2.6 3.2 .4 -2.8 1.8" fill="#6f56e0" stroke="#2a1a78" stroke-width=".6" stroke-linejoin="round"/>
+                  <ellipse cx="13.5" cy="13" rx="6.8" ry="6" fill="url(#dgBody)" stroke="#2a1a78" stroke-width="1"/>
+                  <path d="M8.5 12.5 Q3 12.5 2.6 15.8 Q3.2 18.4 8 18 Q12 17.6 13 15.5 Z" fill="url(#dgBody)" stroke="#2a1a78" stroke-width="1" stroke-linejoin="round"/>
+                  <path d="M3.6 17.2 Q7 18.6 10.5 17" stroke="#2a1a78" stroke-width=".7" fill="none" stroke-linecap="round"/>
+                  <circle cx="4.4" cy="14.6" r=".55" fill="#1e1360"/><circle cx="6.2" cy="14.2" r=".5" fill="#1e1360"/>
+                  <path d="M9 11.2 Q11.6 9.4 14.6 10.6" stroke="#1e1360" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="11.8" cy="12.6" rx="2.3" ry="1.7" fill="#fff8d6"/><ellipse cx="11.8" cy="12.7" rx="1.5" ry="1.4" fill="#ffc83a"/>
+                  <ellipse cx="11.6" cy="12.7" rx=".45" ry="1.2" fill="#1e1360"/><circle cx="12.4" cy="12" r=".4" fill="#fff"/>
+                  <path d="M12 9 Q14.5 7.8 17 9" stroke="#fff" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".45"/>
+                  <!-- front wing -->
+                  <path class="wing wl" d="M23.5 18 Q19 5 26 1.5 Q26.5 5.5 29.5 6.4 Q27 9 29.4 12 Q25.6 12.6 26.6 17.2 Z" fill="url(#dgWing)" stroke="#1e1360" stroke-width=".8" stroke-linejoin="round"/>
+                  <path d="M25.8 15.5 Q23.4 9 26 3.2 M26.8 15 Q27.2 10.5 29 7" stroke="#c7b8ff" stroke-width=".7" fill="none" opacity=".75"/>
+                  <path d="M24.2 16 Q21.6 9.5 25.6 3.4 Q24.4 9.6 26.4 15.8 Z" fill="url(#dgMem)" opacity=".45"/>
+                  <!-- fire (shows when you pet it) -->
+                  <path class="fire" d="M2.6 15.6 q-6 -4.4 -13 -.8 q4.6 .8 3.4 2.6 q-6 -.4 -9.4 3.4 q7 1.8 10.6 0 q-2.4 2.4 -1.2 4.6 q6 -3.4 9.6 -9.8z" fill="url(#dgFire)" stroke="#e8452a" stroke-width=".5" stroke-linejoin="round"/>
+                  <g class="ember" fill="#ffb347"><circle cx="1" cy="12" r=".9"/><circle cx="-1.6" cy="10.6" r=".6"/><circle cx="-0.4" cy="19.5" r=".7"/></g></g></g></g>
                 <!-- shelf -->
                 <rect x="186" y="76" width="72" height="4" rx="1" fill="#a7744f"/>
                 <path d="M192 80 l0 6 l6 -6z M250 80 l0 6 l-6 -6z" fill="#8c5f3f"/>
