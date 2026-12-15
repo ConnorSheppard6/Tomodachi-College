@@ -1292,3 +1292,4 @@ html.ph-open, html.ph-open body { overflow: hidden; }
 .ph-results ul { margin: 0; padding-left: 1.2em; }
 .ph-todo { border: 2px dashed #e7a9c6; border-radius: 10px; padding: 8px 12px; background: #fff8fb; color: #9a5a7a; font-style: italic; }
 .ph-footer { margin-top: 32px; padding-top: 14px; border-top: 2px solid #ecd3e0; text-align: center; font-weight: 900; font-size: 1rem; }
+.ph-more { margin-top: 6px !important; }
