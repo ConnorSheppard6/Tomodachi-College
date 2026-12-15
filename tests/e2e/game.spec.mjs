@@ -11,6 +11,9 @@ async function newStudent(page, name = "Connor") {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
+  await expect(page.locator("#projectHome")).toBeVisible();
+  await expect(page.locator("#projectHome")).toContainText("Connor Sheppard");
+  await page.click("#homePlay");
   await page.fill("#nameInput", name);
   await page.click("#startBtn");
   await setState(page, "s.tour = true");
@@ -474,7 +477,7 @@ test("the presentation deck: hub slide, takeaways and back, linked from the game
   await expect(page.locator("a.presentation-link")).toHaveAttribute("href", "presentation.html");
   await page.goto("/presentation.html");
   await expect(page.locator("#home h1")).toHaveText("Connor Sheppard");
-  await expect(page.locator("#solutionCard")).toHaveAttribute("href", "/");
+  await expect(page.locator("#solutionCard")).toHaveAttribute("href", "/?home");
   await page.click("#takeawaysCard");
   await expect(page.locator("#takeaways")).toBeVisible();
   await expect(page.locator("#home")).toBeHidden();
@@ -499,4 +502,14 @@ test("a surprise box waits until a celebration is over", async ({ page }) => {
     await page.waitForTimeout(200);
   }
   await expect(page.locator("#lootbox")).toBeVisible({ timeout: 6000 });
+});
+
+test("project home shows the required sections in order", async ({ page }) => {
+  await page.goto("/?home");
+  const heads = await page.locator("#projectHome h2").allTextContents();
+  expect(heads.map((h) => h.toLowerCase())).toEqual(["the problem", "the solution", "did it work?"]);
+  await expect(page.locator("#projectHome .ph-footer")).toHaveText("Connor Sheppard");
+  await expect(page.locator('#projectHome a[href="presentation.html"]')).toBeVisible();
+  await page.click("#homePlay");
+  await expect(page.locator("#projectHome")).toBeHidden();
 });

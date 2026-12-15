@@ -1270,3 +1270,25 @@ body.theme-dark .ring-row { color: #f3e9f0; }
 /* site footer with the author's name */
 .site-credit { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 2px 8px 3px; text-align: center; font: 600 11px/1.3 Nunito, system-ui, sans-serif; color: rgba(255, 255, 255, .85); text-shadow: 0 1px 2px rgba(0, 0, 0, .5); pointer-events: none; }
 .site-credit a { color: #fff; pointer-events: auto; }
+
+/* ---- Project home (BMIS 235): problem, solution, did it work, name ---- */
+html.ph-open, html.ph-open body { overflow: hidden; }
+.project-home { position: fixed; inset: 0; z-index: 10000; overflow-y: auto; background: radial-gradient(120% 80% at 50% 0%, #fff6fa 0%, #fbeff4 55%, #f3e2ec 100%); color: #3a2c36; font-family: Nunito, system-ui, sans-serif; -webkit-overflow-scrolling: touch; }
+.project-home[hidden] { display: none; }
+.ph-wrap { max-width: 680px; margin: 0 auto; padding: 36px 22px 28px; }
+.ph-kicker { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #b0457a; }
+.project-home h1 { margin: 4px 0 22px; font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.05; font-weight: 900; }
+.ph-h { margin: 26px 0 10px; font-size: .82rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: #8a6a7c; border-bottom: 2px solid #ecd3e0; padding-bottom: 6px; }
+.ph-problem { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; font-size: 1.06rem; line-height: 1.45; }
+.ph-problem b { color: #b0457a; }
+.project-home p { line-height: 1.5; margin: 0; }
+.ph-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.ph-btn { appearance: none; border: 0; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 12px 20px; border-radius: 999px; font: 900 1rem Nunito, system-ui, sans-serif; background: linear-gradient(#f06fa6, #d94a88); color: #fff; box-shadow: 0 4px 0 #a8336a, 0 8px 18px rgba(176, 69, 122, .3); }
+.ph-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #a8336a; }
+.ph-ghost { background: #fff; color: #b0457a; box-shadow: 0 4px 0 #ecd3e0; }
+.ph-results { margin: 0; }
+.ph-results dt { font-weight: 900; margin-top: 12px; }
+.ph-results dd { margin: 4px 0 0; line-height: 1.45; }
+.ph-results ul { margin: 0; padding-left: 1.2em; }
+.ph-todo { border: 2px dashed #e7a9c6; border-radius: 10px; padding: 8px 12px; background: #fff8fb; color: #9a5a7a; font-style: italic; }
+.ph-footer { margin-top: 32px; padding-top: 14px; border-top: 2px solid #ecd3e0; text-align: center; font-weight: 900; font-size: 1rem; }
