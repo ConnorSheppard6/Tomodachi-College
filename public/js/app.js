@@ -2663,8 +2663,26 @@
       toast(`🏠 Your dorm code is ${state.dorm.code}`);
     } catch { toast("Couldn't reach the server. Try again later."); }
   }
+  // Secret codes typed into the dorm-code box. Only a SHA-256 fingerprint is kept here, never the code itself.
+  // Real dorm codes are always 6 characters, so an 8-character code can't clash with one.
+  const SECRET_CODES = { "659b737fc80d0322722756af919723d3f471b5025283f4a2c99cc96c50cc1c6b": 999 };
+  async function secretStars(code) {
+    if (code.length !== 8 || !crypto.subtle) return 0;
+    const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    return SECRET_CODES[hash] || 0;
+  }
   async function visitDorm(raw) {
     const code = (raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const bonus = await secretStars(code);
+    if (bonus) {
+      state.points += bonus;
+      addLog("🎁", "Secret code", `+${bonus} ⭐`);
+      toast(`🤫 Secret code! +${bonus} ⭐`);
+      sfx("level"); burst(["⭐", "🌟", "✨"]);
+      const box = $("visitCode"); if (box) box.value = "";
+      save(); render();
+      return;
+    }
     if (code.length !== 6) { toast("A dorm code has 6 letters and numbers."); return; }
     if (!cloudAvailable()) { toast("Friends work on the live website, not in this preview."); return; }
     if (state.dorm && code === state.dorm.code) { toast("That's your own dorm! 😄"); return; }
