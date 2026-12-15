@@ -32,6 +32,9 @@ Tokens are small (+5 to +15), so keeping your student healthy takes several real
 
 Typing in something else gives +8, up to 3 times per category a day. Your student also speaks up if a day gets lopsided, like lots of work and no breaks.
 
+### On a phone
+Held upright, the game zooms in on the screen: it fills the width with a thin sliver of shell around it, stretches to the full height (a taller room and roomier meters), and keeps the Study / Social / Health buttons just below. The 8-BIT switch is in Stats → Settings. Desktops and tablets show the whole egg.
+
 ## Daily features (📅 Today tab)
 - **Streak** 🔥: a day counts when you log at least one action in every category. Streak Freezes 🧊 (Shop → Boosts, or mystery gifts) save it if you miss a day.
 - **Daily gift**: a 7-day reward chain, with a mystery box on day 7.
@@ -39,6 +42,7 @@ Typing in something else gives +8, up to 3 times per category a day. Your studen
 - **Quick log** for your most-used actions.
 - **🗓️ My week**: add your classes, work shifts and bedtime (offered right after the tour). Your student reminds you before class, asks if you went, adds a "go to your classes" quest and nudges you to wind down before bed.
 - **🎉 Campus events that follow the school year**: a weekly challenge (+50 ⭐) with a banner in the room. Welcome Week (Aug 20–Sep 3, Jan 10–20), Homecoming (Oct 1–14), Midterms (Oct 15–28, Feb 23–Mar 7), Wellness Week (Nov 1–7, Apr 1–7), Thankful Week (Nov 22–30), Finals (Dec 7–20, May 1–15), Winter Break (Dec 21–Jan 9), Spring Break (Mar 14–28) and Summer internship mode (May 16–Aug 19). Other weeks rotate Sleep, Kindness, Move and Focus weeks.
+- **🧹 Trash piles**: every 5 minutes there's a 15% chance a little pile of trash (paper, soda cans, banana peels, pizza boxes) shows up on the floor, up to 3 at a time; time away from the app counts too. Tap a pile to clean it for +1 ⭐ (and work toward the "Neat freak" achievement).
 - **🏆 Achievements**: 18 long-term goals in bronze, silver and gold (30-day streak, a fully balanced week, 10 gifts to friends, all lessons, graduating…), +20 ⭐ each. Your best four sit as trophies on a ledge in your room; tap it to see them all with progress bars.
 - **👋 Friends**: get a 6-letter dorm code to share. Friends can visit your room and send one gift a day (+5 ⭐). Links like `/?dorm=CODE` open the visit directly. Friends see your student, room, level, streak and which days were balanced; never moods or journal.
   - **🏁 Weekly leaderboard** of balanced days (not points, so grinding doesn't win).

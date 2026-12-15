@@ -1009,7 +1009,9 @@
 
   /* ================= Accessibility & lite mode ================= */
   :focus-visible { outline: 3px solid #7d6bd6; outline-offset: 2px; }
-  .scene .pettable:focus-visible { outline: 2px dashed #7d6bd6; }
+  /* pets, trash and the trophy shelf: no focus ring when tapped; a soft glow when reached with the keyboard */
+  .scene [tabindex]:focus, .scene [tabindex]:focus-visible { outline: none; }
+  .scene .pettable:focus-visible { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 2.5px #7d6bd6); }
   .sup-country { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
   .sup-country select { font: inherit; font-size: .7rem; padding: 2px 4px; border-radius: 8px; border: 2px solid #ffe0c2; background: #fff; }
   body.lite .scene .pettable > g, body.lite .scene [data-item="teddy"], body.lite .scene [data-item="beanbag"] { filter: none; }
@@ -1109,3 +1111,21 @@ body.retro .ach, body.retro .lb-row, body.retro .coop-on, body.retro .ach-bar, b
 .sheet .feed-btn::before { content: ""; position: absolute; left: -24px; right: -24px; top: -24px; height: 24px; background: var(--panel-bg, #fff); pointer-events: none; }
 body.theme-dark .sheet .feed-btn::before { background: #2b2530; }
 body.theme-dark .act.sel { color: #fff; }
+
+/* ---------- Trash piles ---------- */
+.scene .trash, .scene .trash * { pointer-events: bounding-box; cursor: pointer; }
+.scene .trash .trash-in { transform-box: fill-box; transform-origin: 50% 100%; animation: trashIdle 3.2s ease-in-out infinite; }
+.scene .trash.new .trash-in { animation: trashIn .5s cubic-bezier(.2, 1.6, .4, 1), trashIdle 3.2s ease-in-out .5s infinite; }
+.scene .trash:hover .trash-in, .scene .trash:focus-visible .trash-in { filter: drop-shadow(0 0 1.5px #fff) brightness(1.06); }
+.scene .trash:focus-visible { outline: none; }
+.scene .trash.poof .trash-in { animation: trashPoof .45s ease-in forwards; }
+@keyframes trashIn { from { transform: scale(0) translateY(-6px); } to { transform: scale(1); } }
+@keyframes trashIdle { 0%, 88%, 100% { transform: rotate(0); } 92% { transform: rotate(-4deg); } 96% { transform: rotate(4deg); } }
+@keyframes trashPoof { to { transform: scale(1.4) translateY(-4px); opacity: 0; } }
+body.reduce-motion .scene .trash .trash-in { animation: none; }
+/* ---------- Phone view: the screen fills the phone, with a sliver of shell around it ---------- */
+.screen > .view.active { overflow-x: hidden; }
+html.phone #deviceWrap { position: absolute; }
+html.phone .stage { height: var(--stage-h, 215px); }
+html.phone .meters { gap: var(--meter-gap, 7px); margin-top: calc(var(--meter-gap, 7px) + 3px); }
+html.phone .feed-hint { margin-top: calc(var(--meter-gap, 7px) + 2px); }
