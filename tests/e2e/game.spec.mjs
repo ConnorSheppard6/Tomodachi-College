@@ -467,3 +467,36 @@ test("closing all three daily rings gives a Perfect Day, and combos give bonus X
   expect(s.xp).toBeGreaterThan(before.xp + 30 + 5);
   await page.click("#celebrate");
 });
+
+test("the presentation deck: hub slide, takeaways and back, linked from the game", async ({ page }) => {
+  await newStudent(page);
+  await page.click('.tab[data-view="help"]');
+  await expect(page.locator("a.presentation-link")).toHaveAttribute("href", "presentation.html");
+  await page.goto("/presentation.html");
+  await expect(page.locator("#home h1")).toHaveText("Connor Sheppard");
+  await expect(page.locator("#solutionCard")).toHaveAttribute("href", "/");
+  await page.click("#takeawaysCard");
+  await expect(page.locator("#takeaways")).toBeVisible();
+  await expect(page.locator("#home")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#home")).toBeVisible();
+});
+
+test("a surprise box waits until a celebration is over", async ({ page }) => {
+  await newStudent(page);
+  await setState(page, `s.stats.earned = 3; const d = new Date(), p = (n) => String(n).padStart(2, "0"), k = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    s.days[k] = { study: 3, social: 3, health: 2, acts: {}, fed: 0, timers: 0, mood: null, claimed: [], rings: ["study", "social"] };`);
+  await page.reload();
+  await page.evaluate(() => { Math.random = () => 0.01; }); // every roll hits: a surprise gift after feeding
+  await page.click('.btn-round[data-cat="health"]');
+  await page.click('.act[data-id="water"]');
+  await page.click("#feedBtn");
+  await expect(page.locator("#celebrate")).toBeVisible({ timeout: 8000 });
+  // for the next few seconds the celebration and the box are never on screen together
+  for (let i = 0; i < 40; i++) {
+    const both = await page.evaluate(() => !document.getElementById("celebrate").hidden && !document.getElementById("lootbox").hidden);
+    expect(both).toBe(false);
+    await page.waitForTimeout(200);
+  }
+  await expect(page.locator("#lootbox")).toBeVisible({ timeout: 6000 });
+});

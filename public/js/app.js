@@ -3525,9 +3525,11 @@
   let lootQueue = [], lootBusy = false, lootTimer = 0;
   function showLoot(prize) { lootQueue.push(prize); if (!lootBusy) nextLoot(); }
   function nextLoot() {
-    const p = lootQueue.shift();
-    if (!p) { lootBusy = false; return; }
+    if (!lootQueue.length) { lootBusy = false; return; }
     lootBusy = true;
+    // wait for a celebration or banner to finish, so two big moments never stack
+    if (!$("celebrate").hidden || popBusy) { setTimeout(nextLoot, 400); return; }
+    const p = lootQueue.shift();
     const R = RARITY[p.rarity], ov = $("lootbox");
     ov.style.setProperty("--glow", R.glow);
     ov.style.setProperty("--rc", R.color);

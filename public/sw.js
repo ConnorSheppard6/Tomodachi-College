@@ -1,5 +1,5 @@
 // Service worker: lets Tomodachi College install as an app and open offline.
-const CACHE = "tomodachi-v4";
+const CACHE = "tomodachi-v5";
 const CORE = [
   "./",
   "./index.html",
@@ -35,6 +35,9 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
 
   // The page itself: network first so updates show up, cache as a fallback offline.
+  // Only the game page itself is cached for offline use (other pages, like presentation.html, are just fetched)
+  const isApp = url.pathname === "/" || url.pathname.endsWith("/index.html");
+  if (req.mode === "navigate" && !isApp) return;
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req)
