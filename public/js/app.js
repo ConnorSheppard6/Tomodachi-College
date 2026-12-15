@@ -237,41 +237,152 @@
         .map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".75" stroke="none"/>`).join("")}</g>
       ${hd("M46 26.5 Q58 23 72 26", h.hi, 2.2, 0.45)}`,
   };
+  // Accessories. Each one has its own gradients (ids made unique per drawing with l._u), a darker outline,
+  // highlights and, for hats, a soft shadow where they sit on the head.
+  const xlg = (id, a, b, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const xrg = (id, a, b, cx = 0.35, cy = 0.3, r = 0.75) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+  const shine = (d, w = 1.6, op = 0.75) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;
+  const capShadow = (y, rx = 34) => `<ellipse cx="60" cy="${y}" rx="${rx}" ry="3.2" fill="#2a1a12" opacity=".16"/>`;
+  const fluff = (pts, r, fill, line) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${line}" stroke-width=".7"/>`).join("") +
+    pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r - 0.8}" fill="${fill}"/>`).join("");
+  const star5 = (x, y, R, r) => {
+    const p = [];
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, d = i % 2 ? r : R; p.push(`${(x + d * Math.cos(a)).toFixed(2)},${(y + d * Math.sin(a)).toFixed(2)}`); }
+    return p.join(" ");
+  };
+  const heartPath = (x, y) => `M${x} ${y + 10} l-8.5 -8 a4.6 4.6 0 0 1 8.5 -5 a4.6 4.6 0 0 1 8.5 5 z`;
   const EXTRAS = {
     none: () => "",
-    glasses: () => `<g stroke="#2b2b3a" stroke-width="2.2" fill="rgba(255,255,255,.25)"><circle cx="46" cy="60" r="9"/><circle cx="74" cy="60" r="9"/><path d="M55 60 Q60 56 65 60" fill="none"/><line x1="37" y1="58" x2="27" y2="55"/><line x1="83" y1="58" x2="93" y2="55"/></g>`,
-    beanie: (l) => `<g><path d="M24 48 Q24 12 60 12 Q96 12 96 48 Z" fill="${l.outfit}"/><rect x="22" y="40" width="76" height="11" rx="5" fill="${shade(l.outfit, -0.25)}"/><circle cx="60" cy="11" r="7" fill="#fff"/></g>`,
-    headphones: () => `<g><path d="M23 60 Q22 16 60 16 Q98 16 97 60" stroke="#2b2b3a" stroke-width="5" fill="none"/><rect x="15" y="50" width="12" height="20" rx="5" fill="#2b2b3a"/><rect x="93" y="50" width="12" height="20" rx="5" fill="#2b2b3a"/><rect x="17" y="54" width="8" height="12" rx="3" fill="#f06aa0"/><rect x="95" y="54" width="8" height="12" rx="3" fill="#f06aa0"/></g>`,
-    bow: () => `<g fill="#f06aa0"><path d="M80 26 L68 18 L68 34 Z"/><path d="M80 26 L92 18 L92 34 Z"/><circle cx="80" cy="26" r="4" fill="#d94d86"/></g>`,
-    sunglasses: () => `<g><rect x="36" y="52" width="19" height="13" rx="5" fill="#1d1f2b"/><rect x="65" y="52" width="19" height="13" rx="5" fill="#1d1f2b"/>
-      <path d="M55 57 h10" stroke="#1d1f2b" stroke-width="2.5"/><line x1="36" y1="56" x2="27" y2="53" stroke="#1d1f2b" stroke-width="2"/><line x1="84" y1="56" x2="93" y2="53" stroke="#1d1f2b" stroke-width="2"/>
-      <path d="M40 55 l5 0 M69 55 l5 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></g>`,
-    catears: (l) => `<g><path d="M29 42 L33 12 L53 28 Z" fill="${l.hairColor}"/><path d="M67 28 L87 12 L91 42 Z" fill="${l.hairColor}"/>
-      <path d="M34 34 L36 19 L46 27 Z" fill="#ff9aa8"/><path d="M74 27 L84 19 L86 34 Z" fill="#ff9aa8"/></g>`,
-    flowers: () => `<g>${[[30,40,"#ff8fab"],[40,29,"#ffd166"],[52,23,"#c3a6ff"],[68,23,"#ff8fab"],[80,29,"#7bdff2"],[90,40,"#ffd166"]]
-      .map(([x, y, c], i) => `<ellipse cx="${x + 5}" cy="${y + 2}" rx="3" ry="1.6" fill="#5cbf7f" transform="rotate(${i * 25 - 60} ${x + 5} ${y + 2})"/><circle cx="${x}" cy="${y}" r="4.2" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.6" fill="#fff6cf"/>`).join("")}</g>`,
-    santa: () => `<g><path d="M27 36 Q33 11 60 9 Q83 8 98 20 L92 27 Q79 19 70 22 Q86 28 93 36 Z" fill="#e23b3b"/>
-      <rect x="24" y="31" width="72" height="9" rx="4.5" fill="#fff"/><circle cx="96" cy="23" r="5.5" fill="#fff"/></g>`,
-    halo: () => `<ellipse cx="60" cy="11" rx="21" ry="5.5" fill="none" stroke="#ffd84d" stroke-width="3.5" style="filter:drop-shadow(0 0 3px #ffe58a)"/>`,
-    starclips: () => `<g><path d="M30 39 l2.4 4.9 5.4 .8 -3.9 3.8 .9 5.4 -4.8 -2.5 -4.8 2.5 .9 -5.4 -3.9 -3.8 5.4 -.8z" fill="#ffd84d" stroke="#e8b93a" stroke-width=".8" transform="rotate(-12 30 46)"/>
-      <path d="M90 39 l2.4 4.9 5.4 .8 -3.9 3.8 .9 5.4 -4.8 -2.5 -4.8 2.5 .9 -5.4 -3.9 -3.8 5.4 -.8z" fill="#ffd84d" stroke="#e8b93a" stroke-width=".8" transform="rotate(12 90 46)"/></g>`,
-    partyhat: () => `<g transform="rotate(14 62 28)"><path d="M48 30 L62 1 L76 30 Z" fill="#7bdff2"/><path d="M51 24 l20 -3 M55 15 l13 -2" stroke="#fff" stroke-width="2.4"/>
-      <g fill="#ff8fab"><circle cx="58" cy="27" r="1.6"/><circle cx="66" cy="19" r="1.4"/></g><circle cx="62" cy="2" r="4" fill="#ffd166"/></g>`,
-    heartshades: () => `<g fill="#ff5fa2"><path d="M46 67 l-8.5 -8 a4.6 4.6 0 0 1 8.5 -5 a4.6 4.6 0 0 1 8.5 5 z"/><path d="M74 67 l-8.5 -8 a4.6 4.6 0 0 1 8.5 -5 a4.6 4.6 0 0 1 8.5 5 z"/>
-      <path d="M54.5 57 h11" stroke="#d94d86" stroke-width="2.4"/><line x1="37.5" y1="57" x2="27" y2="54" stroke="#d94d86" stroke-width="2"/><line x1="82.5" y1="57" x2="93" y2="54" stroke="#d94d86" stroke-width="2"/>
-      <path d="M41 57 l3 0 M69 57 l3 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></g>`,
-    buckethat: () => `<g><path d="M30 34 Q31 11 60 11 Q89 11 90 34 Z" fill="#f3c24f"/><ellipse cx="60" cy="35" rx="39" ry="6.5" fill="#e8b93a"/>
-      <path d="M31 28 Q60 22 89 28" stroke="#d9a521" stroke-width="2" fill="none"/><circle cx="76" cy="20" r="3" fill="#fff" opacity=".8"/></g>`,
-    wizard: () => `<g><path d="M28 34 L68 -8 Q70 12 94 34 Z" fill="#5b4bb7"/><ellipse cx="60" cy="34" rx="37" ry="6" fill="#4a3a9c"/>
-      <g fill="#ffd84d"><path d="M56 17 l1.6 3.2 3.5 .5 -2.5 2.5 .6 3.5 -3.2 -1.7 -3.2 1.7 .6 -3.5 -2.5 -2.5 3.5 -.5z"/><circle cx="71" cy="12" r="1.7"/><circle cx="45" cy="27" r="1.4"/><circle cx="78" cy="26" r="1.2"/></g></g>`,
-    crown: () => `<g><polygon points="38,30 41,9 51,21 60,5 69,21 79,9 82,30" fill="#f3c24f" stroke="#d9a521" stroke-width="1.5" stroke-linejoin="round"/>
-      <rect x="38" y="26" width="44" height="6" rx="2" fill="#e8b93a"/><circle cx="60" cy="22" r="3" fill="#f06a6a"/><circle cx="47" cy="25" r="2.2" fill="#4f8ff7"/><circle cx="73" cy="25" r="2.2" fill="#3fb67a"/></g>`,
+    glasses: (l) => { const u = l._u + "gl"; return `<g><defs>${xlg(u, "rgba(255,255,255,.45)", "rgba(170,215,255,.22)", 0.4, 1)}</defs>
+      <path d="M37 58 L27.5 55.5 M83 58 L92.5 55.5" stroke="#2b2b3a" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="46" cy="60" r="9" fill="url(#${u})"/><circle cx="74" cy="60" r="9" fill="url(#${u})"/>
+      <g fill="none"><circle cx="46" cy="60" r="9" stroke="#232330" stroke-width="2.8"/><circle cx="74" cy="60" r="9" stroke="#232330" stroke-width="2.8"/>
+        <circle cx="46" cy="60" r="9.6" stroke="#4b4f66" stroke-width=".8" opacity=".8"/><circle cx="74" cy="60" r="9.6" stroke="#4b4f66" stroke-width=".8" opacity=".8"/></g>
+      <path d="M55 59.2 Q60 55 65 59.2" stroke="#232330" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      ${shine("M40.5 56.6 q2.6 -3.4 6.6 -3.4")}${shine("M68.5 56.6 q2.6 -3.4 6.6 -3.4")}
+      <circle cx="51.5" cy="64.5" r=".9" fill="#fff" opacity=".7"/><circle cx="79.5" cy="64.5" r=".9" fill="#fff" opacity=".7"/></g>`; },
+    sunglasses: (l) => { const u = l._u + "sg"; return `<g><defs>${xlg(u, "#454b6b", "#0e1018", 0.2, 1)}</defs>
+      <path d="M36 56 L27 53 M84 56 L93 53" stroke="#14161f" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="36" y="52" width="19" height="13" rx="5" fill="url(#${u})" stroke="#07080c" stroke-width="1.3"/>
+      <rect x="65" y="52" width="19" height="13" rx="5" fill="url(#${u})" stroke="#07080c" stroke-width="1.3"/>
+      <path d="M55 56.5 Q60 54.5 65 56.5" stroke="#07080c" stroke-width="2.6" fill="none"/>
+      <path d="M39 63 L46 53.5 L50 53.5 L43 63 Z M68 63 L75 53.5 L79 53.5 L72 63 Z" fill="#fff" opacity=".18"/>
+      ${shine("M39.5 55.4 h5", 1.6, 0.85)}${shine("M68.5 55.4 h5", 1.6, 0.85)}</g>`; },
+    heartshades: (l) => { const u = l._u + "hs"; return `<g><defs>${xlg(u, "#ff8cc0", "#d6246f", 0.3, 1)}</defs>
+      <path d="M37.5 57 L27 54 M82.5 57 L93 54" stroke="#b81f5e" stroke-width="2" stroke-linecap="round"/>
+      <path d="${heartPath(46, 57)}" fill="url(#${u})" stroke="#a3164f" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="${heartPath(74, 57)}" fill="url(#${u})" stroke="#a3164f" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M54.5 56.5 Q60 54 65.5 56.5" stroke="#a3164f" stroke-width="2.4" fill="none"/>
+      ${shine("M40 55.4 q1.6 -2 3.6 -1.6", 1.6, 0.9)}${shine("M68 55.4 q1.6 -2 3.6 -1.6", 1.6, 0.9)}
+      <circle cx="49.5" cy="58" r=".9" fill="#fff" opacity=".8"/><circle cx="77.5" cy="58" r=".9" fill="#fff" opacity=".8"/></g>`; },
+    beanie: (l) => { const u = l._u + "bn", hi = shade(l.outfit, 0.22), lo = shade(l.outfit, -0.2), dk = shade(l.outfit, -0.38), cuff = shade(l.outfit, -0.22);
+      return `<g><defs>${xlg(u, hi, lo)}${xlg(u + "c", shade(cuff, 0.12), shade(cuff, -0.14))}${xrg(u + "p", "#ffffff", "#dcdde6")}</defs>
+      ${capShadow(52, 33)}
+      <path d="M24 48 Q24 12 60 12 Q96 12 96 48 Z" fill="url(#${u})" stroke="${dk}" stroke-width="1.3" stroke-linejoin="round"/>
+      <g stroke="${lo}" stroke-width="1.1" fill="none" opacity=".7">${[34, 42, 51, 60, 69, 78, 86].map((x) => `<path d="M${x} 41 Q${60 + (x - 60) * 0.55} 22 60 14"/>`).join("")}</g>
+      ${shine("M36 26 Q46 16 58 15", 2.6, 0.4)}
+      <rect x="22" y="40" width="76" height="11.5" rx="5.5" fill="url(#${u}c)" stroke="${dk}" stroke-width="1.3"/>
+      <g stroke="${dk}" stroke-width="1" opacity=".45">${Array.from({ length: 17 }, (_, i) => `<line x1="${27 + i * 4.1}" y1="42.4" x2="${27 + i * 4.1}" y2="49.4"/>`).join("")}</g>
+      ${shine("M27 43 H93", 1.2, 0.35)}
+      <g>${fluff([[56, 10], [64, 10], [60, 5.5], [60, 13], [55.5, 6.5], [64.5, 6.5]], 3.6, `url(#${u}p)`, "#b9bac6")}</g>
+      ${shine("M57 6 q2 -1.5 4 -.6", 1.2, 0.9)}</g>`; },
+    headphones: (l) => { const u = l._u + "hp"; return `<g><defs>${xlg(u, "#4a4e66", "#1b1d29")}${xlg(u + "c", "#3a3e52", "#14151e", 1, 0)}${xrg(u + "k", "#ff9cc4", "#d94d86", 0.4, 0.3)}</defs>
+      <path d="M23 60 Q22 16 60 16 Q98 16 97 60" stroke="#14151e" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M23 60 Q22 16 60 16 Q98 16 97 60" stroke="url(#${u})" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M33 31 Q44 20.5 60 19.5" stroke="#8d93b3" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>
+      <path d="M46 19.6 Q60 17.6 74 19.6" stroke="#f06aa0" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".9"/>
+      <rect x="20" y="44" width="5" height="9" rx="1.5" fill="#9aa0b8"/><rect x="95" y="44" width="5" height="9" rx="1.5" fill="#9aa0b8"/>
+      <rect x="14" y="50" width="13" height="21" rx="6" fill="url(#${u}c)" stroke="#0c0d14" stroke-width="1.1"/>
+      <rect x="93" y="50" width="13" height="21" rx="6" fill="url(#${u}c)" stroke="#0c0d14" stroke-width="1.1"/>
+      <rect x="21.5" y="52.5" width="6.5" height="16" rx="3.2" fill="url(#${u}k)" stroke="#b03a6c" stroke-width=".8"/>
+      <rect x="92" y="52.5" width="6.5" height="16" rx="3.2" fill="url(#${u}k)" stroke="#b03a6c" stroke-width=".8"/>
+      ${shine("M16.5 54 v8", 1.4, 0.45)}${shine("M95.5 54 v8", 1.4, 0.45)}</g>`; },
+    bow: (l) => { const u = l._u + "bw"; return `<g><defs>${xlg(u, "#ff9cc4", "#e0508c", 0.3, 1)}${xrg(u + "k", "#ff8cbb", "#c43c77")}</defs>
+      <ellipse cx="80" cy="33.5" rx="9" ry="2" fill="#2a1a12" opacity=".14"/>
+      <path d="M78 29 L74 40 L77 39 L79 41 Z M82 29 L86 40 L83 39 L81 41 Z" fill="#d94d86" stroke="#a8345f" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M80 26 Q71 14.5 66.5 19 Q64.5 26 67 33 Q71 36 80 26 Z" fill="url(#${u})" stroke="#a8345f" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M80 26 Q89 14.5 93.5 19 Q95.5 26 93 33 Q89 36 80 26 Z" fill="url(#${u})" stroke="#a8345f" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M79 26 Q72 21 69 22.5 M81 26 Q88 21 91 22.5" stroke="#c43c77" stroke-width="1" fill="none" opacity=".7"/>
+      <path d="M79 26.5 Q72 31 69 30.5 M81 26.5 Q88 31 91 30.5" stroke="#c43c77" stroke-width="1" fill="none" opacity=".5"/>
+      ${shine("M68.5 20.5 q1.8 -1.6 4 -.6", 1.3, 0.85)}${shine("M88 20.2 q1.8 -1.2 3.6 .1", 1.3, 0.6)}
+      <ellipse cx="80" cy="26.2" rx="4.4" ry="4.8" fill="url(#${u}k)" stroke="#a8345f" stroke-width="1"/>
+      <circle cx="78.8" cy="24.6" r="1.1" fill="#fff" opacity=".7"/></g>`; },
+    catears: (l) => { const u = l._u + "ce", hi = shade(l.hairColor, 0.35), lo = shade(l.hairColor, -0.15), dk = shade(l.hairColor, -0.4);
+      return `<g><defs>${xlg(u, hi, lo, 0.3, 1)}${xlg(u + "i", "#ffc1cc", "#ff8ea2")}</defs>
+      <path d="M29 42 Q29.5 24 33 12 Q44 18 53 28 Z" fill="url(#${u})" stroke="${dk}" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M67 28 Q76 18 87 12 Q90.5 24 91 42 Z" fill="url(#${u})" stroke="${dk}" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M34 34 Q34.5 25 36 19 Q42 23 46 27 Z" fill="url(#${u}i)"/><path d="M74 27 Q78 23 84 19 Q85.5 25 86 34 Z" fill="url(#${u}i)"/>
+      <path d="M36.5 26 l2 3 M39 24.5 l1.6 3.2 M83.5 26 l-2 3 M81 24.5 l-1.6 3.2" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".8"/>
+      ${shine("M31 37 Q31 24 33.5 15", 1.4, 0.45)}${shine("M88.5 22 Q89.5 30 89.5 37", 1.2, 0.3)}</g>`; },
+    flowers: (l) => { const u = l._u + "fl";
+      const F = [[30, 40, "#ff8fab"], [40, 29, "#ffd166"], [52, 23, "#c3a6ff"], [68, 23, "#ff8fab"], [80, 29, "#7bdff2"], [90, 40, "#ffd166"]];
+      return `<g><defs>${xrg(u + "c", "#fff8d6", "#f3c24f", 0.4, 0.35)}</defs>
+      <path d="M27 44 Q36 30 50 24 Q60 20.5 70 24 Q84 30 93 44" stroke="#4fa36a" stroke-width="2" fill="none" stroke-linecap="round"/>
+      ${F.map(([x, y, c], i) => { const lo = shade(c, -0.22);
+        return `<path d="M${x + 4} ${y + 2.5} q4 -1 7 2 q-4 2.5 -7 -2z" fill="#5cbf7f" stroke="#3e8d58" stroke-width=".6" transform="rotate(${i * 25 - 60} ${x} ${y})"/>
+          <g transform="rotate(${i * 17} ${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="${x}" cy="${y - 3}" rx="2.4" ry="3.2" fill="${c}" stroke="${lo}" stroke-width=".6" transform="rotate(${a} ${x} ${y})"/>`).join("")}</g>
+          <circle cx="${x}" cy="${y}" r="1.9" fill="url(#${u}c)" stroke="#d9a521" stroke-width=".5"/><circle cx="${x - 1.4}" cy="${y - 2.4}" r=".8" fill="#fff" opacity=".7"/>`; }).join("")}</g>`; },
+    santa: (l) => { const u = l._u + "st"; return `<g><defs>${xlg(u, "#f2534f", "#b81f24", 0.4, 1)}${xlg(u + "f", "#ffffff", "#dcdde6")}</defs>
+      ${capShadow(41.5, 33)}
+      <path d="M27 36 Q33 11 60 9 Q83 8 98 20 L92 27 Q79 19 70 22 Q86 28 93 36 Z" fill="url(#${u})" stroke="#8e1a1d" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M70 22 Q80 24 86 30" stroke="#8e1a1d" stroke-width="1.2" fill="none" opacity=".55"/>
+      ${shine("M36 26 Q44 15 58 12.5", 2.4, 0.35)}
+      <path d="M24 35.5 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0 v4 q-4 3 -8 0 q-4 3 -8 0 q-4 3 -8 0 q-4 3 -8 0 q-4 3 -8 0 q-4 3 -8 0 q-4 3 -8 0 q-4 3 -8 0 q-4 3 -8 0 z" fill="url(#${u}f)" stroke="#b9bac6" stroke-width=".8" stroke-linejoin="round"/>
+      <g fill="#c9cad6" opacity=".7">${[30, 41, 52, 63, 74, 85].map((x) => `<circle cx="${x}" cy="${38.5 + (x % 2)}" r=".8"/>`).join("")}</g>
+      <g>${fluff([[96, 23], [93, 22], [99, 22], [96, 19.5], [96, 26]], 3, `url(#${u}f)`, "#b9bac6")}</g>${shine("M94 20.5 q1.5 -1.2 3 -.4", 1.1, 0.9)}</g>`; },
+    halo: (l) => { const u = l._u + "ha"; return `<g style="filter:drop-shadow(0 0 3px #ffe58a)"><defs>${xlg(u, "#fff3b0", "#e8a91f")}</defs>
+      <ellipse cx="60" cy="11" rx="21" ry="5.5" fill="none" stroke="#c98a12" stroke-width="5"/>
+      <ellipse cx="60" cy="11" rx="21" ry="5.5" fill="none" stroke="url(#${u})" stroke-width="3.6"/>
+      <path d="M43 8.2 Q60 3.2 77 8.2" stroke="#fffbe0" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".9"/>
+      <g fill="#fff8c4"><path d="M84 4 l.8 2 2 .8 -2 .8 -.8 2 -.8 -2 -2 -.8 2 -.8z"/><path d="M36 15 l.6 1.5 1.5 .6 -1.5 .6 -.6 1.5 -.6 -1.5 -1.5 -.6 1.5 -.6z"/></g></g>`; },
+    starclips: (l) => { const u = l._u + "sc";
+      const clip = (x, y, rot) => `<g transform="rotate(${rot} ${x} ${y + 6})"><rect x="${x - 6}" y="${y + 5.5}" width="12" height="2.4" rx="1.2" fill="#c9ced8" stroke="#8d93a3" stroke-width=".6"/>
+        <polygon points="${star5(x, y + 6, 6.8, 3)}" fill="url(#${u})" stroke="#c9901a" stroke-width="1" stroke-linejoin="round"/>
+        <polygon points="${star5(x, y + 6, 3.4, 1.5)}" fill="#fff6b8" opacity=".55"/>${shine(`M${x - 2.6} ${y + 2.6} l1.6 -1.6`, 1.1, 0.9)}</g>`;
+      return `<g><defs>${xlg(u, "#fff08a", "#f0b429", 0.3, 1)}</defs>${clip(30, 39, -12)}${clip(90, 39, 12)}</g>`; },
+    partyhat: (l) => { const u = l._u + "ph"; return `<g transform="rotate(12 61 31)"><defs>${xlg(u, "#a9ecfa", "#3fb7d6", 1, 0.2)}</defs>
+      ${capShadow(31.5, 13)}
+      <path d="M44 31 L61 -6 L78 31 Q61 35 44 31 Z" fill="url(#${u})" stroke="#2a8aa6" stroke-width="1.3" stroke-linejoin="round"/>
+      <g fill="none" stroke-linecap="round"><path d="M47.5 23.5 Q61 27 74.5 23.5" stroke="#ff8fab" stroke-width="3"/><path d="M51.5 14.5 Q61 17.2 70.5 14.5" stroke="#ffd166" stroke-width="3"/><path d="M55.5 5.5 Q61 7.2 66.5 5.5" stroke="#ff8fab" stroke-width="2.6"/></g>
+      <g fill="#fff">${[[50, 28], [57, 19], [67, 20], [63, 10], [71, 27]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9"/>`).join("")}</g>
+      ${shine("M52 26 L60 3", 1.6, 0.45)}
+      <g>${fluff([[61, -6.5], [58, -5], [64, -5], [61, -9], [61, -3]], 2.8, "#ffd166", "#d9a521")}</g>${shine("M59.5 -8 q1.4 -1 2.8 -.3", 1, 0.9)}</g>`; },
+    buckethat: (l) => { const u = l._u + "bh"; return `<g><defs>${xlg(u, "#ffdf73", "#e0a92a")}${xlg(u + "b", "#f6c94a", "#c98e1d")}</defs>
+      ${capShadow(39.5, 36)}
+      <path d="M21 35 Q22 27.5 30 27 L90 27 Q98 27.5 99 35 Q99 41.5 60 42 Q21 41.5 21 35 Z" fill="url(#${u}b)" stroke="#a87418" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M24 36 Q60 41 96 36" stroke="#fff" stroke-width="1" fill="none" stroke-dasharray="2 2" opacity=".55"/>
+      <path d="M30 34 Q31 11 60 11 Q89 11 90 34 Q60 38.5 30 34 Z" fill="url(#${u})" stroke="#a87418" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M31 28 Q60 33 89 28 L89.4 32.5 Q60 37.5 30.6 32.5 Z" fill="#f06aa0" stroke="#b83a6e" stroke-width=".8"/>
+      <path d="M36 22 Q60 26.5 84 22" stroke="#c98e1d" stroke-width="1" fill="none" stroke-dasharray="2 2" opacity=".7"/>
+      ${shine("M38 20 Q46 13.5 58 13", 2.4, 0.5)}<circle cx="76" cy="19" r="2.6" fill="#fff" opacity=".85"/></g>`; },
+    wizard: (l) => { const u = l._u + "wz"; return `<g><defs>${xlg(u, "#7d6be0", "#3f3196", 1, 0.4)}${xlg(u + "b", "#5a49b8", "#2f2475")}${xlg(u + "s", "#fff08a", "#f0b429")}</defs>
+      ${capShadow(39, 35)}
+      <path d="M26 34 Q21 39 30 40 Q60 44.5 90 40 Q99 39 94 34 Q60 29 26 34 Z" fill="url(#${u}b)" stroke="#231a5c" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M31 35 L57 3 Q64 -6 75 -4 Q66 -1 66 8 Q72 24 89 35 Q60 31 31 35 Z" fill="url(#${u})" stroke="#231a5c" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M32 33 Q60 29.5 88 33 L87 29.4 Q60 26 33 29.6 Z" fill="#f3c24f" stroke="#b5871b" stroke-width=".8"/>
+      <rect x="56" y="26.8" width="8" height="6.4" rx="1.2" fill="none" stroke="#b5871b" stroke-width="1.4"/>
+      ${shine("M40 28 L57 8", 2.2, 0.35)}
+      <polygon points="${star5(54, 17, 4.2, 1.9)}" fill="url(#${u}s)" stroke="#c9901a" stroke-width=".7" stroke-linejoin="round"/>
+      <polygon points="${star5(71, 21, 2.6, 1.2)}" fill="url(#${u}s)" stroke="#c9901a" stroke-width=".5"/>
+      <g fill="#ffe58a"><circle cx="64" cy="10" r="1.2"/><circle cx="46" cy="27" r="1"/><circle cx="79" cy="28" r=".9"/></g>
+      <circle cx="75" cy="-4" r="2" fill="url(#${u}s)" stroke="#c9901a" stroke-width=".6"/></g>`; },
+    crown: (l) => { const u = l._u + "cr";
+      const gem = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${shade(c, -0.35)}" stroke-width=".7"/><circle cx="${x - r * 0.35}" cy="${y - r * 0.35}" r="${r * 0.35}" fill="#fff" opacity=".8"/>`;
+      return `<g><defs>${xlg(u, "#fff1a6", "#e0a020", 0.4, 1)}${xlg(u + "b", "#f6c94a", "#b97d12")}</defs>
+      ${capShadow(32.5, 23)}
+      <polygon points="38,30 40.5,9 51,21 60,4.5 69,21 79.5,9 82,30" fill="url(#${u})" stroke="#a8740f" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M42 27 L43.5 14.5 M60 9 L60 20" stroke="#fff6c8" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+      <rect x="37" y="26" width="46" height="6.6" rx="2.4" fill="url(#${u}b)" stroke="#a8740f" stroke-width="1.2"/>
+      ${shine("M40 27.6 H80", 1, 0.55)}
+      ${gem(60, 21.5, 3.1, "#f06a6a")}${gem(47, 29.2, 1.9, "#4f8ff7")}${gem(73, 29.2, 1.9, "#3fb67a")}${gem(60, 29.2, 1.5, "#c3a6ff")}
+      <g fill="#fff6c8">${[[40.5, 8.6], [60, 4], [79.5, 8.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" stroke="#a8740f" stroke-width=".6"/>`).join("")}</g></g>`; },
   };
 
   let svgUid = 0;
   function petSVG(look, attrs) {
     const l = withSlots(Object.assign({}, DEFAULT_LOOK, look));
     const u = "pv" + (++svgUid); // unique gradient ids per drawing
+    l._u = u;
     const hs = { hi: shade(l.hairColor, 0.5), lo: shade(l.hairColor, -0.3) };
     const back = (HAIR_BACK[l.hair] || (() => ""))(l.hairColor, hs);
     const front = (HAIR_FRONT[l.hair] || HAIR_FRONT.short)(l.hairColor, hs);
@@ -284,7 +395,7 @@
     const eye = (x, y, big) => `<ellipse cx="${x}" cy="${y}" rx="${big ? 5 : 4.4}" ry="${big ? 5.8 : 5}" fill="${eyeDark}"/>
       <ellipse cx="${x}" cy="${y + 0.9}" rx="${big ? 3.6 : 3.1}" ry="${big ? 4.2 : 3.6}" fill="${l.eyes}"/>
       <circle cx="${x + 1.6}" cy="${y - 2}" r="${big ? 1.9 : 1.5}" fill="#fff"/><circle cx="${x - 1.4}" cy="${y + 2.6}" r=".9" fill="#fff" opacity=".85"/>`;
-    return `<svg ${attrs} viewBox="0 0 120 140" aria-label="Your college student">
+    return `<svg ${attrs} viewBox="0 0 120 140" overflow="visible" aria-label="Your college student">
       <defs>
         <radialGradient id="${u}sk" cx="45%" cy="36%" r="72%"><stop offset="0" stop-color="${skinHi}"/><stop offset=".72" stop-color="${l.skin}"/><stop offset="1" stop-color="${skinLo}"/></radialGradient>
         <linearGradient id="${u}hd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${outHi}"/><stop offset="1" stop-color="${outLo}"/></linearGradient>
