@@ -373,3 +373,22 @@ test("the secret code in the dorm-code box gives 999 stars", async ({ page }) =>
   await page.waitForTimeout(300);
   expect((await getState(page)).points).toBe(before + 999);
 });
+
+test("mystery boxes can give box-exclusive items that the shop doesn't sell", async ({ page }) => {
+  await newStudent(page);
+  await setState(page, "s.points = 500");
+  await page.reload();
+  await page.click('.tab[data-view="shop"]');
+  await page.click('[data-shop="style"]');
+  const unicornCard = page.locator(".item-card", { hasText: "Unicorn Horn" });
+  await expect(unicornCard.locator(".box-only")).toBeDisabled();
+  // a lucky roll: the box gives an exclusive
+  await page.evaluate(() => { Math.random = () => 0.01; });
+  await page.click('[data-shop="boost"]');
+  await page.click('[data-buy="mystery"]');
+  const s = await getState(page);
+  const exclusives = ["halo", "unicorn", "devilhorns", "laurel", "propeller", "starshades", "monocle", "mask", "wpgalaxy"];
+  const got = exclusives.filter((id) => s.owned[id]);
+  expect(got).toHaveLength(1);
+  expect(s.points).toBe(500 - 80);
+});

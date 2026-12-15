@@ -1129,3 +1129,9 @@ html.phone #deviceWrap { position: absolute; }
 html.phone .stage { height: var(--stage-h, 215px); }
 html.phone .meters { gap: var(--meter-gap, 7px); margin-top: calc(var(--meter-gap, 7px) + 3px); }
 html.phone .feed-hint { margin-top: calc(var(--meter-gap, 7px) + 2px); }
+
+/* box-exclusive items */
+.buy.box-only { background: linear-gradient(135deg, #ffe58a, #ffb3d1); color: #7a4a00; opacity: 1; cursor: default; }
+.propel { transform-box: fill-box; transform-origin: 50% 50%; animation: propel .5s linear infinite; }
+@keyframes propel { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+body.reduce-motion .propel, .head-thumb .propel { animation: none; }
