@@ -3010,7 +3010,7 @@
     const spot = svg.querySelector(".pet-layer .pet-spot:not([style*='none'])");
     if (spot) { const pr = spot.getBoundingClientRect(); if (pr.width) { busyL = Math.min(busyL, P(pr.left, 0).x); busyR = Math.max(busyR, P(pr.right, 0).x); } }
     const visL = P(sr.left, 0).x, visR = P(sr.right, 0).x, visB = P(0, sr.bottom).y;
-    const s = Math.max(0.8, Math.min(2.2, charH / 110)), half = 11 * s, pad = 3;
+    const s = Math.max(0.8, Math.min(1.25, charH / 110)), half = 11 * s, pad = 3;
     const floor = Math.min(visB - 2 * s - 1, feet + 2);
     // free floor on each side, as [from, to] ranges for the middle of a pile
     const zones = [[visL + pad + half, busyL - half], [busyR + half, visR - pad - half]].filter(([a, b]) => b >= a);
@@ -3024,6 +3024,8 @@
     const spots = [];
     for (let i = 0; byZone.some((l) => i < l.length); i++) byZone.forEach((l) => { if (i < l.length) spots.push(l[i]); });
     if (!spots.length) spots.push([visL + pad + half, floor]);
+    // never fewer distinct spots than piles: add a middle row, nudged sideways
+    for (let k = 0; spots.length < TRASH_MAX; k++) spots.push([spots[k][0] + half * 1.1, (rows[0] + rows[1]) / 2]);
     piles.forEach((g) => {
       const slot = Number(g.dataset.slot) || 0, [x, y] = spots[slot % spots.length], extra = Math.floor(slot / spots.length);
       g.setAttribute("transform", `translate(${(x + extra * 6 * s).toFixed(1)} ${(y - extra * 3 * s).toFixed(1)}) scale(${s.toFixed(2)})`);
