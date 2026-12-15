@@ -302,3 +302,16 @@ test("no trash appears when the rolls miss", async ({ page }) => {
   await page.waitForTimeout(300);
   await expect(page.locator("#scene .trash")).toHaveCount(0);
 });
+
+test("petting a pet doesn't leave a focus ring around it", async ({ page }) => {
+  await newStudent(page);
+  const cat = page.locator('#scene [data-pet="cat"]');
+  await cat.click();
+  expect(await page.evaluate(() => document.activeElement.closest && !!document.activeElement.closest("#scene"))).toBe(false);
+  const outline = await cat.evaluate((el) => getComputedStyle(el).outlineStyle);
+  expect(outline).toBe("none");
+  // keyboard users can still reach and pet it
+  await cat.focus();
+  await page.keyboard.press("Enter");
+  expect((await getState(page)).days[Object.keys((await getState(page)).days).pop()].pets.cat).toBe(true);
+});

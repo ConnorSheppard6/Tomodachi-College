@@ -1009,7 +1009,9 @@
 
   /* ================= Accessibility & lite mode ================= */
   :focus-visible { outline: 3px solid #7d6bd6; outline-offset: 2px; }
-  .scene .pettable:focus-visible { outline: 2px dashed #7d6bd6; }
+  /* pets, trash and the trophy shelf: no focus ring when tapped; a soft glow when reached with the keyboard */
+  .scene [tabindex]:focus, .scene [tabindex]:focus-visible { outline: none; }
+  .scene .pettable:focus-visible { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 2.5px #7d6bd6); }
   .sup-country { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
   .sup-country select { font: inherit; font-size: .7rem; padding: 2px 4px; border-radius: 8px; border: 2px solid #ffe0c2; background: #fff; }
   body.lite .scene .pettable > g, body.lite .scene [data-item="teddy"], body.lite .scene [data-item="beanbag"] { filter: none; }

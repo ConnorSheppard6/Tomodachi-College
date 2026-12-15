@@ -1714,6 +1714,9 @@
       save(); render();
     }
   });
+  // a mouse or finger press shouldn't focus pets, trash or the trophy shelf (that drew a focus ring around them);
+  // the click still goes through, and keyboard users can still Tab to them
+  $("scene").addEventListener("mousedown", (e) => { if (e.target.closest("[tabindex]")) e.preventDefault(); });
   // tap the student
   $("petHolder").addEventListener("click", (e) => {
     if (!state || !state.alive || !e.target.closest(".bob")) return;
