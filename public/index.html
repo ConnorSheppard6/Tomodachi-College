@@ -138,7 +138,20 @@
                   <linearGradient id="aoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a2a" stop-opacity=".22"/><stop offset="1" stop-color="#5a3a2a" stop-opacity="0"/></linearGradient>
                   <radialGradient id="shadowG"><stop offset="0" stop-color="#4a2f22" stop-opacity=".28"/><stop offset="1" stop-color="#4a2f22" stop-opacity="0"/></radialGradient>
                   <clipPath id="winClip"><rect x="12" y="28" width="62" height="56" rx="5"/></clipPath>
-                </defs>
+                
+<linearGradient id="dgBody" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#9a86ff"/><stop offset="1" stop-color="#4a33b8"/></linearGradient>
+                    <linearGradient id="dgWing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b62f0"/><stop offset="1" stop-color="#2f1f86"/></linearGradient>
+                    <linearGradient id="dgMem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7b8ff"/><stop offset="1" stop-color="#7d64e8"/></linearGradient>
+                    <linearGradient id="dgGold" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff0a6"/><stop offset="1" stop-color="#e0a020"/></linearGradient>
+                    <linearGradient id="dgFire" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff3a0"/><stop offset=".45" stop-color="#ffab3d"/><stop offset="1" stop-color="#ff4a2a"/></linearGradient>
+<radialGradient id="phAura"><stop offset="0" stop-color="#fff3a6" stop-opacity=".7"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0"/></radialGradient>
+                    <linearGradient id="phGold" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".55" stop-color="#ffd24d"/><stop offset="1" stop-color="#e09a12"/></linearGradient>
+                    <linearGradient id="phWing" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#ffcf3d"/><stop offset="1" stop-color="#fff4b8"/></linearGradient>
+                    <linearGradient id="phFlame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset=".5" stop-color="#ff9a3d"/><stop offset="1" stop-color="#ff4a2a"/></linearGradient>
+<pattern id="plaidP" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#2f4a73"/><rect y="3.5" width="10" height="3" fill="#3e7a52" opacity=".8"/><rect x="3.5" width="3" height="10" fill="#3e7a52" opacity=".8"/><rect y="8.6" width="10" height=".5" fill="#e8d38a" opacity=".6"/><rect x="8.6" width=".5" height="10" fill="#e8d38a" opacity=".6"/></pattern>
+<linearGradient id="guitarG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eab274"/><stop offset="1" stop-color="#b0672a"/></linearGradient>
+<radialGradient id="ballG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb070"/><stop offset="1" stop-color="#d9601f"/></radialGradient>
+</defs>
                 <!-- wall -->
                 <rect class="wall" width="260" height="215" fill="url(#wallG)"/>
                 <rect class="wallpaper" width="260" height="152" fill="url(#wallDots)"/>
@@ -236,13 +249,7 @@
                 </g>
                 <!-- shop: baby dragon -->
                 <g data-item="dragon"><g transform="translate(212 20)"><g class="dragon">
-                  <defs>
-                    <linearGradient id="dgBody" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#9a86ff"/><stop offset="1" stop-color="#4a33b8"/></linearGradient>
-                    <linearGradient id="dgWing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b62f0"/><stop offset="1" stop-color="#2f1f86"/></linearGradient>
-                    <linearGradient id="dgMem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7b8ff"/><stop offset="1" stop-color="#7d64e8"/></linearGradient>
-                    <linearGradient id="dgGold" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff0a6"/><stop offset="1" stop-color="#e0a020"/></linearGradient>
-                    <linearGradient id="dgFire" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff3a0"/><stop offset=".45" stop-color="#ffab3d"/><stop offset="1" stop-color="#ff4a2a"/></linearGradient>
-                  </defs>
+                  
                   <!-- tail with a spade tip -->
                   <path d="M29 26 Q37 31 40 23 Q41.5 18.5 38.5 16.5" stroke="#2f1f86" stroke-width="4.4" fill="none" stroke-linecap="round"/>
                   <path d="M29 26 Q37 31 40 23 Q41.5 18.5 38.5 16.5" stroke="url(#dgBody)" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -276,6 +283,33 @@
                   <!-- fire (shows when you pet it) -->
                   <path class="fire" d="M2.6 15.6 q-6 -4.4 -13 -.8 q4.6 .8 3.4 2.6 q-6 -.4 -9.4 3.4 q7 1.8 10.6 0 q-2.4 2.4 -1.2 4.6 q6 -3.4 9.6 -9.8z" fill="url(#dgFire)" stroke="#e8452a" stroke-width=".5" stroke-linejoin="round"/>
                   <g class="ember" fill="#ffb347"><circle cx="1" cy="12" r=".9"/><circle cx="-1.6" cy="10.6" r=".6"/><circle cx="-0.4" cy="19.5" r=".7"/></g></g></g></g>
+                <!-- box exclusive: golden phoenix -->
+                <g data-item="phoenix"><g transform="translate(206 14)"><g class="phoenix">
+                  
+                  <circle class="ph-aura" cx="20" cy="18" r="19" fill="url(#phAura)"/>
+                  <!-- tail feathers with flame tips -->
+                  <g stroke="#b5790f" stroke-width=".7" stroke-linejoin="round">
+                    <path d="M25 25 Q35 30 42 42 Q36 40 31 34 Q28 31 24 28 Z" fill="url(#phGold)"/><path d="M42 42 q-2 -5 2 -6 q0 3 3 4 q-2 4 -5 2z" fill="url(#phFlame)"/>
+                    <path d="M26 23 Q37 24 47 32 Q40 33 34 29 Q30 27 25 26 Z" fill="url(#phGold)"/><path d="M47 32 q-3 -4 1 -6 q0 3 3 3 q-1 4 -4 3z" fill="url(#phFlame)"/>
+                    <path d="M24 27 Q30 36 32 47 Q27 43 25 37 Q24 33 22 29 Z" fill="url(#phGold)"/><path d="M32 47 q-4 -3 -1 -6 q1 3 4 3 q0 4 -3 3z" fill="url(#phFlame)"/></g>
+                  <!-- back wing -->
+                  <path class="wing wr" d="M23 17 Q27 0 41 -3 Q37 3 40 6 Q35 7 37 11 Q32 11 32 15 Q28 15 28 19 Z" fill="url(#phWing)" stroke="#b5790f" stroke-width=".8" stroke-linejoin="round"/>
+                  <!-- body and chest -->
+                  <ellipse cx="20" cy="22" rx="8" ry="9" fill="url(#phGold)" stroke="#b5790f" stroke-width="1"/>
+                  <path d="M15 20 q2.4 2 4.8 0 M14.6 24 q2.6 2 5.2 0 M16 28 q2.2 1.6 4.4 0" stroke="#f0b429" stroke-width=".8" fill="none"/>
+                  <path d="M16.6 30.4 v2.4 M15.6 32.8 h2 M22.6 30.4 v2.4 M21.6 32.8 h2" stroke="#b5790f" stroke-width=".8" stroke-linecap="round"/>
+                  <path d="M25 18 Q27.4 22 26.6 27" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" opacity=".5"/>
+                  <!-- head with a flame crest -->
+                  <path d="M13.6 6 q-1.2 -5.6 2.8 -8.6 q-.4 4 1.6 6 z M16.4 6.6 q1.8 -5 6 -5.8 q-2.4 2.6 -2.4 6 z M11.6 6.6 q-3.2 -3.8 -2 -8 q.8 3.6 3.4 5.4 z" fill="url(#phFlame)" stroke="#e8452a" stroke-width=".5" stroke-linejoin="round"/>
+                  <circle cx="13.4" cy="11" r="5.6" fill="url(#phGold)" stroke="#b5790f" stroke-width="1"/>
+                  <path d="M8.2 10.2 l-4.6 1.8 l4.6 1.6 z" fill="#ff9a3d" stroke="#b5530f" stroke-width=".5" stroke-linejoin="round"/>
+                  <circle cx="11.6" cy="10.2" r="1.25" fill="#3a1d05"/><circle cx="12" cy="9.7" r=".45" fill="#fff"/>
+                  <path d="M10 8 q1.6 -1 3.2 -.4" stroke="#b5790f" stroke-width=".7" fill="none" stroke-linecap="round"/>
+                  <circle cx="15.6" cy="8.4" r=".9" fill="#ff4f6d" stroke="#b5153a" stroke-width=".3"/>
+                  <!-- front wing -->
+                  <path class="wing wl" d="M19 17 Q14 1 23 -3 Q22.6 2 26.6 3.4 Q23.6 6.4 26.4 9.4 Q22.4 10.4 23.4 15.6 Z" fill="url(#phWing)" stroke="#b5790f" stroke-width=".8" stroke-linejoin="round"/>
+                  <path d="M21 14 Q18.6 7 22.4 0 M22.6 13.6 Q23 9 25.4 5" stroke="#f0b429" stroke-width=".6" fill="none" opacity=".8"/>
+                  <g class="ember" fill="#fff6b8"><path d="M3 3 l.6 1.5 1.5 .6 -1.5 .6 -.6 1.5 -.6 -1.5 -1.5 -.6 1.5 -.6z"/><path d="M36 14 l.5 1.2 1.2 .5 -1.2 .5 -.5 1.2 -.5 -1.2 -1.2 -.5 1.2 -.5z"/><circle cx="6" cy="27" r=".8"/><circle cx="33" cy="4" r=".7"/></g></g></g></g>
                 <!-- shelf -->
                 <rect x="186" y="76" width="72" height="4" rx="1" fill="#a7744f"/>
                 <path d="M192 80 l0 6 l6 -6z M250 80 l0 6 l-6 -6z" fill="#8c5f3f"/>
@@ -323,11 +357,11 @@
                   <g fill="#ff7aa8"><path d="M18 152 l-2.6 -2.5 a1.5 1.5 0 0 1 2.6 -1.6 a1.5 1.5 0 0 1 2.6 1.6z"/><path d="M30 157 l-2.6 -2.5 a1.5 1.5 0 0 1 2.6 -1.6 a1.5 1.5 0 0 1 2.6 1.6z"/><path d="M42 151 l-2.6 -2.5 a1.5 1.5 0 0 1 2.6 -1.6 a1.5 1.5 0 0 1 2.6 1.6z"/><path d="M54 157 l-2.6 -2.5 a1.5 1.5 0 0 1 2.6 -1.6 a1.5 1.5 0 0 1 2.6 1.6z"/><path d="M66 151 l-2.6 -2.5 a1.5 1.5 0 0 1 2.6 -1.6 a1.5 1.5 0 0 1 2.6 1.6z"/><path d="M76 157 l-2.6 -2.5 a1.5 1.5 0 0 1 2.6 -1.6 a1.5 1.5 0 0 1 2.6 1.6z"/></g></g>
                 <rect x="-2" y="132" width="22" height="12" rx="5" fill="#fff" stroke="#efe3ea"/>
                 <!-- shop: plaid blanket -->
-                <g data-item="plaidbed"><defs><pattern id="plaidP" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#2f4a73"/><rect y="3.5" width="10" height="3" fill="#3e7a52" opacity=".8"/><rect x="3.5" width="3" height="10" fill="#3e7a52" opacity=".8"/><rect y="8.6" width="10" height=".5" fill="#e8d38a" opacity=".6"/><rect x="8.6" width=".5" height="10" fill="#e8d38a" opacity=".6"/></pattern></defs>
+                <g data-item="plaidbed">
                   <rect x="10" y="139" width="70" height="21" rx="6" fill="url(#plaidP)" stroke="#1d2f4d" stroke-width=".6"/><path d="M10 139 h70 v6 h-70z" fill="#3d5c8a"/><path d="M10 139 h70 v6 h-70z" fill="url(#plaidP)" opacity=".45"/>
                   <path d="M12 145.5 h66" stroke="#e8d38a" stroke-width=".5" stroke-dasharray="1.5 1.2" opacity=".8"/></g>
                 <!-- shop: guitar resting on the bed -->
-                <g data-item="guitar" transform="rotate(-9 48 147)"><defs><linearGradient id="guitarG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eab274"/><stop offset="1" stop-color="#b0672a"/></linearGradient></defs>
+                <g data-item="guitar" transform="rotate(-9 48 147)">
                   <ellipse cx="50" cy="153" rx="26" ry="2" fill="#000" opacity=".12"/>
                   <path d="M21 144.4 l7.6 .9 v3.4 l-7.6 .9 z" fill="#3a2312" stroke="#22140a" stroke-width=".5"/><g fill="#e8e8ee"><circle cx="22.6" cy="144" r=".7"/><circle cx="25.8" cy="144.4" r=".7"/><circle cx="22.6" cy="150.2" r=".7"/><circle cx="25.8" cy="149.8" r=".7"/></g>
                   <rect x="28.4" y="145.6" width="24" height="2.8" rx=".6" fill="#6a3d1d" stroke="#3a2312" stroke-width=".4"/>
@@ -445,7 +479,7 @@
                   <path d="M207 163 L219 159 L231 163" stroke="#555a66" stroke-width="2.4" fill="none" stroke-linecap="round"/>
                   <g fill="#3a3a46"><circle cx="207" cy="164" r="1.8"/><circle cx="231" cy="164" r="1.8"/><circle cx="219" cy="162" r="1.6"/></g></g>
                 <!-- shop: basketball -->
-                <g data-item="basketball"><defs><radialGradient id="ballG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb070"/><stop offset="1" stop-color="#d9601f"/></radialGradient></defs>
+                <g data-item="basketball">
                   <ellipse cx="201" cy="184" rx="7.5" ry="1.6" fill="url(#shadowG)"/><circle cx="201" cy="177" r="7" fill="url(#ballG)" stroke="#8a3a10" stroke-width=".9"/>
                   <g stroke="#5a2508" stroke-width=".8" fill="none"><path d="M194 177 h14 M201 170 v14"/><path d="M196 171.6 q4.4 5.4 0 10.8 M206 171.6 q-4.4 5.4 0 10.8"/></g>
                   <path d="M196.6 173 q2 -2.2 5 -2.4" stroke="#fff" stroke-width="1" opacity=".5" fill="none" stroke-linecap="round"/></g>
@@ -546,6 +580,7 @@
             </div>
             <div class="card event-card" id="eventCard"></div>
             <div class="card" id="schedCard"></div>
+            <div class="card free-box" id="freeBoxCard"></div>
             <div class="card" id="giftCard"></div>
             <div class="card" id="moodCard"></div>
             <div class="card"><div class="card-title">🎯 Quests</div><div id="questList"></div></div>
@@ -621,6 +656,36 @@
 
   </div>
 
+  <!-- mystery box opening -->
+  <div class="loot" id="lootbox" hidden role="dialog" aria-modal="true" aria-label="Mystery box">
+    <div class="loot-rays" aria-hidden="true"></div>
+    <div class="loot-inner">
+      <div class="loot-title" id="lootTitle">Mystery Box</div>
+      <button class="loot-box" id="lootBoxBtn" aria-label="Open the box">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="lbBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8cbe"/><stop offset="1" stop-color="#d9367a"/></linearGradient>
+            <linearGradient id="lbLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3d4"/><stop offset="1" stop-color="#f0609c"/></linearGradient>
+            <linearGradient id="lbRib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe58a"/><stop offset=".5" stop-color="#fff6c8"/><stop offset="1" stop-color="#f0b429"/></linearGradient>
+          </defs>
+          <ellipse cx="60" cy="112" rx="40" ry="5" fill="#000" opacity=".25"/>
+          <g class="loot-body"><rect x="18" y="52" width="84" height="56" rx="7" fill="url(#lbBody)" stroke="#9c1f55" stroke-width="2"/>
+            <rect x="53" y="52" width="14" height="56" fill="url(#lbRib)"/><path d="M24 58 h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+            <text x="35" y="92" text-anchor="middle" font-size="24" font-weight="900" font-family="Baloo 2, system-ui, sans-serif" fill="#fff" opacity=".9">?</text>
+            <text x="85" y="92" text-anchor="middle" font-size="24" font-weight="900" font-family="Baloo 2, system-ui, sans-serif" fill="#fff" opacity=".9">?</text></g>
+          <rect class="loot-slit" x="20" y="50" width="80" height="4" rx="2" fill="var(--rc, #fff)"/>
+          <g class="loot-lid"><rect x="12" y="38" width="96" height="18" rx="5" fill="url(#lbLid)" stroke="#9c1f55" stroke-width="2"/>
+            <rect x="53" y="38" width="14" height="18" fill="url(#lbRib)"/>
+            <path d="M60 38 Q44 18 38 28 Q36 36 60 38 Q84 36 82 28 Q76 18 60 38 Z" fill="url(#lbRib)" stroke="#c9901a" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="60" cy="36" r="5" fill="#ffe58a" stroke="#c9901a" stroke-width="1.5"/></g>
+        </svg>
+      </button>
+      <div class="loot-hint" id="lootHint">Tap the box to open it!</div>
+      <div class="loot-prize" id="lootPrize" aria-live="polite"></div>
+      <button class="claim loot-ok" id="lootClose">Awesome!</button>
+    </div>
+    <div class="loot-fx" id="lootFx" aria-hidden="true"></div>
+  </div>
   <!-- graduation yearbook -->
   <div class="sheet-backdrop" id="yearbook" hidden>
     <div class="panel sheet yb" role="dialog" aria-modal="true" aria-label="Yearbook">

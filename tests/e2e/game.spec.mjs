@@ -417,3 +417,30 @@ test("clothes, new face wear and dorm decor can be bought and used", async ({ pa
   await expect(page.locator('#styleOptions [data-k="top"][data-v="varsity"]')).toBeVisible();
   await expect(page.locator('#styleOptions .chip.locked[data-locked="suit"]')).toBeVisible();
 });
+
+test("mystery boxes open with an animation, and a free box comes every 2 days", async ({ page }) => {
+  await newStudent(page);
+  await page.click('.tab[data-view="today"]');
+  await expect(page.locator("#freeBoxCard")).toContainText("ready");
+  // make the roll land on the golden pet (the last entry of the weighted pool)
+  await page.evaluate(() => { let n = 0; Math.random = () => (++n === 1 ? 0.01 : 0.999); });
+  await page.locator("[data-freebox]").first().click({ force: true });
+  await expect(page.locator("#lootbox")).toBeVisible();
+  await expect(page.locator("#lootbox")).toHaveAttribute("data-stage", "closed");
+  await page.click("#lootBoxBtn");
+  await expect(page.locator("#lootbox")).toHaveAttribute("data-stage", "shaking");
+  await expect(page.locator("#lootbox")).toHaveAttribute("data-stage", "open", { timeout: 4000 });
+  await expect(page.locator("#lootPrize")).toContainText("LEGENDARY");
+  await expect(page.locator("#lootPrize")).toContainText("Golden Phoenix");
+  await page.click("#lootClose");
+  await expect(page.locator("#lootbox")).toBeHidden();
+  const s = await getState(page);
+  expect(s.owned.phoenix).toBe(true);
+  expect(s.activePet).toBe("phoenix");
+  // the next free box is two days away
+  await expect(page.locator("#freeBoxCard")).toContainText("48h");
+  await setState(page, "s.freeBoxAt = Date.now() - 49 * 3600000");
+  await page.reload();
+  await page.click('.tab[data-view="today"]');
+  await expect(page.locator("[data-freebox]").first()).toBeVisible();
+});

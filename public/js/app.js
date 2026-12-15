@@ -100,6 +100,7 @@
     { id: "monocle",    cat: "style", name: "Monocle",       icon: "🧐", price: 0, extra: "monocle",    exclusive: true },
     { id: "mask",       cat: "style", name: "Hero Mask",     icon: "🦸", price: 0, extra: "mask",       exclusive: true },
     { id: "wpgalaxy",   cat: "wallpaper", name: "Galaxy",    icon: "🌌", price: 0, exclusive: true },
+    { id: "phoenix",    cat: "pet",       name: "Golden Phoenix", icon: "🔥", price: 0, exclusive: true },
   ];
   const SHOP_EXTRA = Object.fromEntries(SHOP.filter((x) => x.extra).map((x) => [x.extra, x.id]));
   const START_POINTS = 50;
@@ -933,6 +934,7 @@
   // Furniture and pets reuse their real in-room drawing; styles show your student wearing them;
   // shells show a mini device; boosts get their own little drawings.
   const thumbCache = {};
+  let thumbUid = 0;
   function sceneThumb(id) {
     if (thumbCache[id]) return thumbCache[id];
     const src = document.querySelector(id === "cat" ? '#scene [data-pet="cat"]' : `#scene [data-item="${id}"]`), meas = $("thumbMeasure");
@@ -942,8 +944,18 @@
     meas.innerHTML = "";
     if (!bb.width || !bb.height) return "";
     const size = Math.max(bb.width, bb.height) * 1.18, cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
-    const art = src.outerHTML.replace(/\sdata-item="[^"]*"/, "").replace(/\sclass="([^"]*)\bon\b([^"]*)"/, ' class="$1$2"');
-    return (thumbCache[id] = `<svg class="thumb" viewBox="${(cx - size / 2).toFixed(1)} ${(cy - size / 2).toFixed(1)} ${size.toFixed(1)} ${size.toFixed(1)}" aria-hidden="true">${art}</svg>`);
+    let art = src.outerHTML.replace(/\sdata-item="[^"]*"/, "").replace(/\sclass="([^"]*)\bon\b([^"]*)"/, ' class="$1$2"');
+    // the room can be hidden (another tab is open), and gradients inside a hidden SVG don't paint,
+    // so each picture carries its own copies of the gradients and patterns it uses
+    let defs = "";
+    for (const gid of new Set([...art.matchAll(/url\(#([\w-]+)\)/g)].map((m) => m[1]))) {
+      const el = document.getElementById(gid);
+      if (!el) continue;
+      const nid = `${gid}-t${++thumbUid}`;
+      defs += el.outerHTML.replace(`id="${gid}"`, `id="${nid}"`);
+      art = art.split(`url(#${gid})`).join(`url(#${nid})`);
+    }
+    return (thumbCache[id] = `<svg class="thumb" viewBox="${(cx - size / 2).toFixed(1)} ${(cy - size / 2).toFixed(1)} ${size.toFixed(1)} ${size.toFixed(1)}" aria-hidden="true">${defs ? `<defs>${defs}</defs>` : ""}${art}</svg>`);
   }
   function headThumb(extra) {
     const look = Object.assign(withSlots(Object.assign({}, DEFAULT_LOOK, state.look)), { head: "none", face: "none" }, { [slotOf(extra)]: extra });
@@ -992,7 +1004,7 @@
     document.querySelectorAll("[data-shop]").forEach((b) => b.classList.toggle("sel", b.dataset.shop === shopCat));
     const lookNow = withSlots(Object.assign({}, DEFAULT_LOOK, state.look));
     const month = new Date().getMonth() + 1;
-    $("shopGrid").innerHTML = SHOP.filter((x) => x.cat === shopCat && (!x.months || x.months.includes(month) || state.owned[x.id])).map((x) => {
+    $("shopGrid").innerHTML = (shopCat === "boost" ? `<div class="item-card free-card ${freeBoxReady() ? "ready" : ""}"><span class="tag gold">Every 2 days</span><div class="item-icon">${BOOST_ART.mystery}</div><div class="item-name">Free Mystery Box</div>${freeBoxReady() ? `<button class="buy" data-freebox>🎁 Open free</button>` : `<button class="own" disabled>⏳ ${fmtWait(freeBoxReadyAt() - Date.now())}</button>`}</div>` : "") + SHOP.filter((x) => x.cat === shopCat && (!x.months || x.months.includes(month) || state.owned[x.id])).map((x) => {
       const owned = !!state.owned[x.id];
       let action;
       if (x.instant) {
@@ -1127,7 +1139,7 @@
       const li = levelInfo(), st = streakNow();
       $("feedHint").innerHTML = `🔥 ${st} · Lv ${li.lvl} <span class="xpbar" title="${li.rest}/${li.need} XP"><i style="width:${Math.round((li.rest / li.need) * 100)}%"></i></span>`;
     }
-    renderToday(); renderEvent();
+    renderToday(); renderEvent(); renderFreeBox();
     if (!editingSched) renderSchedule();
     if (!($("friendsCard").contains(document.activeElement) && document.activeElement.tagName === "INPUT")) renderFriends();
     $("ybCard").hidden = !state.graduated;
@@ -1456,6 +1468,7 @@
     s.owned.cat = true;
     s.activePet = s.activePet || "cat";
     s.trash = Array.isArray(s.trash) ? s.trash.slice(0, 3) : [];
+    s.freeBoxAt = s.freeBoxAt || 0; // 0 = the first free box is ready right away
     s.wallpaper = s.wallpaper || null;
     s.days = s.days || {};
     s.streak = s.streak || 0;
@@ -1612,7 +1625,7 @@
     const daily = questsFor().some((q) => questProgress(q, r) >= q.n && !r.claimed.includes(q.id));
     const weekly = weekProgress() >= WEEK_TARGET && !state.weekClaimed[weekStart()];
     const ev = currentEvent(), evDone = eventProgress(ev) >= ev.n && !state.eventsClaimed[ev.id + "@" + weekStart()];
-    return daily || weekly || evDone;
+    return daily || weekly || evDone || freeBoxReady();
   }
   function claimQuest(id) {
     const r = dayRec();
@@ -1651,25 +1664,26 @@
   }
   function openBox(src, small) {
     const roll = Math.random();
-    let msg;
+    let prize;
     const pool = SHOP.filter((x) => x.exclusive && !state.owned[x.id]);
     if (pool.length && roll < (small ? 0.05 : 0.25)) {
-      const x = pick(pool);
+      // the golden pet is the rarest find: a third as likely as each exclusive item
+      const x = pick(pool.flatMap((it) => (it.cat === "pet" ? [it] : [it, it, it])));
       state.owned[x.id] = true;
-      msg = `EXCLUSIVE ${x.name}! ${x.icon} ${x.cat === "wallpaper" ? "Use it from Shop → Walls" : "Wear it in Style"}`;
-      burst([x.icon, "🌟", "✨"]);
+      const legendary = x.cat === "pet";
+      if (legendary) state.activePet = x.id;
+      prize = { rarity: legendary ? "legendary" : "epic", name: x.name, art: itemArt(x),
+        sub: legendary ? "Your golden companion is out with you!" : x.cat === "wallpaper" ? "Box exclusive! Use it from Shop → Walls" : "Box exclusive! Wear it in Style" };
     } else if (roll < (small ? 0.14 : 0.45) && state.freezes < 2) {
       state.freezes++;
-      msg = "a Streak Freeze 🧊";
+      prize = { rarity: "rare", name: "Streak Freeze", sub: "Saves your streak on a day you miss", art: BOOST_ART.freeze };
     } else {
       const p = small ? 5 + Math.floor(Math.random() * 16) : 30 + Math.floor(Math.random() * 31); // surprise 5-20, box 30-60
       state.points += p;
-      msg = `${p} ⭐`;
+      prize = { rarity: "common", name: `${p} Stars`, art: starArt(p) };
     }
-    addLog("🎁", src, msg);
-    toast(`🎁 ${src}: ${msg}`);
-    say(`A ${src.toLowerCase()}! ${msg}`, 4000);
-    sfx("level"); burst(["🎁", "✨", "⭐"]);
+    addLog("🎁", src, `${RARITY[prize.rarity].label}: ${prize.name}`);
+    showLoot(Object.assign({ src }, prize));
   }
 
   // ---------- Mood check-in ----------
@@ -2070,6 +2084,7 @@
     turtle:   { name: "Turtle",      icon: "🐢", say: ["*hides in shell*", "Slow and steady!"],          fx: ["💚", "✨"], sound: "boop" },
     owl:      { name: "Owl",         icon: "🦉", say: ["Hoo hoo!", "Whooo's there?"],                    fx: ["🌙", "✨"], sound: "hoot" },
     dragon:   { name: "Baby Dragon", icon: "🐉", say: ["Rawr! 🔥", "*tiny fire puff*"],                  fx: ["🔥", "✨"], sound: "roar" },
+    phoenix:  { name: "Golden Phoenix", icon: "🔥", say: ["*golden sparkle*", "Caw! ✨"],               fx: ["✨", "🌟", "🔥"], sound: "tweet" },
   };
   const POKE_LINES = ["Hehe, that tickles! 😆", "Boop! 😄", "Hi hi! 👋", "You're the best! 💕", "Hey, I'm trying to look cool 😎", "*giggles*"];
   const PET_BONUS = 1; // +1 ⭐ the first time you play with each pet each day
@@ -2815,6 +2830,7 @@
         out.push({ at, title: `${name} needs you! ${CATS[c].icon}`, body: `${CATS[c].label} is getting low. Do something real and log it 💕`, tag: "need-" + c });
       }
     }
+    if (freeBoxReadyAt() > now) out.push({ at: freeBoxReadyAt(), title: "🎁 Your free Mystery Box is ready!", body: "Open it for a chance at an exclusive item or the Golden Phoenix.", tag: "freebox" });
     if (state.timer) out.push({ at: state.timer.endsAt, title: "⏱️ Timer done!", body: `Your ${TIMERS[state.timer.cat].label} is finished. Come collect your token.`, tag: "timer" });
     // classes (15 minutes before) and bedtime (30 minutes before) for the next 3 days
     const sc = state.schedule || {};
@@ -3045,7 +3061,7 @@
       timers: days.reduce((n, r) => n + (r.timers || 0), 0),
       moods: days.filter((r) => r.mood).length,
       owned: SHOP.filter((x) => state.owned[x.id] && x.price > 0).length,
-      pets: SHOP.filter((x) => x.cat === "pet" && x.price > 0 && state.owned[x.id]).length,
+      pets: SHOP.filter((x) => x.cat === "pet" && x.id !== "cat" && state.owned[x.id]).length,
       lessons: Object.values(state.lessons).filter((l) => l.passed).length,
     };
   }
@@ -3294,10 +3310,10 @@
   // ================= One pet at a time, right next to your student =================
   // Every pet's art is wrapped in its own group inside one pet layer. Only the chosen pet is shown,
   // and its group is moved and scaled so the pet stands (or flies) beside the student.
-  const PET_IDS = ["cat", ...SHOP.filter((x) => x.cat === "pet" && x.price > 0).map((x) => x.id)];
-  const FLYING_PETS = new Set(["parakeet", "dragon"]);
+  const PET_IDS = ["cat", ...SHOP.filter((x) => x.cat === "pet" && x.id !== "cat").map((x) => x.id)];
+  const FLYING_PETS = new Set(["parakeet", "dragon", "phoenix"]);
   // the pets were drawn at different sizes for different spots in the room: even them out next to the student
-  const PET_SIZE = { cat: 1, goldfish: 1.25, hamster: 1.05, bunny: 1, puppy: 1, snail: 1.45, parakeet: 1.2, turtle: 1.5, owl: 1.3, dragon: 1 };
+  const PET_SIZE = { cat: 1, goldfish: 1.25, hamster: 1.05, bunny: 1, puppy: 1, snail: 1.45, parakeet: 1.2, turtle: 1.5, owl: 1.3, dragon: 1, phoenix: 1.05 };
   const petBoxes = {};
   function petEl(root, id) { return root.querySelector(id === "cat" ? '[data-pet="cat"]' : `[data-item="${id}"]`); }
   function setupPetLayer(root, before) {
@@ -3485,6 +3501,90 @@
     });
   })();
   setInterval(trashRoll, 20000);
+
+  // ================= Mystery box opening =================
+  const RARITY = {
+    common:    { label: "Common",    color: "#bfe3ff", glow: "#4f8ff7" },
+    rare:      { label: "Rare",      color: "#b9f2cf", glow: "#2fbf72" },
+    epic:      { label: "Epic",      color: "#e3ccff", glow: "#9b6cf0" },
+    legendary: { label: "LEGENDARY", color: "#ffe9a0", glow: "#f5b301" },
+  };
+  const starArt = (n) => `<svg class="thumb" viewBox="0 0 60 60" aria-hidden="true"><defs>${xlg("lootStar", "#fff3a6", "#f0b429", 0.3, 1)}</defs>
+    <polygon points="${star5(30, 31, 25, 11)}" fill="url(#lootStar)" stroke="#c9901a" stroke-width="2" stroke-linejoin="round"/>
+    <text x="30" y="37" text-anchor="middle" font-size="15" font-weight="900" font-family="Baloo 2, system-ui, sans-serif" fill="#7a4a00">${n}</text></svg>`;
+  let lootQueue = [], lootBusy = false, lootTimer = 0;
+  function showLoot(prize) { lootQueue.push(prize); if (!lootBusy) nextLoot(); }
+  function nextLoot() {
+    const p = lootQueue.shift();
+    if (!p) { lootBusy = false; return; }
+    lootBusy = true;
+    const R = RARITY[p.rarity], ov = $("lootbox");
+    ov.style.setProperty("--glow", R.glow);
+    ov.style.setProperty("--rc", R.color);
+    ov.dataset.stage = "closed";
+    ov.dataset.rarity = p.rarity;
+    $("lootTitle").textContent = p.src;
+    $("lootHint").textContent = "Tap the box to open it!";
+    $("lootPrize").innerHTML = `<div class="loot-art">${p.art}</div><div class="loot-rarity">${R.label}</div>
+      <div class="loot-name">${esc(p.name)}</div>${p.sub ? `<div class="loot-sub">${esc(p.sub)}</div>` : ""}`;
+    $("lootFx").innerHTML = "";
+    ov.hidden = false;
+    setTimeout(() => $("lootBoxBtn").focus(), 50);
+  }
+  function openLoot() {
+    const ov = $("lootbox");
+    if (ov.dataset.stage === "shaking") { revealLoot(); return; } // tap again to skip ahead
+    if (ov.dataset.stage !== "closed") return;
+    ov.dataset.stage = "shaking";
+    $("lootHint").textContent = "";
+    const fast = document.body.classList.contains("reduce-motion");
+    if (!fast) [0, 420, 820].forEach((t) => setTimeout(() => { if (ov.dataset.stage === "shaking") sfx("claim"); }, t));
+    lootTimer = setTimeout(revealLoot, fast ? 120 : 1300);
+  }
+  function revealLoot() {
+    clearTimeout(lootTimer);
+    const ov = $("lootbox");
+    if (ov.dataset.stage === "open") return;
+    ov.dataset.stage = "open";
+    const rar = ov.dataset.rarity;
+    sfx(rar === "legendary" || rar === "epic" ? "level" : rar === "rare" ? "streak" : "buy");
+    try { if (navigator.vibrate) navigator.vibrate(rar === "legendary" ? [30, 50, 30, 50, 60] : [20, 40, 20]); } catch {}
+    const colors = rar === "legendary" ? ["#ffd84d", "#fff3a6", "#f5b301", "#ffffff", "#ffb347"] : ["#f06aa0", "#ffd166", "#7bdff2", "#9b6cf0", "#3fb67a", "#ffffff"];
+    const n = document.body.classList.contains("lite") ? 16 : rar === "legendary" ? 70 : rar === "epic" ? 50 : 32;
+    $("lootFx").innerHTML = Array.from({ length: n }, () => {
+      const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 220;
+      return `<i style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d - 60).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;--d:${(0.7 + Math.random() * 0.8).toFixed(2)}s;background:${pick(colors)}"></i>`;
+    }).join("");
+    setTimeout(() => $("lootClose").focus(), 400);
+  }
+  function closeLoot() {
+    $("lootbox").hidden = true;
+    lootBusy = false;
+    render();
+    nextLoot();
+  }
+  $("lootBoxBtn").addEventListener("click", openLoot);
+  $("lootClose").addEventListener("click", closeLoot);
+  $("lootbox").addEventListener("click", (e) => { if (e.target === $("lootbox") && $("lootbox").dataset.stage === "open") closeLoot(); });
+  $("lootbox").addEventListener("keydown", (e) => { if (e.key === "Escape" && $("lootbox").dataset.stage === "open") closeLoot(); });
+
+  // ================= A free Mystery Box every 2 days =================
+  const FREE_BOX_EVERY = 48 * HOUR;
+  const freeBoxReadyAt = () => (state.freeBoxAt || 0) + FREE_BOX_EVERY / SPEED;
+  const freeBoxReady = () => !!state && state.alive && Date.now() >= freeBoxReadyAt();
+  function freeBoxHTML() {
+    return freeBoxReady()
+      ? `<div class="card-title">🎁 Free Mystery Box</div><small class="muted">You get a free box every 2 days. Yours is ready!</small>
+         <div class="opts"><button class="claim free-box-btn" data-freebox>🎁 Open my free box</button></div>`
+      : `<div class="card-title">🎁 Free Mystery Box</div><small class="muted">Your next free box is ready in <b>${fmtWait(freeBoxReadyAt() - Date.now())}</b>.</small>`;
+  }
+  function renderFreeBox() { $("freeBoxCard").innerHTML = freeBoxHTML(); $("freeBoxCard").classList.toggle("ready", freeBoxReady()); }
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-freebox]") || !freeBoxReady()) return;
+    state.freeBoxAt = Date.now();
+    openBox("Free Mystery Box", false);
+    save(); render();
+  });
 
   // ---------- First-run tour ----------
   const TOUR = [
