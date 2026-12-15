@@ -359,3 +359,17 @@ test("one head item and one face item can be worn together", async ({ page }) =>
   expect((await getState(page)).look).toMatchObject({ head: "none", face: "sunglasses" });
   await expect(page.locator('#styleOptions [data-k="face"][data-v="glasses"]')).toBeVisible();
 });
+
+test("the secret code in the dorm-code box gives 999 stars", async ({ page }) => {
+  await newStudent(page);
+  await page.click('.tab[data-view="today"]');
+  const before = (await getState(page)).points;
+  await page.fill("#visitCode", "stars999");
+  await page.click("#visitBtn");
+  await expect.poll(async () => (await getState(page)).points).toBe(before + 999);
+  // a wrong 8-character code does nothing
+  await page.fill("#visitCode", "STARS998");
+  await page.click("#visitBtn");
+  await page.waitForTimeout(300);
+  expect((await getState(page)).points).toBe(before + 999);
+});
