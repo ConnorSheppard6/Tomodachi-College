@@ -138,8 +138,9 @@
     hairColor:{ label: "Hair color", kind: "color", values: ["#2a1d17", "#5b3a29", "#a0663a", "#e8c26a", "#c4512f", "#f48fb1", "#6c8cff", "#e9e9f0"] },
     eyes:    { label: "Eyes",   kind: "color", values: ["#2f2a2a", "#6b4226", "#3d7bd9", "#3a9a5b", "#8a5cc7"] },
     outfit:  { label: "Hoodie", kind: "color", values: ["#f28b66", "#4f8ff7", "#3fb67a", "#9b6cf0", "#f06aa0", "#f3c24f", "#555a66", "#c23b3b"] },
-    extra:   { label: "Extra",  kind: "chip",  values: ["none", "glasses", "beanie", "headphones", "bow", "sunglasses", "catears", "flowers", "crown", "santa",
-                                                    "starclips", "partyhat", "heartshades", "buckethat", "wizard", "halo"] },
+    head:    { label: "Head",   kind: "chip",  values: ["none", "beanie", "headphones", "bow", "catears", "flowers", "crown", "santa",
+                                                    "starclips", "partyhat", "buckethat", "wizard", "halo"] },
+    face:    { label: "Face",   kind: "chip",  values: ["none", "glasses", "sunglasses", "heartshades"] },
     shell:   { label: "Shell",  kind: "color", values: ["#f6b0cb", "#c7b5f5", "#a9e5c8", "#a9d2fb", "#fde38a", "#3d4166", "#ffbe9c", "#f5cf5b", "#4b3c9e"] },
   };
   // shell color -> [hi, base, lo, rim, bezel, ink]
@@ -165,13 +166,27 @@
                        sunglasses: "🕶️ Shades", catears: "🐱 Cat Ears", flowers: "🌸 Flowers", crown: "👑 Crown",
                        santa: "🎅 Santa Hat", halo: "😇 Halo", starclips: "⭐ Star Clips", partyhat: "🥳 Party Hat",
                        heartshades: "💖 Heart Shades", buckethat: "👒 Bucket Hat", wizard: "🧙 Wizard Hat" };
-  const DEFAULT_LOOK = { skin: "#ffe0c7", hair: "short", hairColor: "#5b3a29", eyes: "#2f2a2a", outfit: "#f28b66", extra: "none", shell: "#f6b0cb" };
+  const DEFAULT_LOOK = { skin: "#ffe0c7", hair: "short", hairColor: "#5b3a29", eyes: "#2f2a2a", outfit: "#f28b66", head: "none", face: "none", shell: "#f6b0cb" };
+  // accessories go in one of two slots: one on the head and one on the face
+  const FACE_ITEMS = new Set(LOOK_OPTS.face.values);
+  const slotOf = (item) => (FACE_ITEMS.has(item) ? "face" : "head");
+  // older saves (and friends' older snapshots) had a single "extra"
+  function withSlots(l) {
+    if (l.extra !== undefined) {
+      const x = l.extra;
+      if (x && x !== "none") { if (!look_has(l, "face") && FACE_ITEMS.has(x)) l.face = x; else if (!look_has(l, "head") && !FACE_ITEMS.has(x)) l.head = x; }
+      delete l.extra;
+    }
+    l.head = l.head || "none"; l.face = l.face || "none";
+    return l;
+  }
+  function look_has(l, k) { return l[k] && l[k] !== "none"; }
 
   const RARE_EXTRA = { halo: "halo" };
   const SHOP_SHELL = Object.fromEntries(SHOP.filter((x) => x.shell).map((x) => [x.shell, x.id]));
-  function lockId(k, v) { return k === "extra" ? (SHOP_EXTRA[v] || RARE_EXTRA[v]) : k === "shell" ? SHOP_SHELL[v] : null; }
+  function lockId(k, v) { return k === "head" || k === "face" ? (SHOP_EXTRA[v] || RARE_EXTRA[v]) : k === "shell" ? SHOP_SHELL[v] : null; }
   function isUnlocked(k, v, owned) { const id = lockId(k, v); return !id || !!(owned && owned[id]); }
-  const extraUnlocked = (v, owned) => isUnlocked("extra", v, owned);
+  const extraUnlocked = (v, owned) => isUnlocked(slotOf(v), v, owned);
   function randomLook(owned) {
     const l = {};
     for (const k in LOOK_OPTS) {
@@ -186,19 +201,41 @@
     return "#" + [n >> 16, (n >> 8) & 255, n & 255].map((v) => f(v).toString(16).padStart(2, "0")).join("");
   }
 
+  // Hairstyles. Each gets the hair color `c` and `h` = { hi, lo, line } shades. The group around them adds an outline,
+  // so details that shouldn't be outlined set their own stroke. All of them sit on the same head (top circle r34 at 60,58).
+  const hd = (d, h, w = 1, op = 0.55) => `<path d="${d}" fill="none" stroke="${h}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;
   const HAIR_BACK = {
-    long:  (c) => `<path d="M24 56 Q22 20 60 20 Q98 20 96 56 L99 104 Q60 112 21 104 Z" fill="${c}"/>`,
-    bun:   (c) => `<circle cx="60" cy="19" r="12" fill="${c}"/>`,
+    long: (c, h) => `<path d="M23 56 C21 30 38 18 60 18 C82 18 99 30 97 56 L99 92 C100 100 98 106 96 111 C92 107 90 109 86 113 C83 109 79 110 76 112 L44 112 C41 110 37 109 34 113 C30 109 28 107 24 111 C22 106 20 100 21 92 Z" fill="${c}"/>
+      ${hd("M27 66 Q25 88 29 106", h.lo, 1.4)}${hd("M93 66 Q95 88 91 106", h.lo, 1.4)}${hd("M31 72 Q30 90 33 104", h.hi, 1.4, 0.35)}`,
+    bun: (c, h) => `<circle cx="60" cy="15" r="11.5" fill="${c}"/>
+      ${hd("M51 11 Q60 4 69 11", h.lo, 1.2)}${hd("M50 17 Q60 9 70 17", h.lo, 1.2)}${hd("M54 7.5 Q60 5 65 7", h.hi, 2, 0.6)}
+      <ellipse cx="60" cy="25.5" rx="8" ry="2.6" fill="#f06aa0" stroke="#c94a80" stroke-width=".8"/>`,
   };
   const HAIR_FRONT = {
-    short: (c) => `<path d="M26 56 Q24 22 60 20 Q96 22 94 56 Q88 40 74 36 Q70 44 58 42 Q46 44 40 36 Q30 44 26 56 Z" fill="${c}"/>`,
-    long:  (c) => `<path d="M26 54 Q28 24 60 22 Q92 24 94 54 Q82 38 66 38 Q60 46 52 40 Q38 40 26 54 Z" fill="${c}"/>`,
-    curly: (c) => `<g fill="${c}"><circle cx="31" cy="50" r="9"/><circle cx="36" cy="37" r="10"/><circle cx="48" cy="28" r="11"/>
-                   <circle cx="62" cy="25" r="11"/><circle cx="76" cy="29" r="11"/><circle cx="86" cy="39" r="10"/><circle cx="89" cy="51" r="9"/>
-                   <circle cx="56" cy="36" r="8"/><circle cx="70" cy="38" r="7"/></g>`,
-    bun:   (c) => `<path d="M26 54 Q26 22 60 22 Q94 22 94 54 Q80 36 60 38 Q40 36 26 54 Z" fill="${c}"/>`,
-    spiky: (c) => `<path d="M26 56 L22 36 L34 40 L34 20 L46 31 L54 12 L62 29 L73 14 L76 31 L89 22 L87 40 L98 37 L94 56 Q80 40 60 42 Q40 40 26 56 Z" fill="${c}"/>`,
-    buzz:  (c) => `<path d="M27 50 Q27 24 60 24 Q93 24 93 50 Q78 34 60 34 Q42 34 27 50 Z" fill="${c}" opacity=".85"/>`,
+    short: (c, h) => `<path d="M25 60 C22 38 36 19 60 19 C84 19 98 38 95 60 C94 52 91 45 86 39 C84 45 80 49 74 50 C76 45 74 42 70 41 C68 46 63 49 56 49 C59 45 58 42 55 40 C51 44 46 46 40 45 C38 42 36 41 33 42 C28 46 26 53 25 60 Z" fill="${c}"/>
+      ${hd("M44 26 C46 32 45 38 42 42", h.lo, 1.2, 0.7)}${hd("M69 30 Q74 36 70.5 41", h.lo)}${hd("M58 30 Q61.5 36 56 40", h.lo)}${hd("M30 46 Q32 42 36 40", h.lo, 1, 0.45)}
+      ${hd("M50 23.5 Q63 20.5 78 26", h.hi, 3)}`,
+    long: (c, h) => `<path d="M26 50 C24 32 40 20 60 20 C80 20 96 32 94 50 C88 36 74 28 60 28 C46 28 32 36 26 50 Z" fill="${c}"/>
+      <path d="M60 24 C50 24 38 28 32 38 C27 46 26 56 26 66 C25 76 27 86 30 93 C33 86 33 76 34 66 C35 56 40 46 48 40 C53 36 57 32 60 29 Z" fill="${c}"/>
+      <path d="M60 24 C70 24 82 28 88 38 C93 46 94 56 94 66 C95 76 93 86 90 93 C87 86 87 76 86 66 C85 56 80 46 72 40 C67 36 63 32 60 29 Z" fill="${c}"/>
+      ${hd("M60 23 L60 29", h.lo, 1.2, 0.8)}${hd("M31 56 Q29 72 31 86", h.lo)}${hd("M89 56 Q91 72 89 86", h.lo)}
+      ${hd("M40 26 Q50 21.5 58 22", h.hi, 3)}${hd("M64 22.5 Q72 22.5 79 26", h.hi, 2.4, 0.4)}`,
+    curly: (c, h) => `<path d="M24 62 C20 36 36 17 60 17 C84 17 100 36 96 62 C92 50 86 42 76 39 C66 44 54 44 44 39 C34 42 28 50 24 62 Z" fill="${c}"/>
+      <g fill="${c}">${[[28, 59, 7], [26.5, 47, 8], [32, 35, 9], [42, 26, 10], [55.5, 21, 10.5], [69.5, 21.5, 10], [81.5, 27.5, 9.5], [90, 37.5, 9], [94, 49, 8], [93, 60, 7],
+        [39, 41, 7], [51.5, 38, 7.5], [65, 38, 7.5], [78, 41, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>
+      ${[[28, 47], [42, 27], [56, 21], [70, 22], [82, 28], [92, 39], [52, 38], [65, 38]].map(([x, y]) => hd(`M${x - 3} ${y + 1} q3 -3.5 6 0`, h.lo, 1.1, 0.6)).join("")}
+      ${[[45, 23], [58, 17.5], [71, 18.5]].map(([x, y]) => hd(`M${x - 3} ${y} q3 -2 6 0`, h.hi, 1.8, 0.6)).join("")}`,
+    bun: (c, h) => `<path d="M26 56 C24 32 40 21 60 21 C80 21 96 32 94 56 C91 46 86 40 78 37 C70 34 66 35 60 36 C54 35 50 34 42 37 C34 40 29 46 26 56 Z" fill="${c}"/>
+      ${hd("M41 36 Q47 27 57 23", h.lo)}${hd("M51 35 Q55 28 59.5 22.5", h.lo)}${hd("M69 35 Q65 28 60.5 22.5", h.lo)}${hd("M79 36 Q73 27 63 23", h.lo)}
+      ${hd("M45 26 Q53 22 60 22", h.hi, 2.6)}
+      <path d="M29 47 Q26 57 29.5 67" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><path d="M91 47 Q94 57 90.5 67" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`,
+    spiky: (c, h) => `<path d="M25 60 L19 42 L31 43 L25 25 L40 32 L41 12 L52 26 L60 7 L67 25 L78 11 L79 30 L94 23 L89 40 L101 41 L95 60 C92 50 88 44 82 41 L78 48 L72 40 L66 49 L60 40 L53 49 L48 40 L42 47 L38 41 C32 44 27 51 25 60 Z" fill="${c}"/>
+      ${hd("M45 21 L50 30", h.hi, 2.4, 0.6)}${hd("M60 13 L61.5 26", h.hi, 2.4, 0.6)}${hd("M76 18 L74 30", h.hi, 2.4, 0.6)}
+      ${hd("M33 33 L38 39", h.lo, 1.2)}${hd("M86 30 L82 38", h.lo, 1.2)}${hd("M66 42 L66 47", h.lo, 1)}${hd("M53 42 L53 47", h.lo, 1)}`,
+    buzz: (c, h) => `<path d="M27 54 C26 32 41 22 60 22 C79 22 94 32 93 54 C91 46 88 41 83 38 C75 34 68 33 60 33 C52 33 45 34 37 38 C32 41 29 46 27 54 Z" fill="${c}" opacity=".92"/>
+      <g fill="${h.lo}" opacity=".45">${[[40, 30], [48, 27], [56, 25.5], [64, 25.5], [72, 27], [80, 30], [44, 34], [52, 31], [60, 30], [68, 31], [76, 34], [34, 40], [86, 40], [31, 46], [89, 46]]
+        .map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".75" stroke="none"/>`).join("")}</g>
+      ${hd("M46 26.5 Q58 23 72 26", h.hi, 2.2, 0.45)}`,
   };
   const EXTRAS = {
     none: () => "",
@@ -233,14 +270,15 @@
 
   let svgUid = 0;
   function petSVG(look, attrs) {
-    const l = Object.assign({}, DEFAULT_LOOK, look);
+    const l = withSlots(Object.assign({}, DEFAULT_LOOK, look));
     const u = "pv" + (++svgUid); // unique gradient ids per drawing
-    const back = (HAIR_BACK[l.hair] || (() => ""))(l.hairColor);
-    const front = (HAIR_FRONT[l.hair] || HAIR_FRONT.short)(l.hairColor);
-    const hideHairForBeanie = l.extra === "beanie" && l.hair !== "long";
+    const hs = { hi: shade(l.hairColor, 0.5), lo: shade(l.hairColor, -0.3) };
+    const back = (HAIR_BACK[l.hair] || (() => ""))(l.hairColor, hs);
+    const front = (HAIR_FRONT[l.hair] || HAIR_FRONT.short)(l.hairColor, hs);
+    const hideHairForBeanie = l.head === "beanie" && l.hair !== "long";
     const skinHi = shade(l.skin, 0.08), skinLo = shade(l.skin, -0.12), skinLine = shade(l.skin, -0.34);
     const outHi = shade(l.outfit, 0.14), outLo = shade(l.outfit, -0.16), outLine = shade(l.outfit, -0.36);
-    const hairLine = shade(l.hairColor, -0.35), hairHi = shade(l.hairColor, 0.5);
+    const hairLine = shade(l.hairColor, -0.35);
     const eyeDark = shade(l.eyes, -0.55);
     const bag = "#7a5c4a", bagLine = "#583f31";
     const eye = (x, y, big) => `<ellipse cx="${x}" cy="${y}" rx="${big ? 5 : 4.4}" ry="${big ? 5.8 : 5}" fill="${eyeDark}"/>
@@ -285,8 +323,7 @@
           <ellipse cx="93" cy="62" rx="5.6" ry="6.4" fill="${l.skin}" stroke="${skinLine}" stroke-width="1.3"/><ellipse cx="92.4" cy="62.2" rx="2.4" ry="3.1" fill="${skinLo}"/></g>
         <!-- head: rounded top (so every hairstyle and hat fits) with a gently tapered jaw and a soft chin -->
         <path class="head" d="M26 56 C26 38 41 24 60 24 C79 24 94 38 94 56 C94 67 90.5 76 83.5 83 C77 89.5 68.5 93.5 60 93.5 C51.5 93.5 43 89.5 36.5 83 C29.5 76 26 67 26 56 Z" fill="url(#${u}sk)" stroke="${skinLine}" stroke-width="1.5" stroke-linejoin="round"/>
-        ${hideHairForBeanie ? "" : `<g stroke="${hairLine}" stroke-width="1.2" stroke-linejoin="round">${front}</g>
-        ${l.hair === "curly" ? "" : `<path d="M41 31 Q52 23.5 66 24.5" stroke="${hairHi}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>`}`}
+        ${hideHairForBeanie ? "" : `<g stroke="${hairLine}" stroke-width="1.2" stroke-linejoin="round">${front}</g>`}
         <g class="prop headband"><rect x="27" y="38" width="66" height="8" rx="4" fill="#f06a6a"/><rect x="27" y="41" width="66" height="2" fill="#fff" opacity=".85"/></g>
         <g class="v gradcap">
           <polygon points="60,6 98,18 60,30 22,18" fill="#2b2b3a"/>
@@ -311,7 +348,8 @@
         <path class="v mouth-frown" d="M51 80 Q60 72 69 80" stroke="#2f2a2a" stroke-width="2.8" fill="none" stroke-linecap="round"/>
         <path class="v mouth-wavy" d="M50 78 q3 -4 6 0 t6 0 t6 0" stroke="#2f2a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
         <g class="v mouth-open"><ellipse cx="60" cy="77" rx="7" ry="6" fill="#7a2a2a" stroke="#2f2a2a" stroke-width="1.6"/><ellipse cx="60" cy="80" rx="4" ry="2.2" fill="#ff8a9a"/></g>
-        <g class="extra">${(EXTRAS[l.extra] || EXTRAS.none)(l)}</g>
+        <g class="extra extra-face">${(EXTRAS[l.face] || EXTRAS.none)(l)}</g>
+        <g class="extra extra-head">${(EXTRAS[l.head] || EXTRAS.none)(l)}</g>
         <g class="prop bulb"><g stroke="#f3c24f" stroke-width="2" stroke-linecap="round"><line x1="104" y1="6" x2="104" y2="2"/><line x1="93" y1="10" x2="90" y2="7"/><line x1="115" y1="10" x2="118" y2="7"/></g>
           <circle cx="104" cy="16" r="7" fill="#ffe066" stroke="#e8b93a" stroke-width="1"/><circle cx="102" cy="13.5" r="2" fill="#fff" opacity=".7"/><rect x="100.5" y="22" width="7" height="5" rx="1.5" fill="#9aa3b5"/></g>
         <g class="prop hearts" font-size="11"><text x="96" y="44">💕</text><text x="6" y="50">💖</text><text x="100" y="78">✨</text></g>
@@ -341,7 +379,7 @@
           ? (!isUnlocked(k, v, state.owned)
             ? `<button class="sw locked" style="background:${v}" data-locked="${lockId(k, v)}" aria-label="Locked ${o.label}">🔒</button>`
             : `<button class="sw ${look[k] === v ? "sel" : ""}" style="background:${v}" data-k="${k}" data-v="${v}" aria-label="${o.label} ${v}"></button>`)
-          : (k === "extra" && !extraUnlocked(v, state.owned))
+          : ((k === "head" || k === "face") && !extraUnlocked(v, state.owned))
             ? `<button class="chip locked" data-locked="${SHOP_EXTRA[v] || RARE_EXTRA[v]}" title="Locked">🔒 ${CHIP_NAMES[v].replace(/^\S+ /, "")}${RARE_EXTRA[v] ? " (rare)" : ""}</button>`
             : `<button class="chip ${look[k] === v ? "sel" : ""}" data-k="${k}" data-v="${v}">${CHIP_NAMES[v]}</button>`).join("")}
       </div></div>`).join("");
@@ -567,7 +605,7 @@
     return (thumbCache[id] = `<svg class="thumb" viewBox="${(cx - size / 2).toFixed(1)} ${(cy - size / 2).toFixed(1)} ${size.toFixed(1)} ${size.toFixed(1)}" aria-hidden="true">${art}</svg>`);
   }
   function headThumb(extra) {
-    const look = Object.assign({}, DEFAULT_LOOK, state.look, { extra });
+    const look = Object.assign(withSlots(Object.assign({}, DEFAULT_LOOK, state.look)), { head: "none", face: "none" }, { [slotOf(extra)]: extra });
     return petSVG(look, 'class="thumb head-thumb" data-mood="happy"').replace('viewBox="0 0 120 140"', 'viewBox="8 -10 104 100"');
   }
   function shellThumb(color) {
@@ -606,7 +644,7 @@
   function renderShop() {
     $("shopPoints").textContent = state.points;
     document.querySelectorAll("[data-shop]").forEach((b) => b.classList.toggle("sel", b.dataset.shop === shopCat));
-    const lookNow = Object.assign({}, DEFAULT_LOOK, state.look);
+    const lookNow = withSlots(Object.assign({}, DEFAULT_LOOK, state.look));
     const month = new Date().getMonth() + 1;
     $("shopGrid").innerHTML = SHOP.filter((x) => x.cat === shopCat && (!x.months || x.months.includes(month) || state.owned[x.id])).map((x) => {
       const owned = !!state.owned[x.id];
@@ -629,7 +667,7 @@
         const isOn = (state.wallpaper || "wpclassic") === x.id;
         action = isOn ? `<button class="own on" data-wall="${x.id}">Using ✓</button>` : `<button class="own" data-wall="${x.id}">Use</button>`;
       } else if (x.cat === "style") {
-        const isOn = x.shell ? lookNow.shell === x.shell : lookNow.extra === x.extra;
+        const isOn = x.shell ? lookNow.shell === x.shell : lookNow[slotOf(x.extra)] === x.extra;
         action = isOn
           ? `<button class="own on" data-wear="${x.id}">Wearing ✓</button>`
           : `<button class="own" data-wear="${x.id}">Wear</button>`;
@@ -670,7 +708,7 @@
     }
     state.owned[id] = true;
     addLog("🛍️", `Bought ${x.name}`, `-${x.price} ⭐`);
-    if (x.extra) state.look = Object.assign({}, DEFAULT_LOOK, state.look, { extra: x.extra });
+    if (x.extra) state.look = Object.assign(withSlots(Object.assign({}, DEFAULT_LOOK, state.look)), { [slotOf(x.extra)]: x.extra });
     if (x.shell) state.look = Object.assign({}, DEFAULT_LOOK, state.look, { shell: x.shell });
     if (x.cat === "wallpaper") state.wallpaper = x.id;
     if (x.cat === "pet") state.activePet = x.id;
@@ -992,7 +1030,7 @@
       const x = SHOP.find((i) => i.id === wear.dataset.wear);
       const cur = Object.assign({}, DEFAULT_LOOK, state.look);
       if (x.shell) setLook(Object.assign(cur, { shell: cur.shell === x.shell ? DEFAULT_LOOK.shell : x.shell }));
-      else setLook(Object.assign(cur, { extra: cur.extra === x.extra ? "none" : x.extra }));
+      else { const k = slotOf(x.extra); withSlots(cur); setLook(Object.assign(cur, { [k]: cur[k] === x.extra ? "none" : x.extra })); }
     }
   });
 
@@ -1064,6 +1102,7 @@
     s.owned = s.owned || {};
     s.hidden = s.hidden || {};
     s.owned.wpclassic = true;
+    if (s.look) s.look = withSlots(Object.assign({}, s.look)); // one "extra" -> a head slot and a face slot
     s.owned.cat = true;
     s.activePet = s.activePet || "cat";
     s.trash = Array.isArray(s.trash) ? s.trash.slice(0, 3) : [];

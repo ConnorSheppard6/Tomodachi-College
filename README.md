@@ -75,7 +75,7 @@ Spend ⭐ on:
 - **🖼️ Walls**: wallpapers for your room: Mint Stripes, Lemon Zest, Lavender Check, Cozy Plaid, Cherry Blossom, Sunset Waves, Pixel Hearts, Cloudy Sky, Brick Loft, Starry Night, and limited ❄️ Snowflakes (Dec–Feb). Switch between the ones you own (or back to the free Classic Dots) any time; friends see your wallpaper when they visit.
 - **Boosts**: streak freeze, mystery box
 
-Owned furniture can be shown or hidden; styles and shells can be worn from the Shop or the Style screen.
+Owned furniture can be shown or hidden; styles and shells can be worn from the Shop or the Style screen. Accessories have two slots, so you can wear **one head item** (hats, crowns, ears, bows, headphones…) **and one face item** (glasses, sunglasses, heart shades) at the same time.
 **One pet at a time:** the cat is your free starter pet. Pick which pet is out with **Bring out** in Shop → Pets; it stands right next to your student (the parakeet and baby dragon fly at shoulder height). Tap **Out with you ✓** again to put it away. Friends see the pet you chose when they visit.
 
 Tap any pet (including the cat on the bed) to play with it: each one has its own reaction, sound and a little floating icon, and gives +1 ⭐ the first time you play with it each day. Tap your student for a giggle.

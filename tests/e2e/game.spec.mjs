@@ -335,3 +335,27 @@ test.describe("on a phone", () => {
     await expect(page.locator("#sheet")).toBeVisible();
   });
 });
+
+test("one head item and one face item can be worn together", async ({ page }) => {
+  await newStudent(page);
+  await setState(page, "s.points = 1000; s.look.extra = 'glasses'; delete s.look.head; delete s.look.face");
+  await page.reload();
+  // an older save's single accessory moves into the right slot
+  expect((await getState(page)).look).toMatchObject({ head: "none", face: "glasses" });
+  await page.click('.tab[data-view="shop"]');
+  await page.click('[data-shop="style"]');
+  await page.click('[data-buy="crown"]');
+  expect((await getState(page)).look).toMatchObject({ head: "crown", face: "glasses" });
+  await page.click('[data-buy="sunglasses"]');
+  expect((await getState(page)).look).toMatchObject({ head: "crown", face: "sunglasses" });
+  await expect(page.locator('[data-wear="crown"]')).toHaveText("Wearing ✓");
+  await expect(page.locator('[data-wear="sunglasses"]')).toHaveText("Wearing ✓");
+  // both show on the student
+  expect(await page.locator("#pet .extra-head polygon").count()).toBeGreaterThan(0);
+  expect(await page.locator("#pet .extra-face rect").count()).toBeGreaterThan(0);
+  // the Style screen has a Head row and a Face row
+  await page.click('.tab[data-view="style"]');
+  await page.click('#styleOptions [data-k="head"][data-v="none"]');
+  expect((await getState(page)).look).toMatchObject({ head: "none", face: "sunglasses" });
+  await expect(page.locator('#styleOptions [data-k="face"][data-v="glasses"]')).toBeVisible();
+});
